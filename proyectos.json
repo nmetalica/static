@@ -29,13 +29,13 @@
       "categoria": "apps"
     },
     {
-      "id": "app-arborq",
-      "titulo": "ArborQ",
-      "descripcion": "Inicio de sesión",
-      "ruta": "https://profound-balance-production-c06f.up.railway.app/login",
+      "id": "app-clinics",
+      "titulo": "Clinics",
+      "descripcion": "Gestión de clínicas",
+      "ruta": "https://clinics.up.railway.app/",
       "externo": true,
-      "icono": "flow",
-      "color": "#8c0404",
+      "icono": "cross",
+      "color": "#8a5a35",
       "categoria": "apps"
     },
     {
