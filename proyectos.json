@@ -39,10 +39,20 @@
       "categoria": "apps"
     },
     {
+      "id": "app-sorteo-clinics",
+      "titulo": "Sorteo Clinics",
+      "descripcion": "Sorteo de Clinics",
+      "ruta": "https://sorteo-clinics.up.railway.app/",
+      "externo": true,
+      "icono": "heart",
+      "color": "#b5547a",
+      "categoria": "apps"
+    },
+    {
       "id": "app-instaladores",
       "titulo": "Instaladores",
       "descripcion": "Gestión de instaladores",
-      "ruta": "https://instaladores-production.up.railway.app/",
+      "ruta": "https://instaladores.up.railway.app/",
       "externo": true,
       "icono": "blinds",
       "color": "#0a66d6",
