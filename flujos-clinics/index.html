@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinics · flujos de la aplicación</title>
+<style>
+:root{
+  --bg:#faf5ef; --card:#ffffff; --ink:#22201f; --soft:#66605d; --line:#eadccb;
+  --marca:#8a5a35; --marca-s:#f6ecdf; --hero:#4a3426;
+  --r1:#8a5a35; --r1s:#f6ecdf; --r2:#195f9c; --r2s:#dbeafe; --r3:#9d3b4a; --r3s:#fbe3e6; --r4:#166534; --r4s:#dcfce7;
+  --ok:#17653f; --ok-s:#def3e8; --warn:#8a5a00; --warn-s:#fff1cf; --bad:#a01919; --bad-s:#fde2e2; --code:#f6ecdf;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#16100c; --card:#241912; --ink:#f1ece9; --soft:#b3a9a4; --line:#4a3626;
+    --marca:#d7a67b; --marca-s:#2d2018; --hero:#3a2819;
+    --r1:#d7a67b; --r1s:#3a2a1c; --r2:#8cc4f5; --r2s:#14283a; --r3:#f0a3ae; --r3s:#3d1a20; --r4:#8fd9a0; --r4s:#16301f;
+    --ok:#6fdba8; --ok-s:#16322a; --warn:#f2c46a; --warn-s:#3a2d12; --bad:#ff9a9a; --bad-s:#3a1717; --code:#2d2018;
+  }
+}
+@media (prefers-color-scheme:dark){.fase .num,section.flujo>h3 .n,ol.pasos>li::before{color:#16100c}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--marca)}
+header.hero{background:var(--hero);color:#fff;padding:36px 20px 30px}
+header.hero .in{max-width:1080px;margin:0 auto}
+header.hero h1{margin:0 0 6px;font-size:2rem;line-height:1.15}
+header.hero p{margin:4px 0;max-width:780px;opacity:.95}
+.leyenda{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.tag.r1{background:var(--r1s);color:var(--r1)} .tag.r2{background:var(--r2s);color:var(--r2)}
+.tag.r3{background:var(--r3s);color:var(--r3)} .tag.r4{background:var(--r4s);color:var(--r4)}
+.tag.opc{background:var(--code);color:var(--soft)}
+.hero .tag{border:1px solid rgba(255,255,255,.55)}
+nav.idx{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;padding:8px 14px}
+nav.idx a{display:inline-block;margin-right:12px;font-size:.85rem;text-decoration:none;color:var(--soft);font-weight:600}
+nav.idx a:hover{color:var(--marca)}
+main{max-width:1080px;margin:0 auto;padding:18px 16px 70px}
+h2.parte{font-size:1.5rem;margin:44px 0 6px;padding-bottom:6px;border-bottom:3px solid var(--marca)}
+h2.parte small{display:block;font-size:.9rem;color:var(--soft);font-weight:400;margin-top:2px}
+section.flujo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 8px;margin:22px 0}
+section.flujo>h3{margin:0 0 4px;font-size:1.3rem}
+section.flujo>h3 .n{display:inline-block;background:var(--marca);color:#fff;border-radius:8px;padding:0 9px;margin-right:8px;font-size:1rem}
+.dispara{color:var(--soft);font-size:.92rem;margin:0 0 12px}
+.p1{background:var(--marca-s);border-radius:12px;padding:10px 14px;margin:8px 0 14px}
+.p1 b.et{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--marca);margin-bottom:2px}
+ol.pasos{list-style:none;margin:6px 0 14px;padding:0;counter-reset:p}
+ol.pasos>li{counter-increment:p;position:relative;padding:6px 0 6px 40px;border-left:2px solid var(--line);margin-left:13px}
+ol.pasos>li::before{content:counter(p);position:absolute;left:-14px;top:6px;width:26px;height:26px;border-radius:50%;background:var(--marca);color:#fff;font-weight:700;font-size:.82rem;display:flex;align-items:center;justify-content:center}
+ol.pasos>li:last-child{border-left-color:transparent}
+.call{border-left:5px solid var(--warn);background:var(--warn-s);border-radius:8px;padding:8px 12px;margin:10px 0 14px;font-size:.95rem}
+.call b{color:var(--warn)}
+.call.ok{border-left-color:var(--ok);background:var(--ok-s)}.call.ok b{color:var(--ok)}
+.call.bad{border-left-color:var(--bad);background:var(--bad-s)}.call.bad b{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:8px 0 16px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--code);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+.tw{overflow-x:auto}
+code{background:var(--code);padding:1px 6px;border-radius:5px;font-size:.88em;word-break:break-word}
+.mapa{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin:16px 0}
+.fase{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative}
+.fase .num{position:absolute;top:-11px;left:12px;background:var(--marca);color:#fff;border-radius:99px;font-weight:800;font-size:.8rem;padding:1px 10px}
+.fase h4{margin:6px 0 4px;font-size:1rem}
+.fase p{margin:0 0 6px;font-size:.88rem;color:var(--soft)}
+.fase a{font-size:.82rem;font-weight:700}
+.regla{display:flex;align-items:flex-start;overflow-x:auto;padding:30px 4px 6px;margin:8px 0}
+.hito{flex:0 0 150px;text-align:center;position:relative;padding-top:18px}
+.hito::before{content:"";position:absolute;top:6px;left:0;right:0;height:3px;background:var(--line)}
+.hito::after{content:"";position:absolute;top:0;left:50%;margin-left:-8px;width:16px;height:16px;border-radius:50%;background:var(--marca);border:3px solid var(--card)}
+.hito .d{font-weight:800;font-size:.95rem}
+.hito .t{font-size:.8rem;color:var(--soft);padding:0 6px}
+.hito.r4::after{background:var(--r4)} .hito.r3::after{background:var(--r3)} .hito.r2::after{background:var(--r2)}
+.ejemplo{display:grid;grid-template-columns:92px 1fr;margin:8px 0 16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ejemplo>div{padding:8px 10px;border-bottom:1px solid var(--line)}
+.ejemplo>div:nth-last-child(-n+2){border-bottom:0}
+.ejemplo .f{background:var(--code);font-weight:800;font-size:.85rem}
+.ok-t{color:var(--ok)} .no-t{color:var(--bad)}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--soft);font-size:.85rem}
+@media (max-width:640px){body{font-size:16px}header.hero h1{font-size:1.5rem}section.flujo{padding:16px 14px 4px}.ejemplo{grid-template-columns:70px 1fr}}
+@media print{nav.idx{display:none}section.flujo{break-inside:avoid-page}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+<h1>Clinics · todos los flujos de la aplicación</h1>
+<p>Qué pasa desde que un paciente pide cita hasta que se factura, se cobra y se le vuelve a llamar para la revisión: quién hace qué, qué hace la app sola y qué <b>no</b>. Dos pasadas: primero el mapa y un ejemplo; después cada flujo paso a paso.</p>
+<div class="leyenda">
+<span class="tag r1">Recepción / gerencia</span>
+<span class="tag r2">Médico / profesional</span>
+<span class="tag r3">Paciente</span>
+<span class="tag r4">La app</span>
+<span class="tag opc">gris = opcional o a mano</span>
+</div></div></header>
+
+<nav class="idx">
+<a href="#p1">1ª pasada: el mapa</a>
+<a href="#f1">Paciente</a><a href="#f2">Dar cita</a><a href="#f3">Recordatorio y «Mi cita»</a><a href="#f4">Documentación</a><a href="#f5">Llegada</a><a href="#f6">Cerrar sesión</a><a href="#f7">Facturar y cobrar</a><a href="#f8">Falta</a><a href="#f9">Recalls</a><a href="#f10">Packs</a><a href="#f11">Stock</a><a href="#f12">Profesionales</a><a href="#f13">Portal</a><a href="#f14">Hoy</a><a href="#f15">Recetas</a>
+<a href="#auto">Lo automático</a><a href="#noauto">Lo que no</a><a href="#limites">Límites</a>
+</nav>
+
+<main>
+<h2 class="parte" id="p1">Primera pasada · el mapa completo<small>Diez estaciones de la vida de un paciente. Pulsa una para ver su detalle.</small></h2>
+
+<div class="mapa">
+<div class="fase"><span class="num">1</span><h4>Alta del paciente</h4><p>Ficha, idioma, contacto y consentimientos.</p><a href="#f1">Ver flujo →</a></div>
+<div class="fase"><span class="num">2</span><h4>Se da la cita</h4><p>Agenda con médico, sala, máquina y bloqueos.</p><a href="#f2">Ver flujo →</a></div>
+<div class="fase"><span class="num">3</span><h4>Recordatorio</h4><p>Email 24 h antes y enlace «Mi cita».</p><a href="#f3">Ver flujo →</a></div>
+<div class="fase"><span class="num">4</span><h4>Documentación</h4><p>RGPD, ficha clínica y consentimiento.</p><a href="#f4">Ver flujo →</a></div>
+<div class="fase"><span class="num">5</span><h4>Llegada y consulta</h4><p>«Ha llegado», espera, en curso.</p><a href="#f5">Ver flujo →</a></div>
+<div class="fase"><span class="num">6</span><h4>Cerrar la sesión</h4><p>Material, zonas, nota y comisión.</p><a href="#f6">Ver flujo →</a></div>
+<div class="fase"><span class="num">7</span><h4>Facturar y cobrar</h4><p>Factura-recibo, caja, MB WAY, Multibanco.</p><a href="#f7">Ver flujo →</a></div>
+<div class="fase"><span class="num">8</span><h4>Si no viene</h4><p>Falta automática a las 2 horas.</p><a href="#f8">Ver flujo →</a></div>
+<div class="fase"><span class="num">9</span><h4>Revisión</h4><p>«A quién llamar» y recordatorios de repetición.</p><a href="#f9">Ver flujo →</a></div>
+<div class="fase"><span class="num">10</span><h4>Detrás de escena</h4><p>Stock, compras, comisiones y portal.</p><a href="#f11">Ver flujo →</a></div>
+</div>
+
+<h3>La vida de una cita en el tiempo</h3>
+<div class="regla">
+<div class="hito r1"><div class="d">Al reservar</div><div class="t">Cita «pendiente»</div></div>
+<div class="hito r4"><div class="d">~24 h antes</div><div class="t">Email de recordatorio</div></div>
+<div class="hito r3"><div class="d">Antes de venir</div><div class="t">Confirma y firma desde el móvil</div></div>
+<div class="hito r1"><div class="d">Al llegar</div><div class="t">«Ha llegado» → en espera</div></div>
+<div class="hito r2"><div class="d">En consulta</div><div class="t">En curso → realizada</div></div>
+<div class="hito r1"><div class="d">Al salir</div><div class="t">Facturar y cobrar</div></div>
+<div class="hito r4"><div class="d">Meses después</div><div class="t">Recordatorio de revisión</div></div>
+</div>
+
+<h3>Ejemplo de principio a fin (paciente ficticia)</h3>
+<div class="ejemplo">
+<div class="f">Lunes</div><div><span class="tag r3">Marta</span> llama para una sesión de láser. <span class="tag r1">Recepción</span> crea su ficha con idioma y contacto, y le da cita con la médica y la sala que tiene el láser libre.</div>
+<div class="f">Martes</div><div><span class="tag r4">La app</span> manda a Marta un email 24 h antes (si tiene email y la clínica tiene Gmail configurado). El email lleva su enlace «Mi cita» para confirmar, cancelar o pedir un cambio.</div>
+<div class="f">Miércoles 10:00</div><div>Marta llega. Recepción pulsa «Ha llegado»; la médica ve un aviso en pantalla. Antes, desde el móvil, Marta firmó RGPD, ficha y consentimiento.</div>
+<div class="f">10:10</div><div><span class="tag r2">La médica</span> pasa la cita a «En curso». Al terminar «Cierra la sesión»: material gastado, zonas tratadas y nota.</div>
+<div class="f">10:50</div><div><span class="tag r1">Recepción</span> pulsa «Facturar», cobra y emite la factura-recibo.</div>
+<div class="f">Meses después</div><div>Marta aparece en «A quién llamar» porque el tratamiento tiene una repetición programada.</div>
+</div>
+
+<h2 class="parte" id="p2">Segunda pasada · cada flujo en detalle<small>Cada ficha: una frase, el paso a paso y lo que conviene saber.</small></h2>
+
+<section class="flujo" id="f1"><h3><span class="n">1</span>Alta y ficha del paciente</h3>
+<p class="dispara">Lo dispara: <span class="tag r1">recepción</span></p>
+<div class="p1"><b class="et">En una frase</b>El paciente tiene una ficha con número, datos de contacto, idioma y consentimientos; el email es opcional.</div>
+<ol class="pasos">
+<li><span class="tag r1">Recepción</span> crea el cliente (también desde «Nueva cita») con nombre, teléfono, país (selector con banderas, guarda el código de dos letras) y, si se quiere, fecha de nacimiento.</li>
+<li>El idioma del paciente (PT, ES, EN o FR) decide en qué idioma salen sus textos legales y sus emails.</li>
+<li>La ficha clínica (anamnesis, alergias) la ve solo personal clínico; la recepción no accede a datos clínicos.</li>
+<li>Para migrar desde ePM hay un importador de pacientes: simula primero, enseña un informe y solo después importa. Los importados <b>no llevan consentimientos</b>: los firmarán al volver.</li>
+</ol>
+<div class="call"><b>Ojo:</b> con documentos emitidos, el NIF del paciente ya no se puede cambiar (salvo añadir uno que faltaba). Es una regla del programa certificado.</div>
+</section>
+
+<section class="flujo" id="f2"><h3><span class="n">2</span>Dar cita en la agenda</h3>
+<p class="dispara">Lo dispara: <span class="tag r1">recepción</span> o <span class="tag r2">el profesional</span></p>
+<div class="p1"><b class="et">En una frase</b>La agenda propone huecos reales teniendo en cuenta médico, sala, máquina, bloqueos y packs, y no deja pisar nada.</div>
+<ol class="pasos">
+<li>«Nueva cita» tiene tres bloques: cliente, tratamiento y horario. Si el paciente tiene un <b>pack</b> con sesiones por reservar, sale primero y la sesión usa su precio ya pagado.</li>
+<li>La app ofrece huecos automáticos (8 propuestas, «ver más»). También existe «Buscar huecos», un calendario de lunes a viernes para un tratamiento y profesional.</li>
+<li>Comprueba el horario del profesional, sus ausencias, los <b>bloqueos</b> (los propios o los de toda la clínica), la sala habilitada y que quede una <b>máquina</b> libre (las unidades del mismo tipo son intercambiables).</li>
+<li>La clínica cierra los fines de semana en la búsqueda de huecos.</li>
+<li>«Sin sala» siempre es posible; el sistema avisa en lugar de impedirlo.</li>
+<li>Vistas: línea de tiempo (por profesional o por sala), lista, planta y «planta en el tiempo». Filtros por médico, tratamiento, gabinete y cliente.</li>
+</ol>
+<div class="call"><b>Ojo:</b> cambiar el día u hora desde «Editar» revoca el enlace de confirmación anterior y la cita vuelve a pendiente.</div>
+</section>
+
+<section class="flujo" id="f3"><h3><span class="n">3</span>Recordatorio por email y «Mi cita»</h3>
+<p class="dispara">Lo dispara: <span class="tag r4">un reloj cada 15 minutos</span> o <span class="tag r1">recepción</span></p>
+<div class="p1"><b class="et">En una frase</b>Un solo enlace personal sirve para confirmar, cancelar, pedir un cambio y firmar lo pendiente.</div>
+<ol class="pasos">
+<li>Cada 15 minutos la app busca las citas que empiezan dentro de las próximas 24 horas (configurable) y manda un email genérico, sin tratamiento ni nombre completo, con el enlace.</li>
+<li>El enlace «Mi cita» vale hasta 7 días como máximo o hasta que empiece la cita. Solo se guarda su huella; cada enlace nuevo anula el anterior.</li>
+<li><span class="tag r3">El paciente</span> abre el enlace y puede <b>confirmar</b>, <b>cancelar</b> o <b>pedir cambio</b>. Pedir cambio no mueve la cita: avisa a recepción.</li>
+<li>Si le falta algo por firmar, el botón «Firmar documentos pendientes» abre la documentación de llegada.</li>
+<li>Recepción puede copiar el enlace o mandarlo por WhatsApp desde el modal de la cita (lo envía una persona).</li>
+</ol>
+<div class="call"><b>Ojo:</b> si la clínica no tiene Gmail configurado o el paciente no tiene email, el recordatorio no sale. Consultar el enlace no modifica nada.</div>
+</section>
+
+<section class="flujo" id="f4"><h3><span class="n">4</span>Documentación de llegada</h3>
+<p class="dispara">Lo dispara: <span class="tag r1">recepción o el paciente desde el móvil</span></p>
+<div class="p1"><b class="et">En una frase</b>Tres pasos obligatorios antes de empezar la cita: protección de datos, ficha clínica y consentimiento del tratamiento.</div>
+<ol class="pasos">
+<li>En el modal de la cita aparece una tarjeta con los tres pasos y un solo botón: «Firmar documentación aquí» (en la tablet de la clínica) o un enlace para copiar o mandar por WhatsApp.</li>
+<li>El enlace de llegada vale 12 horas, es personal y uno nuevo anula el anterior. Se gasta al completar los tres pasos.</li>
+<li><b>RGPD:</b> textos versionados por clínica (datos de salud, comunicaciones, fotos). El paciente firma y se guarda un PDF sellado y cifrado. Los menores firman un tutor, con su vínculo.</li>
+<li><b>Ficha clínica:</b> el paciente la rellena y queda cifrada.</li>
+<li><b>Consentimiento informado:</b> hay uno por tratamiento, versionado, en PT/ES/EN/FR. Se firma dibujando en pantalla y se guarda un PDF con huella.</li>
+<li>Un consentimiento firmado no se modifica; solo se <b>revoca</b> con motivo.</li>
+</ol>
+<div class="call bad"><b>Importante:</b> sin RGPD, ficha y consentimiento obligatorio, la cita <b>no puede pasar a «En curso»</b>. Ni siquiera la gerencia puede saltárselo.</div>
+</section>
+
+<section class="flujo" id="f5"><h3><span class="n">5</span>Llegada, espera y consulta</h3>
+<p class="dispara">Lo dispara: <span class="tag r1">recepción pulsa «Ha llegado»</span></p>
+<div class="p1"><b class="et">En una frase</b>El paciente pasa por tres estados y el profesional lo ve en pantalla sin que nadie tenga que avisarle.</div>
+<ol class="pasos">
+<li>«Ha llegado» pone la cita <b>En espera</b>.</li>
+<li><span class="tag r2">El profesional</span> recibe un aviso fijo en cualquier pantalla («María ha llegado · tratamiento · sala»). La app consulta cada 30 segundos y avisa una sola vez por cita.</li>
+<li>El profesional pulsa «En curso» (si falta documentación, la app lo impide) y trabaja en <b>Consulta</b>: notas, fotos, consumos y mapa de zonas.</li>
+<li>La pantalla «Hoy» enseña las esperas y las llegadas de los próximos 90 minutos.</li>
+</ol>
+<div class="call"><b>Ojo:</b> no hay notificación del sistema ni sonido con la app cerrada. El aviso puede tardar hasta 30 segundos.</div>
+</section>
+
+<section class="flujo" id="f6"><h3><span class="n">6</span>Cerrar la sesión</h3>
+<p class="dispara">Lo dispara: <span class="tag r2">el profesional pulsa «Realizar»</span></p>
+<div class="p1"><b class="et">En una frase</b>Al terminar se anota qué material se gastó, dónde se trató y una nota; de ahí salen el stock y la comisión.</div>
+<ol class="pasos">
+<li><b>Material:</b> se añaden los consumibles usados. El sistema descuenta del lote que caduca antes (FEFO) y nunca de un lote caducado. Si hay un envase empezado, avisa de que se use primero.</li>
+<li><b>Zonas:</b> se tocan en el mapa anatómico y cada una lleva cantidad, unidad y producto.</li>
+<li><b>Nota y precio:</b> nota clínica cifrada y, si hace falta, precio final.</li>
+<li>La app calcula la <b>comisión</b> del profesional: precio sin IVA menos el coste de lo realmente gastado, por su porcentaje. Si hay una recomendación, quien recomendó cobra la suya.</li>
+<li>Si la cita es de un pack, la sesión no genera factura propia; vale el precio del pack dividido entre las sesiones.</li>
+<li>El tratamiento puede programar un recordatorio de revisión (ver flujo 9).</li>
+</ol>
+<div class="call"><b>Ojo:</b> si el tratamiento exige consentimiento y no está firmado, no se puede cerrar la sesión.</div>
+</section>
+
+<section class="flujo" id="f7"><h3><span class="n">7</span>Facturar y cobrar</h3>
+<p class="dispara">Lo dispara: <span class="tag r1">recepción pulsa «Facturar»</span></p>
+<div class="p1"><b class="et">En una frase</b>La cita realizada se convierte en un borrador de documento, que se emite en dos fases y se cobra por caja o por enlace.</div>
+<ol class="pasos">
+<li>«Facturar» crea el borrador (factura-recibo) con las líneas de la cita. Desde ahí hay dos botones: «Cobrar y facturar» y «Solo facturar» (a pagar después).</li>
+<li>Al emitir, la app reserva la numeración de la serie (con bloqueo) y genera el documento con hash, ATCUD y QR. Después se manda por email.</li>
+<li><b>Efectivo:</b> el cobro necesita una caja abierta y no puede llegar a 3.000 €.</li>
+<li><b>Dividir el pago:</b> un cobro se puede repartir entre métodos (efectivo + tarjeta).</li>
+<li><b>MB WAY y Multibanco</b> se cobran con ifthenpay: MB WAY tiene un plazo corto y se comprueba cada 2 minutos; la referencia Multibanco dura unos 3 días. Al confirmarse el pago, la app emite el recibo sola.</li>
+<li>Un documento emitido no se modifica: se corrige con <b>nota de crédito</b> o se anula.</li>
+<li>Los modos de facturación son «interno» o «InvoiceXpress», configurables por clínica.</li>
+</ol>
+<div class="call bad"><b>Importante:</b> la aplicación <b>no está certificada por la AT</b>. Hay que tener el nº de certificado real y validar las series en el Portal das Finanças antes de usarla con facturas reales.</div>
+</section>
+
+<section class="flujo" id="f8"><h3><span class="n">8</span>Si el paciente no viene</h3>
+<p class="dispara">Lo dispara: <span class="tag r4">un reloj cada 10 minutos</span></p>
+<div class="p1"><b class="et">En una frase</b>Una cita pendiente o confirmada que empezó hace más de 2 horas y nadie marcó pasa sola a «No asistió».</div>
+<ol class="pasos">
+<li>La app mira las citas <b>pendientes o confirmadas</b> cuyo inicio fue hace más de 2 horas (configurable).</li>
+<li>Las pasa a <b>NO_ASISTIO</b> y, si era una sesión de pack, libera el hueco.</li>
+<li>Una cita con «Ha llegado», en curso o realizada <b>nunca</b> se toca.</li>
+</ol>
+</section>
+
+<section class="flujo" id="f9"><h3><span class="n">9</span>Recordatorios de revisión: «A quién llamar»</h3>
+<p class="dispara">Lo dispara: <span class="tag r4">al realizar una cita</span> o <span class="tag r1">a mano</span></p>
+<div class="p1"><b class="et">En una frase</b>Si un tratamiento se repite cada cierto tiempo, la app programa el recordatorio y lo deja en una lista de llamadas.</div>
+<ol class="pasos">
+<li>Un tratamiento puede tener «Revisión o repetición (meses)». Al <b>realizar</b> la cita, la app da por cumplidos los recordatorios abiertos de ese paciente y tratamiento y programa uno nuevo.</li>
+<li>Si se reabre la cita, el recordatorio automático que creó se borra.</li>
+<li>También se pueden crear a mano (1, 3, 4, 6, 12 meses o una fecha), con un motivo corto <b>sin datos clínicos</b>.</li>
+<li>«A quién llamar» (en Clientes) tiene chips Vencidos / Próximos 30 días / Todos, teléfono, «Llamado», «Ya agendado» y «Descartar».</li>
+<li>El botón <b>Email</b> solo sale si el paciente tiene email, aceptó comunicaciones y la clínica tiene Gmail.</li>
+</ol>
+</section>
+
+<section class="flujo" id="f10"><h3><span class="n">10</span>Packs y recomendaciones</h3>
+<p class="dispara">Lo dispara: <span class="tag r1">recepción vende</span> o <span class="tag r2">un profesional recomienda</span></p>
+<div class="p1"><b class="et">En una frase</b>Un pack se cobra de una vez y se gasta sesión a sesión; una recomendación paga una comisión al profesional que la hizo.</div>
+<ol class="pasos">
+<li><b>Pack:</b> la venta es un borrador de factura con una sola línea. Las sesiones son citas vinculadas, con precio = total ÷ sesiones y sin documento propio.</li>
+<li>Cada profesional que realiza una sesión comisiona por ella.</li>
+<li>Un pack con sesiones reservadas no se puede cancelar.</li>
+<li><b>Recomendación:</b> se guarda el porcentaje vigente al recomendar (el del tratamiento o producto, o el propio del profesional si lo tiene). No caduca.</li>
+<li>Al realizar la cita del tratamiento (o al emitir la venta de un producto), quien recomendó cobra su comisión sobre el neto.</li>
+</ol>
+<div class="call"><b>Ojo:</b> una nota de crédito de un producto no revierte su comisión por recomendación.</div>
+</section>
+
+<section class="flujo" id="f11"><h3><span class="n">11</span>Stock, tienda y compras a proveedores</h3>
+<p class="dispara">Lo dispara: <span class="tag r1">gerencia y recepción</span></p>
+<div class="p1"><b class="et">En una frase</b>El material y los productos entran por compras y salen por consumo o venta, siempre ligados a un lote.</div>
+<ol class="pasos">
+<li><b>Entrada:</b> una compra puede traer lote y caducidad. Los consumos descuentan primero el lote que caduca antes.</li>
+<li><b>Aviso de caducidad:</b> la pantalla de consumibles enseña lo que caduca pronto. Un profesional solo ve el stock bajo de su propio material.</li>
+<li><b>Tienda:</b> venta de productos con un carro y cobro; chips por categoría y por «bajo mínimo».</li>
+<li><b>Pedido a proveedor:</b> se crea con las líneas (puede proponer lo que baja del mínimo) y se descarga en <b>Excel con el formato de cada proveedor</b>. La clínica lo envía a mano desde su correo.</li>
+<li><b>Recibir</b> el pedido da entrada al almacén al coste con descuento del proveedor.</li>
+<li><b>Factura del proveedor:</b> una por pedido. Crea un gasto por pagar y se cotejan los importes.</li>
+<li><b>Pagos a proveedores:</b> se muestran por proveedor, con el IBAN enmascarado y botón de copiar, y se marcan como pagadas de varias en varias.</li>
+</ol>
+<div class="call"><b>Ojo:</b> las devoluciones (nota de crédito) de un producto vuelven al stock «sin lote». La app no paga a proveedores por sí misma: solo ayuda a hacerlo.</div>
+</section>
+
+<section class="flujo" id="f12"><h3><span class="n">12</span>Comisiones y pagos a profesionales</h3>
+<p class="dispara">Lo dispara: <span class="tag r1">gerencia</span></p>
+<div class="p1"><b class="et">En una frase</b>El resumen del periodo de cada profesional se puede enviar por email y convertir en una pre-factura no fiscal.</div>
+<ol class="pasos">
+<li>Cada comisión se genera al realizar la cita: porcentaje sobre el neto (precio sin IVA menos consumibles gastados, con suelo en cero).</li>
+<li>«Pagos a profesionales» agrupa las comisiones del periodo por persona, con el detalle y los totales.</li>
+<li>La gerencia puede <b>enviar el resumen</b> por email con el PDF adjunto.</li>
+<li>También puede crear una <b>pre-factura</b> (numeración propia, fuera de las series AT, con la leyenda «DOCUMENTO NO FISCAL»). Estados: borrador → enviada → factura recibida → pagada.</li>
+<li>Una cita con comisiones dentro de una pre-factura no se puede reabrir mientras tanto.</li>
+</ol>
+<div class="call"><b>Ojo:</b> el IVA y la retención de la factura del profesional son cosa suya: la app no los calcula.</div>
+</section>
+
+<section class="flujo" id="f13"><h3><span class="n">13</span>Portal del paciente</h3>
+<p class="dispara">Lo dispara: <span class="tag r1">recepción da el enlace</span></p>
+<div class="p1"><b class="et">En una frase</b>Una página para el móvil del paciente, sin usuario ni contraseña, que enseña su pasado como «compras» y una tienda para reservar y recoger.</div>
+<ol class="pasos">
+<li>Recepción genera el enlace desde Clientes o la ficha: copiar, abrir WhatsApp con el mensaje escrito o mandarlo por email. Un enlace nuevo anula el anterior; vale 180 días.</li>
+<li>El paciente ve una tarjeta por tratamiento (última vez, sesiones, con quién) y su próxima cita. <b>Nunca</b> ve notas, dosis, zonas, precios, facturas ni fotos.</li>
+<li>«Para ti» enseña promociones, y solo si dio permiso de comunicaciones.</li>
+<li>«Tienda»: reserva productos para recogerlos en la próxima visita, sin pagar ni tocar el stock.</li>
+<li>Recepción ve las reservas por cliente en Tienda y en «Hoy» y las pasa a preparado, entregado o cancelado.</li>
+</ol>
+<div class="call"><b>Ojo:</b> quien tenga el enlace ve esos datos hasta que caduque o se desactive, sin segundo factor.</div>
+</section>
+
+<section class="flujo" id="f14"><h3><span class="n">14</span>«Hoy», tareas y la planta</h3>
+<p class="dispara">Lo dispara: <span class="tag r4">se abre la pantalla</span></p>
+<div class="p1"><b class="et">En una frase</b>«Hoy» junta lo que hay que hacer: citas del día, esperas, tareas y lo que está sin cobrar.</div>
+<ol class="pasos">
+<li>Para <span class="tag r2">médicos y enfermeras</span>: sus próximas citas, los envases empezados y sus tareas.</li>
+<li>Para <span class="tag r1">gerencia</span>: el negocio comparado con el mes anterior y lo que requiere atención.</li>
+<li>La <b>bandeja de tareas</b> mezcla las automáticas (ficha, consentimiento, facturar) con las manuales cifradas, con responsable y plazo.</li>
+<li>La <b>planta</b> es un mapa de la clínica con cada sala libre, en consulta o en preparación; la gerencia dibuja su distribución.</li>
+<li>La pantalla se refresca cada minuto con la pestaña a la vista.</li>
+</ol>
+</section>
+
+<section class="flujo" id="f15"><h3><span class="n">15</span>Recetas electrónicas (en construcción)</h3>
+<p class="dispara">Lo dispara: <span class="tag r2">el médico</span></p>
+<div class="p1"><b class="et">En una frase</b>La base está construida, pero <b>no es operativa</b>: falta la conformidad de SPMS.</div>
+<ol class="pasos">
+<li>El médico crea el borrador, lo valida, lo firma y lo emite. La emisión habla con el servicio de SPMS fuera de cualquier transacción.</li>
+<li>Si la respuesta es dudosa, la receta queda «incierta» y se reconcilia sola preguntando, nunca reenviando.</li>
+<li>La anulación solo la puede hacer el mismo médico que emitió, con los motivos oficiales.</li>
+<li>La receta en papel se genera como PDF A4 con códigos de barras y guía de tratamiento.</li>
+</ol>
+<div class="call bad"><b>Importante:</b> hoy funciona contra un simulador. La firma es un marcador provisional y el documento va marcado «modelo provisorio». No se puede usar con pacientes reales.</div>
+</section>
+
+<h2 class="parte" id="auto">Todo lo que la app hace sola<small>Sin que nadie pulse nada.</small></h2>
+<div class="tw"><table>
+<tr><th>Qué</th><th>Cuándo</th><th>Condición</th></tr>
+<tr><td>Email de recordatorio de cita</td><td>~24 h antes (revisa cada 15 min)</td><td>Paciente con email, cita pendiente o confirmada y Gmail configurado</td></tr>
+<tr><td>«No asistió» automático</td><td>Revisa cada 10 min; actúa a las 2 h</td><td>Cita pendiente o confirmada sin «Ha llegado»</td></tr>
+<tr><td>Comprobar cobros MB WAY pendientes</td><td>Cada 2 minutos</td><td>Pedido de pago MB WAY abierto</td></tr>
+<tr><td>Recibo automático tras el pago</td><td>Al confirmarse el pago</td><td>Pago por ifthenpay validado</td></tr>
+<tr><td>Recordatorio de revisión programado</td><td>Al realizar la cita</td><td>El tratamiento tiene meses de repetición</td></tr>
+<tr><td>Aviso en pantalla al profesional</td><td>Cada 30 s</td><td>Su paciente pasó a «En espera»</td></tr>
+<tr><td>Reconciliar recetas inciertas</td><td>Cada 5 minutos</td><td>Receta INCIERTA de más de 2 min</td></tr>
+<tr><td>Descontar stock por lote (FEFO)</td><td>Al cerrar la sesión</td><td>—</td></tr>
+<tr><td>Generar comisiones</td><td>Al realizar la cita</td><td>—</td></tr>
+</table></div>
+
+<h2 class="parte" id="noauto">Lo que NO se hace solo<small>Aquí hay una persona o hay que pulsar.</small></h2>
+<div class="tw"><table>
+<tr><th>Qué</th><th>Quién lo hace</th></tr>
+<tr><td>Emitir la factura</td><td>Recepción, desde «Facturar»</td></tr>
+<tr><td>Enviar el pedido a un proveedor</td><td>Se descarga el Excel y se manda a mano</td></tr>
+<tr><td>Pagar a proveedores y a profesionales</td><td>Gerencia, fuera de la app</td></tr>
+<tr><td>Enviar el enlace del portal</td><td>Recepción, copiando o por WhatsApp</td></tr>
+<tr><td>WhatsApp al paciente</td><td>Siempre una persona: no hay API de WhatsApp</td></tr>
+<tr><td>Reenviar los recordatorios que fallaron</td><td>Nadie: se registra solo en el log</td></tr>
+<tr><td>Email de llamada por revisión</td><td>Recepción pulsa «Email» en «A quién llamar»</td></tr>
+<tr><td>Saltarse un consentimiento obligatorio</td><td>Nadie</td></tr>
+</table></div>
+
+<h2 class="parte" id="limites">Límites que conviene conocer<small>Antes de una demo o de prometer algo.</small></h2>
+<ul>
+<li><b>No está certificada por la AT.</b> Hace falta el nº de certificado y validar cada serie en el Portal das Finanças antes de facturar de verdad.</li>
+<li>Recetas: solo contra un simulador y con firma provisional. SPMS aún no ha dado la conformidad.</li>
+<li>El aviso al profesional tarda hasta 30 segundos y no hay notificación del sistema.</li>
+<li>Una nota de crédito de un producto no revierte su comisión por recomendación.</li>
+<li>El enlace del portal da acceso sin segundo factor hasta que caduque.</li>
+<li>Los consentimientos y textos RGPD por defecto son <b>borradores</b>: la dirección clínica debe revisarlos.</li>
+<li>No se ha probado en Safari 12 ni en un iPad físico.</li>
+<li>«Ver como» es solo de lectura y no emite ni anula nada.</li>
+<li>Las empresas de solo facturación ocultan la agenda, pero la API sigue respondiendo (vacía).</li>
+</ul>
+</main>
+<footer>Guía generada a partir del código y de los documentos del repositorio nmetalica/clinics. Revisa los datos concretos contra tu instalación antes de usarla en una demo.</footer>
+
+<script src="../assets/volver.js" defer></script>
+</body>
+</html>

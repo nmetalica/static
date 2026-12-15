@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Conocimientos UE AD5</title>
+<meta name="theme-color" content="#1d3f9a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: una columna de lectura (máx. 680px), barra superior fija con pestañas y cronómetro; tarjetas solo para preguntas */
+:root{
+  --bg:#f3f5fa; --surface:#ffffff; --ink:#14213d; --muted:#5b6782; --line:#d8deea;
+  --accent:#1d3f9a; --star:#f2b705; --ok:#167a4a; --ok-bg:#e3f4ea; --ko:#b3261e; --ko-bg:#fbe6e4;
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1426; --surface:#16203a; --ink:#e8ecf6; --muted:#9aa6c2; --line:#2a3656;
+  --accent:#8fb0ff; --star:#f5c842; --ok:#5fd39a; --ok-bg:#143428; --ko:#ff8a80; --ko-bg:#3d1c1c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1426; --surface:#16203a; --ink:#e8ecf6; --muted:#9aa6c2; --line:#2a3656;
+  --accent:#8fb0ff; --star:#f5c842; --ok:#5fd39a; --ok-bg:#143428; --ko:#ff8a80; --ko-bg:#3d1c1c; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{padding-block:12px;display:flex;flex-direction:column;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.brand h1{font:800 1.25rem/1.1 var(--f-display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.brand h1 small{display:block;font:500 .72rem/1.3 var(--f-mono);color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-top:3px}
+.stars{width:34px;height:34px;flex:none}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs button{flex:1 1 auto;font:700 .9rem var(--f-body);padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+nav.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--star);outline-offset:2px}
+main .wrap{padding-top:20px;display:flex;flex-direction:column;gap:18px}
+h2{font:800 1.35rem/1.2 var(--f-display);margin:0;text-wrap:balance}
+h3{font:600 1.05rem/1.3 var(--f-display);margin:0}
+p{margin:0}
+.lead{color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.facts div{background:var(--surface);padding:10px 12px}
+.facts b{display:block;font:600 1.3rem/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.facts span{font-size:.8rem;color:var(--muted)}
+.menu{display:flex;flex-direction:column;gap:10px}
+.menu button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.menu button:hover{border-color:var(--accent)}
+.menu button strong{font:600 1.02rem var(--f-display);display:block}
+.menu button span{font-size:.85rem;color:var(--muted)}
+.menu .best{font:500 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.timer{font:500 1.05rem var(--f-mono);font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:6px;background:var(--surface);border:1px solid var(--line)}
+.timer.low{color:var(--ko);border-color:var(--ko)}
+.progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.q .num{font:500 .78rem var(--f-mono);color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+.q .stem{font-size:1.05rem;font-weight:700}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:11px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.opts button .k{font:500 .85rem var(--f-mono);color:var(--muted);flex:none;width:1.2em}
+.opts button.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.opts button.right{background:var(--ok-bg);border-color:var(--ok)}
+.opts button.wrong{background:var(--ko-bg);border-color:var(--ko)}
+.opts button:disabled{cursor:default}
+.expl{border-left:3px solid var(--accent);padding:4px 0 4px 12px;font-size:.95rem;display:flex;flex-direction:column;gap:4px}
+.expl .src{font-size:.82rem;color:var(--muted)}
+.nav{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.btn{font:700 .95rem var(--f-body);padding:10px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.dots{display:flex;flex-wrap:wrap;gap:5px}
+.dots button{width:30px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:500 .75rem var(--f-mono);cursor:pointer;padding:0}
+.dots button.done{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.dots button.cur{outline:2px solid var(--star)}
+.dots button.right{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.dots button.wrong{background:var(--ko-bg);color:var(--ko);border-color:var(--ko)}
+.score{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.score b{font:800 3rem/1 var(--f-display);font-variant-numeric:tabular-nums}
+.pill{font:700 .8rem var(--f-body);padding:3px 10px;border-radius:999px}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.ko{background:var(--ko-bg);color:var(--ko)}
+details.ficha{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+details.ficha summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+details.ficha summary::-webkit-details-marker{display:none}
+details.ficha summary::after{content:"+";font:500 1.2rem var(--f-mono);color:var(--muted)}
+details.ficha[open] summary::after{content:"−"}
+details.ficha .body{padding:0 16px 16px;display:flex;flex-direction:column;gap:10px}
+details.ficha ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px}
+.en{font-size:.85rem;color:var(--muted)}
+.langs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+.langs button{font:700 .88rem var(--f-body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.langs button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.en b{font:500 .78rem var(--f-mono);letter-spacing:.05em;text-transform:uppercase;margin-right:4px}
+a{color:var(--accent)}
+textarea.essay{width:100%;min-height:340px;font:16px/1.6 var(--f-body);padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);resize:vertical}
+textarea.essay:focus-visible{outline:3px solid var(--star);outline-offset:2px}
+.crit{display:flex;flex-direction:column;gap:10px}
+.crit .row{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.crit .row q{font-style:italic}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font:700 .85rem var(--f-body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.note{font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <h1>Conocimientos UE<small>EPSO/AD/427/26 · AD5 · Parte 2</small></h1>
+    <svg class="stars" viewBox="0 0 40 40" aria-hidden="true"><g id="st"></g></svg>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-tests" aria-selected="true" data-view="tests">Simulacros</button>
+    <button role="tab" id="tab-fichas" aria-selected="false" data-view="fichas">Fichas</button>
+    <button role="tab" id="tab-repaso" aria-selected="false" data-view="repaso">Falladas</button>
+    <button role="tab" id="tab-eufte" aria-selected="false" data-view="eufte">Redacción EUFTE</button>
+  </nav>
+</div></header>
+<main><div class="wrap" id="app"></div></main>
+
+<script>
+// ---------- Fuentes oficiales ----------
+const SRC={
+  TUE:"https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:12016M/TXT",
+  TFUE:"https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:12016E/TXT",
+  CARTA:"https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:12016P/TXT",
+  INST:"https://european-union.europa.eu/institutions-law-budget/institutions-and-bodies/types-institutions-and-bodies_es",
+  NOTICE:"https://eur-lex.europa.eu/eli/C/2026/711/oj",
+  EPSO:"https://eu-careers.europa.eu/en/job-opportunities/graduate-administrators",
+  OP:"https://op.europa.eu/en/web/general-publications/eucareersmaterial",
+  LAW:"https://european-union.europa.eu/institutions-law-budget/law_es",
+  BUDGET:"https://commission.europa.eu/strategy-and-policy/eu-budget_es",
+  ENL:"https://enlargement.ec.europa.eu/index_en",
+  EURO:"https://economy-finance.ec.europa.eu/euro_en",
+  CLIMA:"https://climate.ec.europa.eu/eu-action/european-climate-law_es",
+  WT:"https://eu-careers.europa.eu/en/sample-tests/written-test-0",
+  N429:"https://eur-lex.europa.eu/eli/C/2026/2425/oj"
+};
+// Criterios oficiales de EPSO para la prueba escrita (eu-careers.europa.eu/en/sample-tests/written-test-0)
+const ANCHORS=[
+ ["Structure","Structures written communication with a logical flow of ideas.","Estructura: introducción, desarrollo en bloques con un hilo lógico y cierre."],
+ ["Concision","Writes concisely, avoiding unnecessary words and sentences.","Concisión: sin relleno ni repeticiones."],
+ ["Clarity","Presents subject matter in a clear and understandable way.","Claridad: alguien sin la documentación entiende lo que dices."],
+ ["Audience","Adapts and tailors writing to suit the intended audience and purpose.","Destinatario: tono y formato adecuados a quien lo va a leer y para qué."],
+ ["Use of sources","Uses the information provided effectively to address the assignment.","Uso de la documentación: te apoyas en los datos que te dan y respondes a lo que se pide."]
+];
+// Ejercicios de práctica: la documentación real la publica EPSO antes de la prueba. Mientras, se practica con páginas oficiales de la UE.
+const ESSAYS=[
+ {t:"Briefing on the AI Act",doc:"https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai",docN:"European Commission: AI Act",
+  task:"Your Head of Unit has to brief a group of national SME associations next week. Write a note explaining what the AI Act requires, which businesses are most affected and what they should do first."},
+ {t:"NIS2 for a new Member State official",doc:"https://digital-strategy.ec.europa.eu/en/policies/nis2-directive",docN:"European Commission: NIS2 Directive",
+  task:"A newly appointed official in a national ministry asks you for a short note on what changed with the NIS2 Directive compared with the first NIS Directive, and what it means for public administrations."},
+ {t:"Europe's Digital Decade targets",doc:"https://digital-strategy.ec.europa.eu/en/policies/europes-digital-decade",docN:"European Commission: Europe's Digital Decade",
+  task:"Write a text for the Commission's newsletter for citizens presenting the Digital Decade targets for 2030 and why they matter for daily life."},
+ {t:"The Data Act explained to a manufacturer",doc:"https://digital-strategy.ec.europa.eu/en/policies/data-act",docN:"European Commission: Data Act",
+  task:"A manufacturer of connected devices writes to the Commission asking what the Data Act will change for them. Draft the reply for your Director's signature."},
+ {t:"Commission work programme priorities",doc:"https://commission.europa.eu/strategy-and-policy/strategy-documents/commission-work-programme_en",docN:"European Commission: Commission work programme",
+  task:"Prepare a one-page summary of the main priorities of the current Commission work programme for a visiting delegation of university students."},
+ {t:"EU enlargement: state of play",doc:"https://enlargement.ec.europa.eu/index_en",docN:"European Commission: Enlargement",
+  task:"Write a note for a Member of the European Parliament's assistant summarising how the accession process works and where the candidate countries stand today."}
+];
+
+// ---------- Fichas ----------
+const FICHAS=[
+ {t:"Las 7 instituciones",s:["TUE","INST"],p:[
+  "Art. 13 TUE: Parlamento Europeo, Consejo Europeo, Consejo, Comisión Europea, Tribunal de Justicia de la UE, Banco Central Europeo y Tribunal de Cuentas.",
+  "Órganos consultivos (no instituciones): Comité Económico y Social Europeo y Comité de las Regiones (art. 13.4 TUE).",
+  "Trampa clásica: el Consejo de Europa (Estrasburgo, Convenio Europeo de Derechos Humanos) no es de la UE."],
+  en:"institutions · advisory bodies · Council of Europe ≠ Council of the EU"},
+ {t:"Parlamento Europeo",s:["TUE","TFUE"],p:[
+  "Máximo 750 diputados más el Presidente; mínimo 6 y máximo 96 por Estado (art. 14.2 TUE). Legislatura 2024-2029: 720 escaños.",
+  "Elegido por sufragio universal directo cada 5 años. Sede en Estrasburgo (12 plenos al año), también trabaja en Bruselas; Secretaría General en Luxemburgo.",
+  "Elige al Presidente de la Comisión por mayoría de los miembros que lo componen (art. 17.7 TUE) y aprueba al colegio de comisarios.",
+  "Moción de censura contra la Comisión: dos tercios de los votos emitidos que representen la mayoría de los miembros (art. 234 TFUE).",
+  "Elige al Defensor del Pueblo Europeo (art. 228 TFUE). Presidenta: Roberta Metsola."],
+  en:"MEPs · plenary session · motion of censure · consent · European Ombudsman"},
+ {t:"Consejo Europeo",s:["TUE"],p:[
+  "Jefes de Estado o de Gobierno, su Presidente y el Presidente de la Comisión. El Alto Representante participa en sus trabajos, pero no es miembro (art. 15.2 TUE).",
+  "Da impulso político y define orientaciones; no ejerce función legislativa (art. 15.1 TUE).",
+  "Presidente elegido por mayoría cualificada para 2,5 años, renovable una vez (art. 15.5 TUE). Desde el 1/12/2024: António Costa.",
+  "Se reúne dos veces por semestre y decide, en general, por consenso."],
+  en:"European Council · Heads of State or Government · consensus · political guidelines"},
+ {t:"Consejo de la UE",s:["TUE","TFUE"],p:[
+  "Un representante de rango ministerial por Estado. Colegislador con el Parlamento y autoridad presupuestaria.",
+  "Presidencia rotatoria de 6 meses; el Consejo de Asuntos Exteriores lo preside el Alto Representante (art. 18.3 TUE). 2026: Chipre (1.er semestre) e Irlanda (2.º); 2027: Lituania y Grecia.",
+  "Mayoría cualificada (art. 16.4 TUE): 55 % de los Estados (al menos 15) que representen el 65 % de la población. Minoría de bloqueo: al menos 4 Estados.",
+  "Si la propuesta no viene de la Comisión ni del Alto Representante: 72 % de los Estados y 65 % de la población (art. 238.2 TFUE).",
+  "El COREPER (representantes permanentes) prepara sus trabajos (art. 16.7 TUE)."],
+  en:"Council of the EU · rotating presidency · qualified majority voting (QMV) · blocking minority · COREPER"},
+ {t:"Comisión Europea",s:["TUE","TFUE"],p:[
+  "Un comisario por Estado (27). Mandato de 5 años. Promueve el interés general y es la «guardiana de los Tratados» (art. 17.1 TUE).",
+  "Tiene, salvo excepciones, el monopolio de la iniciativa legislativa (art. 17.2 TUE).",
+  "Investidura: el Consejo Europeo propone por mayoría cualificada teniendo en cuenta las elecciones; el Parlamento elige; el colegio se somete a votación de aprobación del Parlamento y lo nombra el Consejo Europeo.",
+  "Procedimiento de infracción contra un Estado: art. 258 TFUE; sanciones económicas: art. 260 TFUE.",
+  "Presidenta: Ursula von der Leyen (2.º mandato desde el 1/12/2024). Alta Representante y Vicepresidenta: Kaja Kallas."],
+  en:"College of Commissioners · right of initiative · guardian of the Treaties · infringement procedure · HR/VP"},
+ {t:"Tribunal de Justicia de la UE, BCE y Tribunal de Cuentas",s:["TUE","TFUE"],p:[
+  "TJUE (Luxemburgo): Tribunal de Justicia (1 juez por Estado y 11 abogados generales) y Tribunal General (2 jueces por Estado). Mandatos de 6 años renovables.",
+  "Recursos clave: incumplimiento (art. 258), anulación (art. 263, plazo de 2 meses), omisión (art. 265) y cuestión prejudicial (art. 267), que plantean los jueces nacionales.",
+  "Desde el 1/10/2024 el Tribunal General también resuelve cuestiones prejudiciales en materias concretas (IVA, impuestos especiales, aduanas, compensación a pasajeros, comercio de emisiones).",
+  "BCE (Fráncfort): objetivo principal, la estabilidad de precios (art. 127 TFUE). Comité Ejecutivo de 6 miembros con mandato de 8 años no renovable. Presidenta: Christine Lagarde.",
+  "Tribunal de Cuentas (Luxemburgo): un miembro por Estado, 6 años; fiscaliza las cuentas de la Unión."],
+  en:"preliminary ruling · action for annulment · Advocate General · General Court · price stability · Court of Auditors"},
+ {t:"Fuentes del Derecho y principios",s:["TFUE","LAW"],p:[
+  "Reglamento: alcance general, obligatorio en todos sus elementos y directamente aplicable. Directiva: obliga en cuanto al resultado; cada Estado elige forma y medios (transposición). Decisión: obligatoria en todos sus elementos; si designa destinatarios, solo para ellos. Recomendaciones y dictámenes: no vinculantes (art. 288 TFUE).",
+  "Actos delegados (art. 290): la Comisión completa o modifica elementos no esenciales. Actos de ejecución (art. 291): condiciones uniformes de ejecución.",
+  "Jurisprudencia: Van Gend en Loos (1963) efecto directo; Costa/ENEL (1964) primacía.",
+  "Art. 5 TUE: atribución (la UE solo actúa dentro de las competencias atribuidas), subsidiariedad y proporcionalidad.",
+  "Carta de los Derechos Fundamentales: mismo valor jurídico que los Tratados desde Lisboa (art. 6.1 TUE)."],
+  en:"regulation · directive · decision · transposition · direct effect · primacy · conferral · subsidiarity · proportionality"},
+ {t:"Competencias de la Unión",s:["TFUE"],p:[
+  "Exclusivas (art. 3 TFUE): unión aduanera, normas de competencia del mercado interior, política monetaria del euro, conservación de los recursos biológicos marinos, política comercial común y ciertos acuerdos internacionales.",
+  "Compartidas (art. 4): mercado interior, cohesión, agricultura y pesca, medio ambiente, consumidores, transporte, redes transeuropeas, energía, espacio de libertad, seguridad y justicia, ciertos aspectos de salud pública.",
+  "De apoyo, coordinación o complemento (art. 6): salud humana, industria, cultura, turismo, educación, juventud y deporte, protección civil y cooperación administrativa."],
+  en:"exclusive · shared · supporting competences"},
+ {t:"Procedimientos de decisión",s:["TFUE","TUE"],p:[
+  "Procedimiento legislativo ordinario (art. 294 TFUE): propuesta de la Comisión, primera y segunda lectura de Parlamento y Consejo, Comité de Conciliación (6 semanas, ampliables 2) y tercera lectura.",
+  "Procedimientos legislativos especiales: consulta (el Parlamento solo emite dictamen) y aprobación (el Parlamento da o niega su visto bueno).",
+  "Parlamentos nacionales: 8 semanas para un dictamen motivado sobre subsidiariedad; con un tercio de los votos, «tarjeta amarilla» (un cuarto en libertad, seguridad y justicia) (Protocolo 2).",
+  "Iniciativa ciudadana europea: al menos un millón de ciudadanos de un número significativo de Estados, fijado en 7 (art. 11.4 TUE).",
+  "Cooperación reforzada: al menos 9 Estados (art. 20.2 TUE). Revisión de los Tratados: art. 48 TUE; pasarela general art. 48.7."],
+  en:"ordinary legislative procedure · first reading · conciliation committee · consent · reasoned opinion · European citizens' initiative · enhanced cooperation"},
+ {t:"Historia y Tratados",s:["TUE","INST"],p:[
+  "1951 Tratado de París (CECA). 1957 Tratados de Roma (CEE y Euratom). 1986 Acta Única Europea (mercado interior). 1992 Maastricht (crea la Unión y la ciudadanía de la Unión). 1997 Ámsterdam. 2001 Niza. 2007 Lisboa, en vigor el 1/12/2009.",
+  "Art. 2 TUE: valores de la Unión. Art. 7 TUE: mecanismo ante un riesgo de violación grave de esos valores (puede suspender derechos de voto). Art. 49: adhesión. Art. 50: retirada.",
+  "El Reino Unido salió el 31/1/2020. Croacia fue el último en entrar (2013)."],
+  en:"founding Treaties · Single European Act · withdrawal clause · accession"},
+ {t:"Presupuesto",s:["TFUE","BUDGET"],p:[
+  "Marco financiero plurianual: al menos 5 años; lo adopta el Consejo por unanimidad previa aprobación del Parlamento (art. 312 TFUE). Actual: 2021-2027, completado por NextGenerationEU, cuyo núcleo es el Mecanismo de Recuperación y Resiliencia.",
+  "Presupuesto anual: procedimiento legislativo especial del Parlamento y el Consejo (art. 314 TFUE).",
+  "Recursos propios: decisión del Consejo por unanimidad, ratificada por los Estados (art. 311 TFUE).",
+  "En 2024 la revisión del marco creó el Mecanismo para Ucrania (hasta 50 000 millones de euros, 2024-2027). En julio de 2025 la Comisión propuso el marco 2028-2034."],
+  en:"Multiannual Financial Framework (MFF) · own resources · Recovery and Resilience Facility · discharge"},
+ {t:"Políticas clave y actualidad",s:["EURO","ENL","CLIMA"],p:[
+  "Mercado interior: libre circulación de mercancías, personas, servicios y capitales (art. 26.2 TFUE).",
+  "Euro: 21 Estados desde que Bulgaria lo adoptó el 1/1/2026. Billetes y monedas desde 2002. Supervisión bancaria única del BCE desde 2014.",
+  "Schengen: Bulgaria y Rumanía, plenamente desde el 1/1/2025. Fuera: Irlanda y Chipre.",
+  "Ampliación: criterios de Copenhague (1993). Candidatos: Albania, Bosnia y Herzegovina, Georgia, Macedonia del Norte, Moldavia, Montenegro, Serbia, Turquía y Ucrania.",
+  "Clima: Pacto Verde (2019) y Ley Europea del Clima, con neutralidad climática en 2050 y −55 % de emisiones en 2030 respecto a 1990.",
+  "Digital: RGPD (aplicable desde 2018), Ley de Mercados Digitales (guardianes de acceso), Ley de Servicios Digitales, Reglamento de IA (enfoque basado en el riesgo).",
+  "Competitividad: informe Draghi (septiembre de 2024) y Brújula para la Competitividad (enero de 2025). Migración: Pacto sobre Migración y Asilo (2024), aplicable desde junio de 2026.",
+  "Seguridad: cláusula de asistencia mutua (art. 42.7 TUE), cláusula de solidaridad (art. 222 TFUE), Cooperación Estructurada Permanente (2017)."],
+  en:"single market · four freedoms · euro area · candidate countries · Green Deal · climate neutrality · gatekeepers · mutual assistance clause"}
+];
+
+// ---------- Preguntas: [enunciado, [opciones], índice correcto, explicación, fuente] ----------
+const TESTS=[
+{name:"Simulacro 1",sub:"Instituciones y Tratados",qs:[
+["¿Cuántas instituciones enumera el art. 13 del TUE?",["5","6","7","9"],2,"Parlamento, Consejo Europeo, Consejo, Comisión, TJUE, BCE y Tribunal de Cuentas.","Art. 13 TUE"],
+["¿Cuál de estos NO es una institución de la UE?",["Tribunal de Cuentas","Banco Central Europeo","Comité Económico y Social Europeo","Consejo Europeo"],2,"El CESE es un órgano consultivo, como el Comité de las Regiones.","Art. 13.4 TUE"],
+["¿Cuánto dura el mandato del Presidente del Consejo Europeo?",["2,5 años, renovable una vez","5 años, renovable una vez","6 meses, rotatorio","2,5 años, no renovable"],0,"Lo elige el propio Consejo Europeo por mayoría cualificada.","Art. 15.5 TUE"],
+["Según el TUE, el Consejo Europeo…",["comparte la función legislativa con el Parlamento","no ejerce función legislativa","adopta el presupuesto anual","nombra a los jueces del Tribunal de Justicia"],1,"Da los impulsos y define las orientaciones políticas generales.","Art. 15.1 TUE"],
+["Cuando el Consejo decide por mayoría cualificada a propuesta de la Comisión, se requiere:",["55 % de los Estados y 65 % de la población","65 % de los Estados y 55 % de la población","72 % de los Estados y 65 % de la población","dos tercios de los Estados"],0,"El 72 % se aplica cuando la propuesta no procede de la Comisión ni del Alto Representante.","Art. 16.4 TUE; art. 238 TFUE"],
+["La minoría de bloqueo en el Consejo debe incluir al menos…",["3 Estados","4 Estados","5 Estados","9 Estados"],1,"Si no, se considera alcanzada la mayoría cualificada.","Art. 16.4 TUE"],
+["¿Quién preside el Consejo de Asuntos Exteriores?",["El Presidente del Consejo Europeo","El ministro del Estado que ostenta la presidencia rotatoria","El Alto Representante para Asuntos Exteriores y Política de Seguridad","El Presidente de la Comisión"],2,"Es la excepción a la presidencia rotatoria.","Art. 18.3 TUE"],
+["Para aprobar una moción de censura contra la Comisión, el Parlamento necesita:",["mayoría simple de los votos emitidos","mayoría absoluta de sus miembros","dos tercios de los votos emitidos que representen la mayoría de sus miembros","tres quintos de sus miembros"],2,"Si prospera, la Comisión dimite colectivamente.","Art. 234 TFUE"],
+["¿Cuál es el número máximo de diputados al Parlamento Europeo que fija el TUE?",["705","720","750 más el Presidente","766"],2,"En la legislatura 2024-2029 hay 720 escaños, por debajo de ese techo.","Art. 14.2 TUE"],
+["Cada Estado miembro tiene en el Parlamento Europeo…",["entre 4 y 99 escaños","entre 6 y 96 escaños","entre 5 y 100 escaños","un número fijo proporcional al PIB"],1,"Se reparten con proporcionalidad decreciente.","Art. 14.2 TUE"],
+["¿Dónde celebra el Parlamento Europeo sus 12 períodos de sesiones plenarias mensuales?",["Bruselas","Luxemburgo","Estrasburgo","Fráncfort"],2,"Las sesiones adicionales y comisiones se celebran en Bruselas; la Secretaría General está en Luxemburgo.","Protocolo n.º 6"],
+["¿Cómo se elige al Presidente de la Comisión?",["Lo nombra el Consejo por unanimidad","Lo propone el Consejo Europeo y lo elige el Parlamento por mayoría de sus miembros","Lo eligen directamente los ciudadanos","Lo elige el Parlamento a propuesta del Consejo"],1,"El Consejo Europeo propone por mayoría cualificada teniendo en cuenta el resultado de las elecciones.","Art. 17.7 TUE"],
+["¿Qué Estado ejerce la presidencia del Consejo de la UE en el segundo semestre de 2026?",["Chipre","Irlanda","Lituania","Dinamarca"],1,"Chipre la tuvo de enero a junio de 2026; Lituania la asume en enero de 2027.","Calendario de presidencias del Consejo"],
+["¿Cuántos abogados generales asisten al Tribunal de Justicia?",["8","9","11","27"],2,"Presentan conclusiones motivadas, que el Tribunal no está obligado a seguir.","Art. 252 TFUE"],
+["Los jueces del Tribunal de Justicia son nombrados para…",["4 años, no renovables","5 años, renovables","6 años, renovables","9 años, no renovables"],2,"Los nombran de común acuerdo los Gobiernos de los Estados miembros.","Art. 253 TFUE"],
+["¿Quién puede plantear una cuestión prejudicial al Tribunal de Justicia?",["Cualquier ciudadano","Los órganos jurisdiccionales nacionales","Solo la Comisión","Los Parlamentos nacionales"],1,"El juez nacional pregunta sobre la interpretación o validez del Derecho de la UE.","Art. 267 TFUE"],
+["¿En qué plazo debe interponerse un recurso de anulación?",["1 mes","2 meses","3 meses","6 meses"],1,"Cuenta desde la publicación o notificación del acto.","Art. 263 TFUE"],
+["¿Cuál es el objetivo principal del Sistema Europeo de Bancos Centrales?",["El pleno empleo","La estabilidad de precios","Un tipo de cambio fijo con el dólar","Financiar a los Estados"],1,"Sin perjuicio de ese objetivo, apoya las políticas económicas generales.","Art. 127 TFUE"],
+["El mandato de los miembros del Comité Ejecutivo del BCE es de…",["5 años, renovable","6 años, renovable","8 años, no renovable","10 años, no renovable"],2,"El Comité Ejecutivo tiene un presidente, un vicepresidente y cuatro miembros.","Art. 283.2 TFUE"],
+["¿Dónde tiene su sede el Tribunal de Cuentas Europeo?",["Bruselas","Estrasburgo","Luxemburgo","La Haya"],2,"Luxemburgo acoge también el TJUE.","Protocolo n.º 6"],
+["¿Quién elige al Defensor del Pueblo Europeo?",["El Consejo","La Comisión","El Parlamento Europeo","El Tribunal de Justicia"],2,"Atiende reclamaciones por mala administración de las instituciones.","Art. 228 TFUE"],
+["¿Qué tratado otorgó a la Carta de los Derechos Fundamentales el mismo valor jurídico que los Tratados?",["Ámsterdam","Niza","Lisboa","Maastricht"],2,"La Carta se proclamó en Niza (2000), pero es vinculante desde Lisboa (1/12/2009).","Art. 6.1 TUE"],
+["El art. 50 del TUE regula…",["la adhesión de nuevos Estados","la retirada de un Estado de la Unión","la cooperación reforzada","la revisión de los Tratados"],1,"Lo aplicó el Reino Unido, que salió el 31/1/2020.","Art. 50 TUE"],
+["El procedimiento del art. 7 TUE puede llevar a…",["expulsar a un Estado miembro","suspender ciertos derechos, incluido el voto en el Consejo","imponer multas al Gobierno","disolver el Parlamento nacional"],1,"Se activa ante un riesgo claro o una violación grave de los valores del art. 2 TUE.","Art. 7 TUE"],
+["¿Qué creó el Tratado de Maastricht?",["La CECA","El mercado común","La Unión Europea y la ciudadanía de la Unión","El Parlamento Europeo"],2,"Firmado en 1992, en vigor en 1993.","TUE (versión de Maastricht)"],
+["¿Cuál de estos organismos NO pertenece a la UE?",["El Consejo de Europa","El Consejo de la Unión Europea","El Consejo Europeo","El Comité de las Regiones"],0,"El Consejo de Europa es otra organización (Estrasburgo) y vela por el Convenio Europeo de Derechos Humanos.","europa.eu, instituciones y organismos"],
+["¿Quién preside el Consejo Europeo desde diciembre de 2024?",["Charles Michel","António Costa","Roberta Metsola","Donald Tusk"],1,"Sucedió a Charles Michel.","european-union.europa.eu"],
+["¿Quién es la Alta Representante para Asuntos Exteriores y Política de Seguridad en la Comisión 2024-2029?",["Federica Mogherini","Kaja Kallas","Margrethe Vestager","Teresa Ribera"],1,"También es Vicepresidenta de la Comisión.","european-union.europa.eu"],
+["¿Qué requisitos tiene una iniciativa ciudadana europea?",["100 000 firmas de 3 Estados","500 000 firmas de 5 Estados","Un millón de firmas de al menos 7 Estados","Un millón de firmas de la mitad de los Estados"],2,"La Comisión no está obligada a proponer un acto, pero debe responder.","Art. 11.4 TUE; Reglamento (UE) 2019/788"],
+["¿Quién participa en los trabajos del Consejo Europeo sin ser miembro?",["El Presidente de la Comisión","El Presidente del Consejo Europeo","El Alto Representante","Los jefes de Estado o de Gobierno"],2,"El Presidente de la Comisión sí es miembro.","Art. 15.2 TUE"]
+]},
+{name:"Simulacro 2",sub:"Derecho y procedimientos",qs:[
+["¿Qué acto tiene alcance general, es obligatorio en todos sus elementos y directamente aplicable en cada Estado?",["La directiva","El reglamento","La decisión","La recomendación"],1,"No necesita transposición.","Art. 288 TFUE"],
+["La directiva obliga al Estado destinatario…",["en todos sus elementos","en cuanto al resultado, dejando forma y medios a las autoridades nacionales","solo si el Parlamento nacional la ratifica","solo frente a otros Estados"],1,"Debe transponerse dentro de un plazo.","Art. 288 TFUE"],
+["¿Qué actos NO son vinculantes?",["Reglamentos y decisiones","Recomendaciones y dictámenes","Directivas y decisiones","Actos delegados"],1,"Son instrumentos de orientación.","Art. 288 TFUE"],
+["Una decisión que designa destinatarios es obligatoria…",["para todos los Estados","solo para sus destinatarios","solo si se publica en el DOUE","solo para las instituciones"],1,"Es obligatoria en todos sus elementos.","Art. 288 TFUE"],
+["Los actos delegados permiten a la Comisión…",["adoptar el presupuesto","completar o modificar elementos no esenciales de un acto legislativo","modificar los Tratados","sancionar a Estados"],1,"La delegación se fija en el acto legislativo, que puede revocarla.","Art. 290 TFUE"],
+["¿Qué sentencia consagró el efecto directo del Derecho comunitario?",["Costa/ENEL (1964)","Van Gend en Loos (1963)","Cassis de Dijon (1979)","Francovich (1991)"],1,"Los particulares pueden invocar ciertas normas ante el juez nacional.","Asunto 26/62"],
+["¿Qué sentencia afirmó la primacía del Derecho comunitario sobre el nacional?",["Costa/ENEL (1964)","Van Gend en Loos (1963)","Simmenthal (1978)","Kadi (2008)"],0,"El Derecho nacional no puede oponerse al de la Comunidad.","Asunto 6/64"],
+["¿Qué artículo regula el procedimiento legislativo ordinario?",["Art. 288 TFUE","Art. 294 TFUE","Art. 314 TFUE","Art. 48 TUE"],1,"Parlamento y Consejo adoptan conjuntamente.","Art. 294 TFUE"],
+["Salvo disposición en contrario, los actos legislativos solo pueden adoptarse a propuesta de…",["el Consejo Europeo","el Parlamento","la Comisión","el Consejo"],2,"Es el derecho de iniciativa de la Comisión.","Art. 17.2 TUE"],
+["En el procedimiento legislativo ordinario, el Comité de Conciliación dispone de…",["2 semanas","6 semanas, ampliables a 8","3 meses","6 meses"],1,"Lo forman miembros del Consejo y el mismo número de diputados.","Art. 294.10-14 TFUE"],
+["¿De cuánto tiempo disponen los Parlamentos nacionales para emitir un dictamen motivado sobre subsidiariedad?",["4 semanas","6 semanas","8 semanas","3 meses"],2,"Desde la transmisión del proyecto de acto legislativo.","Protocolo n.º 2, art. 6"],
+["La «tarjeta amarilla» se alcanza cuando los dictámenes motivados representan al menos…",["un tercio de los votos atribuidos a los Parlamentos nacionales","la mitad de los votos","dos tercios de los votos","9 Parlamentos"],0,"Un cuarto si es en el espacio de libertad, seguridad y justicia. La Comisión debe reexaminar.","Protocolo n.º 2, art. 7"],
+["¿Qué principio implica que la Unión solo actúa dentro de los límites de las competencias que le atribuyen los Estados?",["Subsidiariedad","Proporcionalidad","Atribución","Cooperación leal"],2,"Las competencias no atribuidas corresponden a los Estados.","Art. 5.2 TUE"],
+["¿Cuál es una competencia exclusiva de la Unión?",["Medio ambiente","Energía","Política comercial común","Cultura"],2,"Medio ambiente y energía son compartidas; cultura, de apoyo.","Art. 3 TFUE"],
+["¿Cuál es una competencia de apoyo, coordinación o complemento?",["Turismo","Unión aduanera","Mercado interior","Transporte"],0,"Unión aduanera es exclusiva; mercado interior y transporte, compartidas.","Art. 6 TFUE"],
+["La política monetaria de los Estados cuya moneda es el euro es una competencia…",["compartida","exclusiva","de apoyo","nacional"],1,"La ejerce el Eurosistema.","Art. 3.1.c TFUE"],
+["La conservación de los recursos biológicos marinos dentro de la política pesquera común es una competencia…",["exclusiva","compartida","de apoyo","de coordinación"],0,"El resto de la agricultura y la pesca es compartida.","Arts. 3 y 4 TFUE"],
+["¿Quién inicia normalmente el procedimiento de infracción contra un Estado miembro?",["El Consejo","La Comisión","El Parlamento","El Defensor del Pueblo"],1,"Carta de emplazamiento, dictamen motivado y, si persiste, recurso ante el Tribunal.","Art. 258 TFUE"],
+["Si un Estado no ejecuta una sentencia por incumplimiento, el Tribunal puede imponerle…",["la suspensión del voto","una suma a tanto alzado o una multa coercitiva","la expulsión","la retirada de fondos de cohesión de forma automática"],1,"A propuesta de la Comisión.","Art. 260 TFUE"],
+["¿Cómo se decide la adhesión de un nuevo Estado?",["Mayoría cualificada en el Consejo","Unanimidad del Consejo, previa aprobación del Parlamento por mayoría de sus miembros, y ratificación de todos los Estados","Mayoría simple del Parlamento","Decisión de la Comisión"],1,"Los criterios de Copenhague deben cumplirse.","Art. 49 TUE"],
+["La cláusula pasarela general del art. 48.7 TUE permite…",["salir de la Unión","pasar de la unanimidad a la mayoría cualificada en el Consejo (salvo en defensa)","crear nuevas instituciones","suspender a un Estado"],1,"También permite pasar de un procedimiento legislativo especial al ordinario. Requiere unanimidad del Consejo Europeo.","Art. 48.7 TUE"],
+["¿Cuántos Estados se necesitan como mínimo para una cooperación reforzada?",["5","7","9","14"],2,"Es un último recurso cuando la Unión en su conjunto no puede alcanzar los objetivos.","Art. 20.2 TUE"],
+["¿Quién puede presentar proyectos de revisión de los Tratados por el procedimiento ordinario?",["Solo la Comisión","Cualquier Estado miembro, el Parlamento o la Comisión","Solo el Consejo Europeo","Los ciudadanos mediante iniciativa ciudadana"],1,"Normalmente se convoca una Convención.","Art. 48.2 TUE"],
+["¿Cómo se adopta el marco financiero plurianual?",["Por el Parlamento y el Consejo en codecisión","Por el Consejo por unanimidad, previa aprobación del Parlamento","Por la Comisión","Por el Consejo Europeo por mayoría cualificada"],1,"Es un procedimiento legislativo especial.","Art. 312 TFUE"],
+["¿Cuál es la duración mínima del marco financiero plurianual?",["3 años","5 años","7 años","10 años"],1,"Los últimos marcos han sido de 7 años (2021-2027).","Art. 312.1 TFUE"],
+["El presupuesto anual de la Unión lo aprueban…",["el Consejo solo","el Parlamento y el Consejo","la Comisión y el Consejo","el Consejo Europeo"],1,"Mediante un procedimiento legislativo especial con conciliación.","Art. 314 TFUE"],
+["¿Cuántos jueces tiene el Tribunal General?",["Uno por Estado","Dos por Estado","15","Tantos como abogados generales"],1,"Es decir, 54.","Art. 19 TUE; Estatuto del TJUE"],
+["Desde el 1/10/2024, el Tribunal General resuelve cuestiones prejudiciales en materias específicas como…",["el IVA","las ayudas de Estado","la política exterior","la protección de datos"],0,"También impuestos especiales, aduanas, clasificación arancelaria, compensación a pasajeros y comercio de emisiones.","Reglamento (UE, Euratom) 2024/2019"],
+["Según el art. 6.2 TUE, la Unión…",["no puede adherirse a ningún convenio","se adherirá al Convenio Europeo de Derechos Humanos","sustituye al Consejo de Europa","aplica la Carta solo a los Estados"],1,"La adhesión aún está en negociación.","Art. 6.2 TUE"],
+["Los actos de ejecución se adoptan cuando…",["se requieren condiciones uniformes de ejecución de actos vinculantes","se modifica un elemento esencial","lo pide un Parlamento nacional","se firma un tratado internacional"],0,"Confieren competencias a la Comisión (o al Consejo en casos concretos).","Art. 291 TFUE"]
+]},
+{name:"Simulacro 3",sub:"Políticas y actualidad",qs:[
+["¿Cuántos Estados forman la zona del euro en 2026?",["19","20","21","22"],2,"Bulgaria adoptó el euro el 1/1/2026. Croacia lo hizo en 2023.","Comisión Europea, zona del euro"],
+["¿Qué país fue el último en adherirse a la UE?",["Bulgaria","Rumanía","Croacia","Eslovenia"],2,"En 2013.","europa.eu"],
+["¿Cuándo salió el Reino Unido de la UE?",["23/6/2016","29/3/2019","31/1/2020","1/1/2021"],2,"El periodo transitorio terminó el 31/12/2020.","Acuerdo de retirada"],
+["Los criterios de adhesión de Copenhague se definieron en…",["1957","1986","1993","2004"],2,"Criterios políticos, económicos y de asunción del acervo.","Comisión, ampliación"],
+["¿Cuál de estos países NO es candidato a la adhesión?",["Moldavia","Georgia","Noruega","Montenegro"],2,"Noruega pertenece al EEE pero no es candidata.","Comisión, ampliación"],
+["¿Qué Estado miembro NO forma parte del espacio Schengen?",["Croacia","Rumanía","Irlanda","Bulgaria"],2,"Tampoco Chipre. Bulgaria y Rumanía son miembros plenos desde el 1/1/2025.","Comisión, Schengen"],
+["La Ley Europea del Clima fija como objetivo para 2030 reducir las emisiones netas…",["un 40 %","al menos un 55 % respecto a 1990","un 90 %","a cero"],1,"Y la neutralidad climática en 2050.","Reglamento (UE) 2021/1119"],
+["¿Cuándo presentó la Comisión el Pacto Verde Europeo?",["2015","2019","2021","2023"],1,"En diciembre de 2019.","Comisión Europea"],
+["¿Cuál es el instrumento central de NextGenerationEU?",["El FEDER","El Mecanismo de Recuperación y Resiliencia","El Fondo Social Europeo Plus","El MEDE"],1,"Financia los planes nacionales de recuperación.","Reglamento (UE) 2021/241"],
+["El FEADER, segundo pilar de la PAC, financia…",["los pagos directos","el desarrollo rural","la pesca","la investigación espacial"],1,"Los pagos directos se financian con el FEAGA.","Comisión, PAC"],
+["¿Cuál de estas NO es una de las cuatro libertades del mercado interior?",["Libre circulación de mercancías","Libre circulación de capitales","Libre circulación de servicios","Libre circulación del conocimiento"],3,"El informe Letta (2024) propuso el conocimiento como «quinta libertad», pero no figura en los Tratados.","Art. 26.2 TFUE"],
+["El Reglamento de Inteligencia Artificial de la UE sigue un enfoque…",["de prohibición general","basado en el riesgo","voluntario","solo para el sector público"],1,"Prohíbe prácticas de riesgo inaceptable y regula las de alto riesgo.","Reglamento (UE) 2024/1689"],
+["La Ley de Mercados Digitales impone obligaciones a…",["todas las pymes","los guardianes de acceso","los bancos","los medios públicos"],1,"Grandes plataformas que controlan el acceso a mercados digitales.","Reglamento (UE) 2022/1925"],
+["El RGPD permite multas de hasta…",["1 millón de euros","el 4 % del volumen de negocios anual mundial o 20 millones de euros","el 10 % del beneficio","el 1 % de la facturación nacional"],1,"Se aplica la cantidad mayor.","Reglamento (UE) 2016/679, art. 83"],
+["El Pacto sobre Migración y Asilo, adoptado en 2024, empieza a aplicarse en…",["2024","2025","2026","2028"],2,"En junio de 2026.","Comisión, migración"],
+["¿Qué disposición contiene la cláusula de asistencia mutua en caso de agresión armada?",["Art. 42.7 TUE","Art. 222 TFUE","Art. 5 del Tratado del Atlántico Norte","Art. 50 TUE"],0,"Francia la invocó por primera vez en 2015.","Art. 42.7 TUE"],
+["La cláusula de solidaridad del art. 222 TFUE se aplica en caso de…",["crisis de deuda","ataque terrorista o catástrofe natural o de origen humano","salida de un Estado","bloqueo en el Consejo"],1,"La Unión y los Estados actúan conjuntamente.","Art. 222 TFUE"],
+["En la PESC, la regla general de decisión en el Consejo es…",["la mayoría simple","la mayoría cualificada","la unanimidad","el consenso del Parlamento"],2,"Con excepciones previstas en el art. 31.2 TUE.","Art. 31 TUE"],
+["El Servicio Europeo de Acción Exterior asiste…",["al Presidente del Parlamento","al Alto Representante","al Presidente del BCE","al Tribunal de Cuentas"],1,"Trabaja con los servicios diplomáticos nacionales.","Art. 27.3 TUE"],
+["La Cooperación Estructurada Permanente (PESCO) se puso en marcha en…",["2009","2014","2017","2022"],2,"En diciembre de 2017, con 25 Estados.","Arts. 42.6 y 46 TUE"],
+["¿Cuándo comenzó el programa Erasmus?",["1977","1987","1995","2004"],1,"Hoy es Erasmus+.","Comisión, Erasmus+"],
+["¿Sobre qué trató el informe que Mario Draghi presentó en septiembre de 2024?",["El Estado de Derecho","La competitividad europea","La migración","La ampliación"],1,"Inspiró la Brújula para la Competitividad.","Comisión Europea"],
+["¿Qué presentó la Comisión en enero de 2025 como hoja de ruta para la competitividad?",["La Brújula para la Competitividad","El Pacto Verde","La Agenda 2030","El Libro Blanco del Mercado Interior"],0,"Basada en el informe Draghi.","Comisión Europea"],
+["El régimen de comercio de derechos de emisión de la UE funciona desde…",["1997","2005","2015","2020"],1,"Fija un tope de emisiones y permite comerciar derechos.","Directiva 2003/87/CE"],
+["El Fondo de Cohesión se destina a los Estados cuya RNB por habitante es inferior al…",["50 % de la media de la UE","75 % de la media","90 % de la media","100 % de la media"],2,"Financia medio ambiente y redes transeuropeas de transporte.","Art. 177 TFUE"],
+["¿Cuándo empezaron a circular los billetes y monedas en euros?",["1/1/1999","1/1/2002","1/1/2004","1/1/2007"],1,"En 1999 se introdujo como moneda escritural.","Comisión, euro"],
+["En el Mecanismo Único de Supervisión, ¿quién supervisa directamente a los bancos significativos?",["La Autoridad Bancaria Europea","El BCE","La Comisión","Los Parlamentos nacionales"],1,"Desde noviembre de 2014.","Reglamento (UE) 1024/2013"],
+["¿Cuántos diputados se eligieron en las elecciones europeas de junio de 2024?",["705","720","751","766"],1,"Celebradas del 6 al 9 de junio de 2024.","Parlamento Europeo"],
+["¿Qué importe prevé el Mecanismo para Ucrania para 2024-2027?",["Hasta 18 000 millones de euros","Hasta 50 000 millones de euros","Hasta 100 000 millones de euros","Hasta 750 000 millones de euros"],1,"Combina subvenciones y préstamos.","Reglamento (UE) 2024/792"],
+["¿Qué es Global Gateway?",["La estrategia de la UE para invertir en infraestructuras sostenibles en todo el mundo","Un sistema de control fronterizo","Una red de satélites militares","El portal de empleo de EPSO"],0,"Presentada en diciembre de 2021, con hasta 300 000 millones de euros movilizados.","Comisión Europea"]
+]}
+];
+
+// ---------- English version: [question, [options in the same order as ES], explanation] ----------
+const TESTS_EN=[
+[
+["How many institutions are listed in Article 13 TEU?",["5","6","7","9"],"Parliament, European Council, Council, Commission, CJEU, ECB and Court of Auditors."],
+["Which of these is NOT an EU institution?",["Court of Auditors","European Central Bank","European Economic and Social Committee","European Council"],"The EESC is an advisory body, like the Committee of the Regions."],
+["How long is the term of office of the President of the European Council?",["Two and a half years, renewable once","Five years, renewable once","Six months, rotating","Two and a half years, non-renewable"],"The European Council elects its President by qualified majority."],
+["According to the TEU, the European Council…",["shares the legislative function with Parliament","does not exercise legislative functions","adopts the annual budget","appoints the judges of the Court of Justice"],"It provides the impetus and defines the general political directions."],
+["When the Council acts by qualified majority on a Commission proposal, it needs:",["55% of Member States and 65% of the population","65% of Member States and 55% of the population","72% of Member States and 65% of the population","two thirds of Member States"],"The 72% rule applies when the proposal does not come from the Commission or the High Representative."],
+["A blocking minority in the Council must include at least…",["3 Member States","4 Member States","5 Member States","9 Member States"],"Otherwise the qualified majority is deemed attained."],
+["Who chairs the Foreign Affairs Council?",["The President of the European Council","The minister of the Member State holding the rotating presidency","The High Representative for Foreign Affairs and Security Policy","The President of the Commission"],"It is the exception to the rotating presidency."],
+["To adopt a motion of censure on the Commission, Parliament needs:",["a simple majority of the votes cast","an absolute majority of its component members","a two-thirds majority of the votes cast, representing a majority of its component members","three fifths of its members"],"If carried, the Commission must resign as a body."],
+["What is the maximum number of MEPs set by the TEU?",["705","720","750 plus the President","766"],"The 2024-2029 Parliament has 720 seats, below that ceiling."],
+["Each Member State has in the European Parliament…",["between 4 and 99 seats","between 6 and 96 seats","between 5 and 100 seats","a fixed number proportional to GDP"],"Seats follow degressive proportionality."],
+["Where does the European Parliament hold its 12 monthly plenary sessions?",["Brussels","Luxembourg","Strasbourg","Frankfurt"],"Additional sessions and committees meet in Brussels; the General Secretariat is in Luxembourg."],
+["How is the President of the Commission elected?",["Appointed by the Council acting unanimously","Proposed by the European Council and elected by Parliament by a majority of its component members","Elected directly by citizens","Elected by Parliament on a proposal from the Council"],"The European Council proposes by qualified majority, taking into account the elections."],
+["Which Member State holds the Council presidency in the second half of 2026?",["Cyprus","Ireland","Lithuania","Denmark"],"Cyprus held it from January to June 2026; Lithuania takes over in January 2027."],
+["How many Advocates-General assist the Court of Justice?",["8","9","11","27"],"They deliver reasoned opinions, which the Court is not bound to follow."],
+["Judges of the Court of Justice are appointed for…",["4 years, non-renewable","5 years, renewable","6 years, renewable","9 years, non-renewable"],"They are appointed by common accord of the Member States' governments."],
+["Who can refer a question for a preliminary ruling to the Court of Justice?",["Any citizen","National courts and tribunals","Only the Commission","National parliaments"],"The national judge asks about the interpretation or validity of EU law."],
+["Within what time limit must an action for annulment be brought?",["1 month","2 months","3 months","6 months"],"From publication or notification of the act."],
+["What is the primary objective of the European System of Central Banks?",["Full employment","Price stability","A fixed exchange rate with the dollar","Financing Member States"],"Without prejudice to that objective, it supports the general economic policies in the Union."],
+["The term of office of the members of the ECB Executive Board is…",["5 years, renewable","6 years, renewable","8 years, non-renewable","10 years, non-renewable"],"The Executive Board has a President, a Vice-President and four other members."],
+["Where is the European Court of Auditors based?",["Brussels","Strasbourg","Luxembourg","The Hague"],"Luxembourg also hosts the CJEU."],
+["Who elects the European Ombudsman?",["The Council","The Commission","The European Parliament","The Court of Justice"],"The Ombudsman handles complaints about maladministration by EU bodies."],
+["Which Treaty gave the Charter of Fundamental Rights the same legal value as the Treaties?",["Amsterdam","Nice","Lisbon","Maastricht"],"The Charter was proclaimed in Nice (2000) but became binding with Lisbon (1 December 2009)."],
+["Article 50 TEU governs…",["the accession of new Member States","the withdrawal of a Member State from the Union","enhanced cooperation","Treaty revision"],"It was used by the United Kingdom, which left on 31 January 2020."],
+["The Article 7 TEU procedure can lead to…",["expelling a Member State","suspending certain rights, including voting rights in the Council","fining the government","dissolving the national parliament"],"It is triggered by a clear risk of, or an existing, serious breach of the Article 2 TEU values."],
+["What did the Maastricht Treaty create?",["The ECSC","The common market","The European Union and citizenship of the Union","The European Parliament"],"Signed in 1992, in force in 1993."],
+["Which of these bodies does NOT belong to the EU?",["The Council of Europe","The Council of the European Union","The European Council","The Committee of the Regions"],"The Council of Europe is a separate organisation (Strasbourg) that upholds the European Convention on Human Rights."],
+["Who has been President of the European Council since December 2024?",["Charles Michel","António Costa","Roberta Metsola","Donald Tusk"],"He succeeded Charles Michel."],
+["Who is the High Representative for Foreign Affairs and Security Policy in the 2024-2029 Commission?",["Federica Mogherini","Kaja Kallas","Margrethe Vestager","Teresa Ribera"],"She is also a Vice-President of the Commission."],
+["What are the requirements for a European citizens' initiative?",["100 000 signatures from 3 Member States","500 000 signatures from 5 Member States","One million signatures from at least 7 Member States","One million signatures from half the Member States"],"The Commission is not obliged to propose an act, but it must reply."],
+["Who takes part in the work of the European Council without being a member?",["The President of the Commission","The President of the European Council","The High Representative","The Heads of State or Government"],"The President of the Commission is a member."]
+],[
+["Which act has general application, is binding in its entirety and directly applicable in all Member States?",["The directive","The regulation","The decision","The recommendation"],"It needs no transposition."],
+["A directive is binding upon each Member State to which it is addressed…",["in its entirety","as to the result to be achieved, leaving the choice of form and methods to national authorities","only if ratified by the national parliament","only towards other Member States"],"It must be transposed by a deadline."],
+["Which acts have NO binding force?",["Regulations and decisions","Recommendations and opinions","Directives and decisions","Delegated acts"],"They are guidance instruments."],
+["A decision which specifies those to whom it is addressed is binding…",["on all Member States","only on those to whom it is addressed","only if published in the OJ","only on the institutions"],"It is binding in its entirety."],
+["Delegated acts allow the Commission to…",["adopt the budget","supplement or amend certain non-essential elements of a legislative act","amend the Treaties","penalise Member States"],"The legislative act sets the delegation and can revoke it."],
+["Which judgment established the direct effect of Community law?",["Costa v ENEL (1964)","Van Gend en Loos (1963)","Cassis de Dijon (1979)","Francovich (1991)"],"Individuals can rely on certain provisions before national courts."],
+["Which judgment established the primacy of Community law over national law?",["Costa v ENEL (1964)","Van Gend en Loos (1963)","Simmenthal (1978)","Kadi (2008)"],"National law cannot override Community law."],
+["Which article lays down the ordinary legislative procedure?",["Article 288 TFEU","Article 294 TFEU","Article 314 TFEU","Article 48 TEU"],"Parliament and Council adopt acts jointly."],
+["Unless the Treaties provide otherwise, legislative acts may only be adopted on a proposal from…",["the European Council","Parliament","the Commission","the Council"],"This is the Commission's right of initiative."],
+["In the ordinary legislative procedure, the Conciliation Committee has…",["2 weeks","6 weeks, extendable to 8","3 months","6 months"],"It brings together members of the Council and an equal number of MEPs."],
+["How long do national parliaments have to issue a reasoned opinion on subsidiarity?",["4 weeks","6 weeks","8 weeks","3 months"],"From the date the draft legislative act is transmitted."],
+["The 'yellow card' is reached when reasoned opinions represent at least…",["one third of the votes allocated to national parliaments","half of the votes","two thirds of the votes","9 parliaments"],"One quarter in the area of freedom, security and justice. The Commission must review the draft."],
+["Which principle means that the Union acts only within the limits of the competences conferred on it by the Member States?",["Subsidiarity","Proportionality","Conferral","Sincere cooperation"],"Competences not conferred remain with the Member States."],
+["Which is an exclusive competence of the Union?",["Environment","Energy","Common commercial policy","Culture"],"Environment and energy are shared; culture is a supporting competence."],
+["Which is a competence to support, coordinate or supplement?",["Tourism","Customs union","Internal market","Transport"],"Customs union is exclusive; internal market and transport are shared."],
+["Monetary policy for the Member States whose currency is the euro is…",["a shared competence","an exclusive competence","a supporting competence","a national competence"],"It is exercised by the Eurosystem."],
+["The conservation of marine biological resources under the common fisheries policy is…",["an exclusive competence","a shared competence","a supporting competence","a coordinating competence"],"The rest of agriculture and fisheries is shared."],
+["Who normally starts infringement proceedings against a Member State?",["The Council","The Commission","Parliament","The Ombudsman"],"Letter of formal notice, reasoned opinion and, if needed, referral to the Court."],
+["If a Member State fails to comply with an infringement judgment, the Court may impose…",["suspension of voting rights","a lump sum or a penalty payment","expulsion","automatic withdrawal of cohesion funds"],"On a proposal from the Commission."],
+["How is the accession of a new Member State decided?",["Qualified majority in the Council","Council unanimity after the consent of Parliament by a majority of its members, then ratification by all Member States","Simple majority in Parliament","Commission decision"],"The Copenhagen criteria must be met."],
+["The general passerelle clause in Article 48(7) TEU allows…",["leaving the Union","moving from unanimity to qualified majority in the Council (except defence)","creating new institutions","suspending a Member State"],"It also allows moving from a special to the ordinary legislative procedure. The European Council must act unanimously."],
+["What is the minimum number of Member States for enhanced cooperation?",["5","7","9","14"],"It is a last resort when the Union as a whole cannot attain the objectives."],
+["Who may submit proposals to amend the Treaties under the ordinary revision procedure?",["Only the Commission","Any Member State government, Parliament or the Commission","Only the European Council","Citizens through a citizens' initiative"],"A Convention is normally convened."],
+["How is the multiannual financial framework adopted?",["By Parliament and Council under codecision","By the Council acting unanimously after obtaining the consent of Parliament","By the Commission","By the European Council by qualified majority"],"It is a special legislative procedure."],
+["What is the minimum duration of the multiannual financial framework?",["3 years","5 years","7 years","10 years"],"Recent MFFs have run for 7 years (2021-2027)."],
+["The Union's annual budget is adopted by…",["the Council alone","Parliament and the Council","the Commission and the Council","the European Council"],"Through a special legislative procedure with conciliation."],
+["How many judges sit on the General Court?",["One per Member State","Two per Member State","15","As many as the Advocates-General"],"That is 54."],
+["Since 1 October 2024, the General Court hears preliminary references in specific areas such as…",["VAT","State aid","foreign policy","data protection"],"Also excise duties, customs, tariff classification, passenger compensation and emissions trading."],
+["Under Article 6(2) TEU, the Union…",["may not accede to any convention","shall accede to the European Convention on Human Rights","replaces the Council of Europe","applies the Charter only to Member States"],"Accession is still under negotiation."],
+["Implementing acts are adopted when…",["uniform conditions for implementing legally binding acts are needed","an essential element is amended","a national parliament asks for them","an international treaty is signed"],"They confer powers on the Commission (or the Council in specific cases)."]
+],[
+["How many Member States are in the euro area in 2026?",["19","20","21","22"],"Bulgaria adopted the euro on 1 January 2026. Croatia did so in 2023."],
+["Which country was the last to join the EU?",["Bulgaria","Romania","Croatia","Slovenia"],"In 2013."],
+["When did the United Kingdom leave the EU?",["23/6/2016","29/3/2019","31/1/2020","1/1/2021"],"The transition period ended on 31 December 2020."],
+["The Copenhagen accession criteria were defined in…",["1957","1986","1993","2004"],"Political and economic criteria, plus the ability to take on the acquis."],
+["Which of these countries is NOT an EU candidate country?",["Moldova","Georgia","Norway","Montenegro"],"Norway is in the EEA but is not a candidate."],
+["Which Member State is NOT part of the Schengen area?",["Croatia","Romania","Ireland","Bulgaria"],"Nor is Cyprus. Bulgaria and Romania have been full members since 1 January 2025."],
+["For 2030, the European Climate Law sets a target to reduce net emissions by…",["40%","at least 55% compared with 1990","90%","to zero"],"And climate neutrality by 2050."],
+["When did the Commission present the European Green Deal?",["2015","2019","2021","2023"],"In December 2019."],
+["What is the centrepiece of NextGenerationEU?",["The ERDF","The Recovery and Resilience Facility","The European Social Fund Plus","The ESM"],"It finances national recovery plans."],
+["The EAFRD, the second pillar of the CAP, finances…",["direct payments","rural development","fisheries","space research"],"Direct payments are financed by the EAGF."],
+["Which of these is NOT one of the four freedoms of the internal market?",["Free movement of goods","Free movement of capital","Free movement of services","Free movement of knowledge"],"The Letta report (2024) proposed knowledge as a 'fifth freedom', but it is not in the Treaties."],
+["The EU Artificial Intelligence Act follows…",["a general ban","a risk-based approach","a voluntary approach","rules for the public sector only"],"It bans unacceptable-risk practices and regulates high-risk ones."],
+["The Digital Markets Act imposes obligations on…",["all SMEs","gatekeepers","banks","public broadcasters"],"Large platforms that control access to digital markets."],
+["The GDPR allows fines of up to…",["EUR 1 million","4% of total worldwide annual turnover or EUR 20 million","10% of profits","1% of national turnover"],"Whichever is higher."],
+["The Pact on Migration and Asylum, adopted in 2024, starts to apply in…",["2024","2025","2026","2028"],"In June 2026."],
+["Which provision contains the mutual assistance clause in case of armed aggression?",["Article 42(7) TEU","Article 222 TFEU","Article 5 of the North Atlantic Treaty","Article 50 TEU"],"France invoked it for the first time in 2015."],
+["The solidarity clause in Article 222 TFEU applies in the event of…",["a debt crisis","a terrorist attack or a natural or man-made disaster","a Member State's withdrawal","deadlock in the Council"],"The Union and the Member States act jointly."],
+["In the CFSP, the general decision-making rule in the Council is…",["simple majority","qualified majority","unanimity","consensus of Parliament"],"With exceptions set out in Article 31(2) TEU."],
+["The European External Action Service assists…",["the President of Parliament","the High Representative","the President of the ECB","the Court of Auditors"],"It works with the diplomatic services of the Member States."],
+["Permanent Structured Cooperation (PESCO) was launched in…",["2009","2014","2017","2022"],"In December 2017, with 25 Member States."],
+["When did the Erasmus programme start?",["1977","1987","1995","2004"],"Today it is Erasmus+."],
+["What was the subject of the report Mario Draghi presented in September 2024?",["The rule of law","European competitiveness","Migration","Enlargement"],"It inspired the Competitiveness Compass."],
+["What did the Commission present in January 2025 as its roadmap for competitiveness?",["The Competitiveness Compass","The Green Deal","The 2030 Agenda","The Single Market White Paper"],"Based on the Draghi report."],
+["The EU Emissions Trading System has operated since…",["1997","2005","2015","2020"],"It caps emissions and allows allowances to be traded."],
+["The Cohesion Fund is for Member States whose GNI per capita is below…",["50% of the EU average","75% of the average","90% of the average","100% of the average"],"It finances environment projects and trans-European transport networks."],
+["When did euro banknotes and coins enter circulation?",["1/1/1999","1/1/2002","1/1/2004","1/1/2007"],"In 1999 the euro was introduced as book money."],
+["In the Single Supervisory Mechanism, who directly supervises significant banks?",["The European Banking Authority","The ECB","The Commission","National parliaments"],"Since November 2014."],
+["How many MEPs were elected in the European elections of June 2024?",["705","720","751","766"],"Held from 6 to 9 June 2024."],
+["How much does the Ukraine Facility provide for 2024-2027?",["Up to EUR 18 billion","Up to EUR 50 billion","Up to EUR 100 billion","Up to EUR 750 billion"],"It combines grants and loans."],
+["What is Global Gateway?",["The EU strategy to invest in sustainable infrastructure worldwide","A border control system","A military satellite network","EPSO's job portal"],"Presented in December 2021, aiming to mobilise up to EUR 300 billion."]
+]];
+
+// ---------- Estado ----------
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let best=store.get("ue-best",{}), wrongSet=store.get("ue-wrong",[]);
+let run=null, timerId=null, view="tests", lang=store.get("ue-lang","en");
+const app=document.getElementById("app");
+const L="ABCD";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// en inglés: [enunciado EN, opciones EN, correcta, explicación EN, fuente, enunciado ES]
+const loc=(ti,qi)=>{const q=TESTS[ti].qs[qi];if(lang!=="en")return q;const e=TESTS_EN[ti][qi];return [e[0],e[1],q[2],e[2],q[4],q[0]]};
+const allQs=()=>TESTS.flatMap((t,ti)=>t.qs.map((_,qi)=>({id:ti+"-"+qi,q:loc(ti,qi)})));
+
+// estrellas del logo
+(function(){const g=document.getElementById("st");let h="";for(let i=0;i<12;i++){const a=i*Math.PI/6;h+=`<circle cx="${20+14*Math.sin(a)}" cy="${20-14*Math.cos(a)}" r="2.2" fill="var(--star)"/>`}g.innerHTML=h})();
+
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{view=b.dataset.view;if(run&&run.done&&view!=="tests")run=null;render()});
+
+function setTabs(){document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.view===view))}
+
+function render(){setTabs();if(view==="eufte")return renderEufte();if(view==="fichas")return renderFichas();if(view==="repaso")return renderRepaso();if(run)return renderRun();renderMenu()}
+
+function renderMenu(){
+  app.innerHTML=`
+  <h2>Simula la prueba real</h2>
+  <p class="lead">30 preguntas en 40 minutos, como en la Parte 2. Para aprobar hacen falta 15. Verás la solución explicada de cada pregunta al terminar. En inglés, la corrección incluye también el enunciado en español.</p>
+  <div class="facts">
+    <div><b>30</b><span>preguntas</span></div><div><b>40 min</b><span>80 s por pregunta</span></div>
+    <div><b>15/30</b><span>para aprobar</span></div><div><b>30 %</b><span>peso en la nota provisional</span></div>
+  </div>
+  <div class="langs" role="group" aria-label="Idioma de las preguntas">
+    <span>Idioma de las preguntas</span>
+    <button id="lang-en" aria-pressed="${lang==="en"}" data-l="en">English</button>
+    <button id="lang-es" aria-pressed="${lang==="es"}" data-l="es">Español</button>
+  </div>
+  <div class="menu">
+    ${TESTS.map((t,i)=>`<button data-t="${i}"><div><strong>${t.name}</strong><span>${t.sub}</span></div><span class="best">${best[i]!=null?"Mejor: "+best[i]+"/30":"Sin hacer"}</span></button>`).join("")}
+    <button data-t="mix"><div><strong>Mezcla de 30</strong><span>Preguntas al azar de los tres simulacros</span></div><span class="best">40 min</span></button>
+    <button data-t="quick"><div><strong>Repaso rápido de 10</strong><span>Para un hueco de 15 minutos</span></div><span class="best">13 min</span></button>
+  </div>
+  <p class="note">Contenido elaborado a partir del <a href="${SRC.TUE}" target="_blank" rel="noopener">TUE</a> y el <a href="${SRC.TFUE}" target="_blank" rel="noopener">TFUE</a> en EUR-Lex, el <a href="${SRC.NOTICE}" target="_blank" rel="noopener">anuncio de la oposición</a> y las webs oficiales de la UE. EPSO publicará la lista oficial de fuentes de esta prueba unos dos meses antes de la sesión: consúltala en la <a href="${SRC.EPSO}" target="_blank" rel="noopener">página de la convocatoria</a>. La prueba real se hace en tu segunda lengua (inglés).</p>`;
+  app.querySelectorAll(".menu button").forEach(b=>b.onclick=()=>start(b.dataset.t));
+  app.querySelectorAll(".langs button").forEach(b=>b.onclick=()=>{lang=b.dataset.l;store.set("ue-lang",lang);renderMenu()});
+}
+
+function start(t){
+  let items,mins,label,key=null;
+  if(t==="mix"){items=shuffle(allQs()).slice(0,30);mins=40;label="Mezcla de 30"}
+  else if(t==="quick"){items=shuffle(allQs()).slice(0,10);mins=13;label="Repaso rápido"}
+  else if(t==="wrong"){items=shuffle(allQs().filter(x=>wrongSet.includes(x.id)));mins=Math.max(2,Math.ceil(items.length*80/60));label="Repaso de falladas"}
+  else{const i=+t;items=TESTS[i].qs.map((_,qi)=>({id:i+"-"+qi,q:loc(i,qi)}));mins=40;label=TESTS[i].name;key=i}
+  if(!items.length)return;
+  // baraja las opciones conservando la correcta
+  items=items.map(it=>{const order=shuffle([0,1,2,3]);return{...it,opts:order.map(o=>it.q[1][o]),ans:order.indexOf(it.q[2])}});
+  run={items,label,key,i:0,sel:Array(items.length).fill(null),end:Date.now()+mins*60000,done:false};
+  view="tests";startTimer();render();window.scrollTo(0,0);
+}
+function startTimer(){stopTimer();timerId=setInterval(tick,1000)}
+function stopTimer(){if(timerId)clearInterval(timerId);timerId=null}
+function left(){return Math.max(0,run.end-Date.now())}
+function fmt(ms){const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function tick(){if(!run||run.done){stopTimer();return}const el=document.getElementById("tm");const l=left();if(el){el.textContent=fmt(l);el.classList.toggle("low",l<300000)}if(l<=0)finish()}
+
+function renderRun(){
+  const r=run,n=r.items.length,it=r.items[r.i],answered=r.sel.filter(x=>x!=null).length;
+  if(r.done)return renderResult();
+  app.innerHTML=`
+  <div class="bar"><h2>${esc(r.label)}</h2><span class="timer" id="tm">${fmt(left())}</span></div>
+  <div class="progress"><i style="width:${answered/n*100}%"></i></div>
+  <div class="q">
+    <span class="num">Pregunta ${r.i+1} de ${n}</span>
+    <p class="stem">${esc(it.q[0])}</p>
+    <div class="opts">${it.opts.map((o,k)=>`<button id="opt-${k}" class="${r.sel[r.i]===k?"sel":""}" data-k="${k}"><span class="k">${L[k]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+  </div>
+  <div class="nav">
+    <button class="btn ghost" id="prev" ${r.i===0?"disabled":""}>Anterior</button>
+    ${r.i<n-1?`<button class="btn" id="next">Siguiente</button>`:`<button class="btn" id="fin">Terminar y corregir</button>`}
+  </div>
+  <div class="dots">${r.items.map((_,k)=>`<button data-j="${k}" class="${r.sel[k]!=null?"done":""} ${k===r.i?"cur":""}" aria-label="Ir a la pregunta ${k+1}">${k+1}</button>`).join("")}</div>
+  <div class="nav"><span class="lead">${answered} de ${n} respondidas</span>${r.i<n-1?`<button class="btn ghost" id="fin">Terminar ahora</button>`:""}</div>`;
+  app.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{r.sel[r.i]=+b.dataset.k;if(r.i<n-1){r.i++}renderRun()});
+  const p=document.getElementById("prev");if(p)p.onclick=()=>{r.i--;renderRun()};
+  const nx=document.getElementById("next");if(nx)nx.onclick=()=>{r.i++;renderRun()};
+  app.querySelectorAll("#fin").forEach(b=>b.onclick=finish);
+  app.querySelectorAll(".dots button").forEach(b=>b.onclick=()=>{r.i=+b.dataset.j;renderRun()});
+}
+
+function finish(){
+  const r=run;if(!r||r.done)return;r.done=true;stopTimer();
+  r.score=r.items.reduce((s,it,k)=>s+(r.sel[k]===it.ans?1:0),0);
+  r.items.forEach((it,k)=>{const ok=r.sel[k]===it.ans;const idx=wrongSet.indexOf(it.id);if(!ok&&idx<0)wrongSet.push(it.id);if(ok&&idx>=0)wrongSet.splice(idx,1)});
+  store.set("ue-wrong",wrongSet);
+  if(r.key!=null&&(best[r.key]==null||r.score>best[r.key])){best[r.key]=r.score;store.set("ue-best",best)}
+  renderResult();window.scrollTo(0,0);
+}
+
+function renderResult(){
+  const r=run,n=r.items.length,pass=r.score>=Math.ceil(n/2);
+  app.innerHTML=`
+  <h2>${esc(r.label)}: resultado</h2>
+  <div class="score"><b>${r.score}/${n}</b><span class="pill ${pass?"ok":"ko"}">${pass?"Aprobado":"Por debajo del aprobado"}</span></div>
+  <p class="lead">${n===30?"El aprobado es 15/30. ":""}Tus fallos se guardan en la pestaña Falladas para repetirlos.</p>
+  <div class="nav"><button class="btn" id="again">Volver a los simulacros</button></div>
+  ${r.items.map((it,k)=>{const s=r.sel[k],ok=s===it.ans;return `
+  <div class="q">
+    <span class="num">Pregunta ${k+1} · ${s==null?"Sin responder":ok?"Correcta":"Fallada"}</span>
+    <p class="stem">${esc(it.q[0])}</p>
+    <div class="opts">${it.opts.map((o,j)=>`<button disabled class="${j===it.ans?"right":j===s?"wrong":""}"><span class="k">${L[j]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+    <div class="expl"><p>${esc(it.q[3])}</p>${it.q[5]?`<span class="src">ES: ${esc(it.q[5])}</span>`:""}<span class="src">Fuente: ${esc(it.q[4])}</span></div>
+  </div>`}).join("")}
+  <div class="nav"><button class="btn" id="again2">Volver a los simulacros</button></div>`;
+  ["again","again2"].forEach(id=>document.getElementById(id).onclick=()=>{run=null;render();window.scrollTo(0,0)});
+}
+
+function renderFichas(){
+  app.innerHTML=`
+  <h2>Fichas de repaso</h2>
+  <p class="lead">Lo esencial de cada bloque, con el artículo del Tratado y los términos en inglés, porque la prueba se hace en tu segunda lengua.</p>
+  ${FICHAS.map((f,i)=>`<details class="ficha" id="ficha-${i}"><summary><h3>${esc(f.t)}</h3></summary><div class="body">
+    <ul>${f.p.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    <p class="en"><b>EN</b>${esc(f.en)}</p>
+    <p class="en">Fuentes: ${f.s.map(k=>`<a href="${SRC[k]}" target="_blank" rel="noopener">${{TUE:"TUE (EUR-Lex)",TFUE:"TFUE (EUR-Lex)",CARTA:"Carta",INST:"Instituciones (europa.eu)",LAW:"Derecho de la UE (europa.eu)",BUDGET:"Presupuesto (Comisión)",ENL:"Ampliación (Comisión)",EURO:"Euro (Comisión)",CLIMA:"Ley del Clima (Comisión)"}[k]}</a>`).join(" · ")}</p>
+  </div></details>`).join("")}
+  <p class="note">Material de orientación oficial de EPSO: <a href="${SRC.OP}" target="_blank" rel="noopener">EU careers study materials</a>.</p>`;
+}
+
+function renderRepaso(){
+  const list=allQs().filter(x=>wrongSet.includes(x.id));
+  app.innerHTML=`
+  <h2>Preguntas falladas</h2>
+  <p class="lead">${list.length?`Tienes ${list.length} pregunta${list.length>1?"s":""} pendiente${list.length>1?"s":""}. Cuando la aciertes, sale de la lista.`:"Aún no hay fallos guardados. Haz un simulacro y aquí aparecerán las preguntas que falles."}</p>
+  ${list.length?`<div class="nav"><button class="btn" id="go">Repetir las falladas</button></div>`:""}
+  ${list.map(x=>`<div class="q"><p class="stem">${esc(x.q[0])}</p><div class="expl"><p><b>${esc(x.q[1][x.q[2]])}</b>. ${esc(x.q[3])}</p><span class="src">Fuente: ${esc(x.q[4])}</span></div></div>`).join("")}`;
+  const g=document.getElementById("go");if(g)g.onclick=()=>start("wrong");
+}
+
+// ---------- Redacción EUFTE ----------
+let essay=null, essayTimer=null, essayLog=store.get("ue-essays",[]);
+const words=t=>(t.trim().match(/\S+/g)||[]).length;
+function renderEufte(){
+  if(essay&&!essay.done)return renderEssay();
+  if(essay&&essay.done)return renderEssaySelf();
+  app.innerHTML=`
+  <h2>Redacción libre sobre temas de la UE (EUFTE)</h2>
+  <p class="lead">Mide tu forma de escribir, no lo que sabes. EPSO publica en su web la documentación antes de la prueba y te la vuelve a dar en el examen junto con el ejercicio. Se hace en tu segunda lengua (inglés).</p>
+  <div class="facts">
+    <div><b>40 min</b><span>duración</span></div><div><b>0–10</b><span>puntuación</span></div>
+    <div><b>5/10</b><span>para aprobar</span></div><div><b>EN</b><span>lengua 2</span></div>
+  </div>
+  <h3>Los 5 criterios oficiales de EPSO</h3>
+  <div class="crit">${ANCHORS.map(a=>`<div class="row"><q lang="en">${esc(a[1])}</q><span class="lead">${esc(a[2])}</span></div>`).join("")}</div>
+  <h3>Practica con un ejercicio</h3>
+  <p class="lead">Abre la documentación, léela (unos 10 minutos) y escribe tu texto en los 40 minutos. No hay límite de palabras oficial conocido: apunta a unas 350–450 palabras bien ordenadas. Al terminar te autoevalúas con los 5 criterios.</p>
+  <div class="menu">${ESSAYS.map((e,i)=>{const last=essayLog.filter(x=>x.i===i).slice(-1)[0];return `<button data-e="${i}"><div><strong lang="en">${esc(e.t)}</strong><span>${esc(e.docN)}</span></div><span class="best">${last?"Última: "+last.score+"/10":"Sin hacer"}</span></button>`}).join("")}</div>
+  ${essayLog.length?`<h3>Tus redacciones</h3><div class="crit">${essayLog.slice().reverse().slice(0,8).map(x=>`<div class="row"><span><b>${x.score}/10</b> · <span lang="en">${esc(ESSAYS[x.i].t)}</span> · ${x.w} palabras · ${new Date(x.ts).toLocaleDateString("es-ES")}</span></div>`).join("")}</div>`:""}
+  <p class="note">Fuentes: <a href="${SRC.WT}" target="_blank" rel="noopener">EPSO, Written test (criterios y prueba de muestra)</a> · convocatorias <a href="${SRC.N429}" target="_blank" rel="noopener">EPSO/AD/429/26</a> (apdo. 4.3.2.d) y <a href="${SRC.NOTICE}" target="_blank" rel="noopener">EPSO/AD/427/26</a>. Los ejercicios de práctica usan páginas oficiales de la Comisión; la documentación real de tu prueba la publicará EPSO.</p>`;
+  app.querySelectorAll(".menu button").forEach(b=>b.onclick=()=>{const i=+b.dataset.e;essay={i,text:store.get("ue-essay-draft-"+i,""),end:Date.now()+40*60000,done:false,marks:Array(5).fill(null)};startEssayTimer();renderEufte();window.scrollTo(0,0)});
+}
+function startEssayTimer(){if(essayTimer)clearInterval(essayTimer);essayTimer=setInterval(()=>{if(!essay||essay.done){clearInterval(essayTimer);return}const l=Math.max(0,essay.end-Date.now());const el=document.getElementById("etm");if(el){el.textContent=fmt(l);el.classList.toggle("low",l<300000)}if(l<=0)endEssay()},1000)}
+function endEssay(){const ta=document.getElementById("essay");if(ta)essay.text=ta.value;essay.done=true;if(essayTimer)clearInterval(essayTimer);renderEufte();window.scrollTo(0,0)}
+function renderEssay(){
+  const e=ESSAYS[essay.i];
+  app.innerHTML=`
+  <div class="bar"><h2 lang="en">${esc(e.t)}</h2><span class="timer" id="etm">${fmt(Math.max(0,essay.end-Date.now()))}</span></div>
+  <div class="doc"><span class="lead">Documentation</span><a href="${e.doc}" target="_blank" rel="noopener" lang="en">${esc(e.docN)}</a><p lang="en"><b>Assignment.</b> ${esc(e.task)}</p></div>
+  <textarea class="essay" id="essay" lang="en" spellcheck="false" aria-label="Your text" placeholder="Write here in English…">${esc(essay.text)}</textarea>
+  <div class="nav"><span class="lead" id="wc">${words(essay.text)} palabras</span><button class="btn" id="efin">Terminar y autoevaluar</button></div>
+  <p class="note">El corrector ortográfico está apagado, como en TAO. Tu borrador se guarda en este navegador mientras escribes.</p>`;
+  const ta=document.getElementById("essay");
+  ta.oninput=()=>{essay.text=ta.value;document.getElementById("wc").textContent=words(ta.value)+" palabras";store.set("ue-essay-draft-"+essay.i,ta.value)};
+  document.getElementById("efin").onclick=endEssay;
+}
+function renderEssaySelf(){
+  const e=ESSAYS[essay.i], w=words(essay.text);
+  const total=essay.marks.every(m=>m!=null)?essay.marks.reduce((a,b)=>a+b,0):null;
+  app.innerHTML=`
+  <h2>Autoevaluación</h2>
+  <p class="lead"><span lang="en">${esc(e.t)}</span> · ${w} palabras. Relee tu texto y puntúa cada criterio: 0 = no se cumple, 1 = a medias, 2 = bien.</p>
+  <div class="doc"><p lang="en" style="white-space:pre-wrap">${esc(essay.text)||"<i>(sin texto)</i>"}</p></div>
+  <div class="crit">${ANCHORS.map((a,k)=>`<div class="row"><q lang="en">${esc(a[1])}</q><div class="seg" role="group" aria-label="${esc(a[0])}">${[0,1,2].map(v=>`<button data-k="${k}" data-v="${v}" aria-pressed="${essay.marks[k]===v}">${v}</button>`).join("")}</div></div>`).join("")}</div>
+  <div class="score"><b>${total==null?"–":total}</b><span>/10 ${total==null?"":total>=5?'<span class="pill ok">Aprobado</span>':'<span class="pill ko">Por debajo de 5</span>'}</span></div>
+  <div class="nav"><button class="btn ghost" id="eback">Volver sin guardar</button><button class="btn" id="esave" ${total==null?"disabled":""}>Guardar y volver</button></div>
+  <p class="note">Pásame el texto en el chat si quieres que lo corrija con estos mismos criterios.</p>`;
+  app.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{essay.marks[+b.dataset.k]=+b.dataset.v;renderEssaySelf()});
+  document.getElementById("eback").onclick=()=>{essay=null;renderEufte()};
+  document.getElementById("esave").onclick=()=>{essayLog.push({i:essay.i,score:total,w,ts:Date.now()});store.set("ue-essays",essayLog);store.set("ue-essay-draft-"+essay.i,"");essay=null;renderEufte();window.scrollTo(0,0)};
+}
+
+render();
+</script>
+<script src="../assets/volver.js" defer></script>
+</body>
+</html>

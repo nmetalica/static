@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mi espacio</title>
+<meta name="theme-color" content="#f6f3ee">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#1f2430;--muted:#6b7080;--line:#e4dfd6;--shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14161c;--card:#1d2028;--ink:#eceef3;--muted:#9aa0b0;--line:#2b2f3a;--shadow:none}}
+:root[data-theme=dark]{--bg:#14161c;--card:#1d2028;--ink:#eceef3;--muted:#9aa0b0;--line:#2b2f3a;--shadow:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+main{max-width:860px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 18px}
+h1{font-size:1.6rem;margin:0;letter-spacing:-.02em}
+.tema{border:1px solid var(--line);background:var(--card);color:var(--ink);width:42px;height:42px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.tema svg{width:20px;height:20px}
+#q{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin-bottom:6px}
+#q:focus-visible,.tema:focus-visible,a.tile:focus-visible{outline:3px solid #3550ff;outline-offset:2px}
+section{margin-top:24px}
+h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+a.tile{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);color:inherit;text-decoration:none;min-height:140px;transition:transform .12s}
+a.tile:hover{transform:translateY(-2px)}
+a.tile:active{transform:scale(.98)}
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none}
+.ico svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.t{font-weight:700;line-height:1.2}
+.d{font-size:.82rem;color:var(--muted);line-height:1.3}
+.vacio{color:var(--muted);text-align:center;padding:40px 0}
+@media (prefers-reduced-motion:reduce){a.tile{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Mi espacio</h1>
+    <button class="tema" id="tema" aria-label="Cambiar entre claro y oscuro" title="Claro / oscuro">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </header>
+  <input id="q" type="search" placeholder="Buscar…" aria-label="Buscar proyectos" autocomplete="off">
+  <div id="app" aria-live="polite"></div>
+</main>
+<script>
+(function(){
+  var app=document.getElementById('app'),q=document.getElementById('q'),data=null,iconos={};
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('menu-tema');if(t)root.setAttribute('data-theme',t)}catch(e){}
+  document.getElementById('tema').onclick=function(){
+    var dark=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme:dark)').matches);
+    var n=dark?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('menu-tema',n)}catch(e){}
+  };
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+  function draw(){
+    var f=norm(q.value),h='',total=0;
+    data.categorias.forEach(function(c){
+      var ps=data.proyectos.filter(function(p){return p.categoria===c.id&&(!f||norm(p.titulo+' '+p.descripcion).indexOf(f)>=0)});
+      if(!ps.length)return;total+=ps.length;
+      h+='<section><h2>'+esc(c.nombre)+'</h2><div class="grid">'+ps.map(function(p){
+        return '<a class="tile" href="'+esc(p.ruta)+'"><span class="ico" style="background:'+esc(p.color||'#555')+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+(iconos[p.icono]||iconos.doc||'')+'</svg></span><span class="t">'+esc(p.titulo)+'</span><span class="d">'+esc(p.descripcion)+'</span></a>';
+      }).join('')+'</div></section>';
+    });
+    app.innerHTML=total?h:'<p class="vacio">No hay nada que coincida.</p>';
+  }
+  Promise.all([fetch('proyectos.json').then(function(r){return r.json()}),fetch('assets/iconos.json').then(function(r){return r.json()})])
+   .then(function(r){data=r[0];iconos=r[1];draw();q.addEventListener('input',draw)})
+   .catch(function(){app.innerHTML='<p class="vacio">No se pudo cargar proyectos.json. Si abres el archivo directamente desde el disco, sírvelo con un servidor o ábrelo desde GitHub Pages.</p>'});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArborQ · Guía del instalador</title>
+<style>
+:root{
+  --bg:#faf6f1; --card:#ffffff; --ink:#2a1a18; --soft:#6b5a55; --line:#e6dcd3;
+  --marca:#8c0404; --marca-s:#f6e3e0;
+  --auto:#1b6b4a; --auto-s:#dff3ea;
+  --ext:#1d5fa8; --ext-s:#dfeaf8;
+  --yo:#8c0404; --yo-s:#f8e1de;
+  --warn:#8a5a00; --warn-s:#fff1cf;
+  --bad:#a01919; --bad-s:#fde2e2;
+  --code:#f1ebe4;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#17110f; --card:#221916; --ink:#f3e9e2; --soft:#b8a79f; --line:#3a2d29;
+    --marca:#ff8a80; --marca-s:#3a1c19;
+    --auto:#6fdba8; --auto-s:#16322a;
+    --ext:#8bb8f0; --ext-s:#172a40;
+    --yo:#ff9e94; --yo-s:#3a1c19;
+    --warn:#f2c46a; --warn-s:#3a2d12;
+    --bad:#ff9a9a; --bad-s:#3a1717;
+    --code:#2c211d;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--marca)}
+header.hero{background:var(--marca);color:#fff;padding:36px 20px 30px}
+header.hero .in{max-width:1080px;margin:0 auto}
+header.hero h1{margin:0 0 6px;font-size:2rem;line-height:1.15}
+header.hero p{margin:4px 0;max-width:780px;opacity:.95}
+.leyenda{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.tag.yo{background:var(--yo-s);color:var(--yo)}
+.tag.ext{background:var(--ext-s);color:var(--ext)}
+.tag.auto{background:var(--auto-s);color:var(--auto)}
+.tag.opc{background:var(--code);color:var(--soft)}
+.tag.bloq{background:var(--bad-s);color:var(--bad)}
+.hero .tag{border:1px solid rgba(255,255,255,.5)}
+nav.idx{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;padding:8px 14px}
+nav.idx a{display:inline-block;margin-right:12px;font-size:.85rem;text-decoration:none;color:var(--soft);font-weight:600}
+nav.idx a:hover{color:var(--marca)}
+main{max-width:1080px;margin:0 auto;padding:18px 16px 70px}
+h2.parte{font-size:1.5rem;margin:44px 0 6px;padding-bottom:6px;border-bottom:3px solid var(--marca)}
+h2.parte small{display:block;font-size:.9rem;color:var(--soft);font-weight:400;margin-top:2px}
+section.flujo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 8px;margin:22px 0}
+section.flujo>h3{margin:0 0 4px;font-size:1.3rem}
+section.flujo>h3 .n{display:inline-block;background:var(--marca);color:#fff;border-radius:8px;padding:0 9px;margin-right:8px;font-size:1rem}
+.dispara{color:var(--soft);font-size:.92rem;margin:0 0 12px}
+.p1{background:var(--marca-s);border-radius:12px;padding:10px 14px;margin:8px 0 14px}
+.p1 b.et{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--marca);margin-bottom:2px}
+ol.pasos{list-style:none;margin:6px 0 14px;padding:0;counter-reset:p}
+ol.pasos>li{counter-increment:p;position:relative;padding:6px 0 6px 40px;border-left:2px solid var(--line);margin-left:13px}
+ol.pasos>li::before{content:counter(p);position:absolute;left:-14px;top:6px;width:26px;height:26px;border-radius:50%;background:var(--marca);color:#fff;font-weight:700;font-size:.82rem;display:flex;align-items:center;justify-content:center}
+ol.pasos>li:last-child{border-left-color:transparent}
+.call{border-left:5px solid var(--warn);background:var(--warn-s);border-radius:8px;padding:8px 12px;margin:10px 0 14px;font-size:.95rem}
+.call b{color:var(--warn)}
+.call.ok{border-left-color:var(--auto);background:var(--auto-s)}.call.ok b{color:var(--auto)}
+.call.bad{border-left-color:var(--bad);background:var(--bad-s)}.call.bad b{color:var(--bad)}
+.ver{border:2px dashed var(--auto);border-radius:10px;padding:8px 12px;margin:10px 0 14px;font-size:.93rem}
+.ver b.et{color:var(--auto)}
+details{margin:8px 0 14px;border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:var(--code)}
+details summary{cursor:pointer;font-weight:700;font-size:.92rem}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:8px 0 16px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--code);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+.tw{overflow-x:auto}
+code{background:var(--code);padding:1px 6px;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--code);border-radius:10px;padding:10px 14px;overflow-x:auto;font-size:.85rem;margin:8px 0 14px}
+pre code{background:none;padding:0}
+/* mapa */
+.mapa{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin:16px 0}
+.fase{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative}
+.fase .num{position:absolute;top:-11px;left:12px;background:var(--marca);color:#fff;border-radius:99px;font-weight:800;font-size:.8rem;padding:1px 10px}
+.fase h4{margin:6px 0 4px;font-size:1rem}
+.fase p{margin:0 0 6px;font-size:.88rem;color:var(--soft)}
+.fase a{font-size:.82rem;font-weight:700}
+.fase .meta{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+/* capas */
+.capas{display:grid;gap:10px;margin:14px 0}
+.capa{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card)}
+.capa h5{margin:0 0 6px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.caja{border-radius:10px;padding:8px 10px;font-size:.86rem;font-weight:600;background:var(--code)}
+.caja small{display:block;font-weight:400;color:var(--soft);font-size:.78rem}
+.caja.m{background:var(--marca-s)}.caja.e{background:var(--ext-s)}.caja.a{background:var(--auto-s)}
+.flecha{text-align:center;color:var(--soft);font-size:.82rem}
+.reloj{display:grid;grid-template-columns:78px 1fr;margin:8px 0 16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.reloj>div{padding:8px 10px;border-bottom:1px solid var(--line)}
+.reloj>div:nth-last-child(-n+2){border-bottom:0}
+.reloj .f{background:var(--code);font-weight:800;font-size:.85rem}
+.ok{color:var(--auto)}
+.no{color:var(--bad)}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--soft);font-size:.85rem}
+@media (max-width:640px){
+  body{font-size:16px}header.hero h1{font-size:1.5rem}
+  section.flujo{padding:16px 14px 4px}
+  .reloj{grid-template-columns:62px 1fr}
+}
+@media print{nav.idx{display:none}section.flujo{break-inside:avoid-page}body{background:#fff}details{border:0}}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="in">
+  <h1>ArborQ · Guía del instalador</h1>
+  <p>Cómo dejar un despacho funcionando de principio a fin: qué se monta, en qué orden, qué hace la app sola, cómo comprobar que cada pieza responde y qué hacer cuando no. Dos pasadas: primero el mapa en cinco minutos, después el detalle de cada paso.</p>
+  <p style="font-size:.85rem;opacity:.85">Basada en el código y en los documentos del repositorio (a 15-dic-2026). Los tiempos son orientativos, no medidos. Complementa el guion con casillas que ya está en la app (<code>/instalacion.html</code>, solo SUPER_ADMIN): aquí se explica el porqué de cada paso.</p>
+  <div class="leyenda">
+    <span class="tag yo">TÚ (instalador) haces algo</span>
+    <span class="tag ext">TERCERO: Google, Redsys, banco, DNS, AEAT</span>
+    <span class="tag auto">LA APP lo hace sola</span>
+  </div>
+</div></header>
+
+<nav class="idx" aria-label="Índice">
+  <a href="#mapa">Mapa</a><a href="#apaga">Qué se apaga</a><a href="#ejemplo">Ejemplo</a><a href="#i0">0 Materiales</a><a href="#i1">1 Servidor</a><a href="#i2">2 Despacho y BD</a><a href="#i2b">2b Dominio</a><a href="#i3">3 Usuarios</a><a href="#i4">4 Google</a><a href="#i5">5 Tokens</a><a href="#i6">6 Redsys</a><a href="#i7">7 VeriFactu</a><a href="#i8">8 Correo y marca</a><a href="#i9">9 Privacidad</a><a href="#i10">10 Contenido</a><a href="#i11">11 Prueba</a><a href="#i12">12 Copias</a><a href="#i13">13 Entrega</a><a href="#i14">14 Producción</a><a href="#i15">15 Después</a><a href="#ref">Referencias</a><a href="#fallos">Si falla</a><a href="#notas">Notas</a>
+</nav>
+
+<main>
+
+<!-- =================== PRIMERA PASADA =================== -->
+<h2 class="parte" id="mapa">Primera pasada · El mapa en cinco minutos
+  <small>Una instalación sirve a varios despachos. Cada despacho es un paquete: identidad + base de datos propia + credenciales propias + usuarios + contenido.</small></h2>
+
+<h3 style="margin:18px 0 4px">Las piezas</h3>
+<div class="capas" aria-label="Arquitectura">
+  <div class="capa"><h5>Quien entra</h5><div class="fila">
+    <div class="caja">Abogadas y equipo<small>panel interno (login)</small></div>
+    <div class="caja">Clientes<small>enlaces: presupuesto, firma, subida, seguimiento</small></div>
+    <div class="caja">Visitantes<small>guía pública <code>/guia</code></small></div>
+    <div class="caja">Redsys<small>avisa a la API cuando se paga</small></div>
+  </div></div>
+  <div class="flecha">▼ https</div>
+  <div class="capa"><h5>Tu instalación (Railway u otro)</h5><div class="fila">
+    <div class="caja m">Frontend<small>servidor Node de <code>frontend/</code>: panel + páginas públicas</small></div>
+    <div class="caja m">API Spring Boot<small>negocio, tareas programadas, enrutado por despacho</small></div>
+  </div></div>
+  <div class="flecha">▼ JDBC</div>
+  <div class="capa"><h5>Bases de datos MySQL</h5><div class="fila">
+    <div class="caja a">BD maestra<small>usuarios, despachos, su configuración cifrada, ShedLock. Es también la BD del despacho predeterminado</small></div>
+    <div class="caja a">BD del despacho A<small>clientes, expedientes, facturas…</small></div>
+    <div class="caja a">BD del despacho B<small>una por despacho nuevo</small></div>
+  </div></div>
+  <div class="flecha">▼ credenciales de CADA despacho</div>
+  <div class="capa"><h5>Servicios de terceros</h5><div class="fila">
+    <div class="caja e">Gmail<small>envía todos los correos</small></div>
+    <div class="caja e">Drive y Docs<small>carpetas, PDF, plantillas</small></div>
+    <div class="caja e">Calendar<small>reservas (opcional)</small></div>
+    <div class="caja e">Redsys<small>enlaces de pago</small></div>
+    <div class="caja e">AEAT VeriFactu<small>apagado de momento</small></div>
+    <div class="caja e">Anthropic (IA)<small>opcional; es de la instalación</small></div>
+  </div></div>
+</div>
+
+<div class="call ok"><b>Dos tipos de instalación:</b>
+  <b>A) Añadir un despacho a una instalación que ya funciona</b> (lo habitual): haces los pasos 2 a 13; el paso 1 ya está hecho.
+  <b>B) Instalación aparte</b> (servidor propio): empiezas por el paso 1 y además hay que crear la BD maestra y el primer SUPER_ADMIN (ver las notas al final: hoy no hay un asistente para eso).</div>
+
+<h3 style="margin:26px 0 4px">El camino completo</h3>
+<div class="mapa">
+  <div class="fase"><span class="num">0</span><h4>Materiales</h4><p>Datos del despacho, logo, certificado, cuenta Google, contrato Redsys.</p><div class="meta"><span class="tag bloq">bloquea</span></div><a href="#i0">Ver →</a></div>
+  <div class="fase"><span class="num">1</span><h4>Servidor y variables</h4><p>Solo instalación aparte: JWT, clave de cifrado, BD maestra, URLs.</p><div class="meta"><span class="tag opc">solo tipo B</span></div><a href="#i1">Ver →</a></div>
+  <div class="fase"><span class="num">2</span><h4>Despacho y su BD</h4><p>Crear en el panel, ejecutar el SQL que te da, «Ya las he ejecutado».</p><div class="meta"><span class="tag bloq">bloquea</span></div><a href="#i2">Ver →</a></div>
+  <div class="fase"><span class="num">2b</span><h4>Dominio propio</h4><p>Su dirección web con su marca. Orden importante: primero el predeterminado.</p><div class="meta"><span class="tag opc">opcional</span></div><a href="#i2b">Ver →</a></div>
+  <div class="fase"><span class="num">3</span><h4>Usuarios y perfiles</h4><p>Roles, perfil de cada abogada, reparto de clientes.</p><div class="meta"><span class="tag bloq">bloquea</span></div><a href="#i3">Ver →</a></div>
+  <div class="fase"><span class="num">4</span><h4>Google: proyecto</h4><p>APIs, consentimiento OAuth, scopes y «Publicar aplicación».</p><div class="meta"><span class="tag bloq">bloquea</span></div><a href="#i4">Ver →</a></div>
+  <div class="fase"><span class="num">5</span><h4>Google: tokens y Drive</h4><p>Refresh token, carpeta raíz, calendario, plantillas de firma.</p><div class="meta"><span class="tag bloq">bloquea</span></div><a href="#i5">Ver →</a></div>
+  <div class="fase"><span class="num">6</span><h4>Redsys</h4><p>Siempre en test primero. URL de notificación con el código del despacho.</p><div class="meta"><span class="tag opc">si cobra con tarjeta</span></div><a href="#i6">Ver →</a></div>
+  <div class="fase"><span class="num">7</span><h4>VeriFactu</h4><p>Certificado, emisor, pruebas. Se enciende el último.</p><div class="meta"><span class="tag opc">apagado hoy</span></div><a href="#i7">Ver →</a></div>
+  <div class="fase"><span class="num">8</span><h4>Correo, marca y datos</h4><p>Firma de los emails, WhatsApp, colegiación, plantillas.</p><div class="meta"><span class="tag bloq">bloquea</span></div><a href="#i8">Ver →</a></div>
+  <div class="fase"><span class="num">9</span><h4>Privacidad</h4><p>Publicar el aviso. Sin él, la guía pública se pausa.</p><div class="meta"><span class="tag bloq">bloquea la guía</span></div><a href="#i9">Ver →</a></div>
+  <div class="fase"><span class="num">10</span><h4>Contenido</h4><p>Trámites por Excel, documentos, árbol, hoja de encargo, IA, importaciones.</p><div class="meta"><span class="tag bloq">bloquea</span></div><a href="#i10">Ver →</a></div>
+  <div class="fase"><span class="num">11</span><h4>Prueba de humo</h4><p>Un cliente de prueba de punta a punta.</p><div class="meta"><span class="tag bloq">bloquea</span></div><a href="#i11">Ver →</a></div>
+  <div class="fase"><span class="num">12</span><h4>Copias de seguridad</h4><p>Permiso a la BD nueva, secretos del workflow, restauración de prueba.</p><div class="meta"><span class="tag bloq">bloquea</span></div><a href="#i12">Ver →</a></div>
+  <div class="fase"><span class="num">13</span><h4>Entrega</h4><p>15 minutos de formación y a quién llamar la primera semana.</p><a href="#i13">Ver →</a></div>
+  <div class="fase"><span class="num">14</span><h4>A producción</h4><p>Redsys real y VeriFactu real, solo con todo lo anterior en verde.</p><a href="#i14">Ver →</a></div>
+</div>
+
+<h3 id="apaga" style="margin:30px 0 4px">Qué se apaga si te saltas un paso</h3>
+<p style="margin-top:0;color:var(--soft)">La regla de oro: un despacho nuevo <b>solo hereda del entorno lo de la IA</b>. Todo lo demás (Google, correo, Redsys, VeriFactu, datos de empresa) hay que poner en ese despacho; si no, esa función queda <b>apagada</b> (no falla ruidosamente).</p>
+<div class="tw"><table>
+  <tr><th>Si falta…</th><th>Lo que deja de funcionar</th><th>Cómo se nota</th></tr>
+  <tr><td><b>BD del despacho</b> (paso 2)</td><td>Todo el despacho: no lee ni guarda datos. Nunca cae en la BD de otro despacho.</td><td>Respuesta <b>503</b> con mensaje claro.</td></tr>
+  <tr><td><b>Token de Gmail</b> (paso 5)</td><td>Todos los emails: presupuestos, hojas, facturas, checklist, recordatorios, avisos internos, recuperar contraseña.</td><td>Errores al enviar; el equipo no recibe avisos.</td></tr>
+  <tr><td><b>Token y carpeta de Drive</b></td><td>Carpeta del cliente, archivo de facturas, formularios generados (Drive es su único almacén), subida de documentos, Firmar PDF.</td><td>No aparece la carpeta al crear un cliente.</td></tr>
+  <tr><td><b>Token y ID de Calendar</b></td><td>El sondeo de reservas (consultas pagadas → ficha + factura borrador).</td><td>Nada: la integración queda apagada sin ruido.</td></tr>
+  <tr><td><b>Redsys</b> (código de comercio, clave, URL de notificación)</td><td>Los enlaces de pago: la hoja de encargo se envía <b>sin enlace de pago</b> (solo «Firmar»), no se pueden mandar pagos 2, 3 y 4 ni vender guías.</td><td>El email de la hoja no trae botón de pago.</td></tr>
+  <tr><td><b>URL de notificación sin <code>?despacho=</code></b></td><td>Los cobros de ese despacho: la firma se comprueba con la clave del <i>predeterminado</i>, no coincide y la notificación se ignora.</td><td><b>Cobras y no se crea el borrador de factura.</b> Mira «Operaciones pendientes» y los logs.</td></tr>
+  <tr><td><b>VeriFactu: NIF y nombre del emisor</b></td><td>Apagado: la factura sale sin registro VeriFactu. Encendido: la emisión se detiene con «Configúralos en Despachos → configuración → VeriFactu».</td><td>Mensaje claro al emitir.</td></tr>
+  <tr><td><b>Aviso de privacidad publicado</b></td><td>El formulario de la guía pública y todo envío que registra datos.</td><td>Aviso rojo «información de privacidad pausada».</td></tr>
+  <tr><td><b>Datos de «Contacto» y «Empresa»</b></td><td>La firma de los correos y los datos de factura/hoja salen vacíos.</td><td>Emails sin firma.</td></tr>
+  <tr><td><b>Datos de la abogada en «Mi perfil»</b></td><td>Colegio, nº de colegiada, documento, domicilio, IBAN en hoja, mandato, factura y formularios. Sin género el panel lo pide al enviar un presupuesto.</td><td>Líneas que no se imprimen.</td></tr>
+  <tr><td><b>Clave IA</b> (opcional)</td><td>Leer documentos, buscar caducidades, traducir. Es la única que un despacho nuevo hereda de la instalación.</td><td>Botones de IA con error.</td></tr>
+</table></div>
+
+<h3 id="ejemplo" style="margin:30px 0 4px">Un día de instalación (ejemplo)</h3>
+<p style="margin-top:0;color:var(--soft)">«Despacho Olmo» (ficticio), 2 abogadas ADMIN y 5 ayudantes USER, web en <code>app.despachoolmo.es</code>. Añadido a una instalación que ya funciona (tipo A).</p>
+<div class="reloj">
+  <div class="f">Víspera</div><div>Reunir los materiales (paso 0), pedir al banco los datos de Redsys de pruebas y comprobar que se puede entrar como SUPER_ADMIN. Hacer una copia reciente con <code>scripts/backup-db.sh</code>.</div>
+  <div class="f">09:00</div><div><span class="tag yo">Tú</span> Despachos → Nuevo despacho (nombre, forma jurídica, color, logo). El panel te da el SQL; lo ejecutas en MySQL y pulsas «Ya las he ejecutado». <span class="tag auto">App</span> prueba la conexión y Flyway crea las tablas.</div>
+  <div class="f">09:30</div><div><span class="tag yo">Tú</span> Registras el dominio del despacho predeterminado y luego el de Olmo; <span class="tag ext">DNS</span> propaga el CNAME que da Railway.</div>
+  <div class="f">10:00</div><div>Usuarios: cada abogada entra, cambia su contraseña (≥ 10 caracteres) y rellena «Mi perfil».</div>
+  <div class="f">10:30</div><div><span class="tag ext">Google</span> Proyecto, 4 APIs, consentimiento OAuth, scopes y <b>Publicar aplicación</b>; OAuth Playground para el refresh token; carpeta «Clientes» en Drive.</div>
+  <div class="f">12:00</div><div><span class="tag ext">Redsys</span> Entorno <code>test</code>, código de comercio, terminal, clave de pruebas y URL de notificación con <code>?despacho=olmo</code>.</div>
+  <div class="f">13:00</div><div>Datos de empresa y contacto, enlaces de privacidad y cookies; se publica el aviso de privacidad; se revisan las plantillas.</div>
+  <div class="f">15:00</div><div>Importar el catálogo de trámites por Excel (simulación primero), documentos del checklist y la hoja de encargo de prueba.</div>
+  <div class="f">16:30</div><div><b>Prueba de humo</b> con un cliente con tu email: carpeta de Drive, presupuesto, firma, pago en test, borrador de factura, checklist, formulario, mandato.</div>
+  <div class="f">17:30</div><div>Permiso de copias sobre la BD nueva y simulacro de restauración. Formación de 15 minutos.</div>
+  <div class="f">Después</div><div>Cuando todo está en verde y las abogadas dan el visto bueno: Redsys a producción (con un pago real de 1 € y su devolución) y, cuando proceda, VeriFactu.</div>
+</div>
+
+<!-- =================== SEGUNDA PASADA =================== -->
+<h2 class="parte">Segunda pasada · El detalle de cada paso
+  <small>Cada ficha: una frase, el paso a paso, cómo comprobar que funciona y qué hacer si no.</small></h2>
+
+<!-- 0 -->
+<section class="flujo" id="i0">
+  <h3><span class="n">0</span>Antes de empezar: los materiales</h3>
+  <p class="dispara">Quién lo hace: tú, con el despacho. Si falta algo, te quedas parado a media instalación.</p>
+  <div class="p1"><b class="et">En una frase</b>Lo que no tengas a mano a las 9:00 te costará una mañana: reúne datos, logo, certificado, cuenta de Google y contrato de Redsys antes de entrar al panel.</div>
+  <div class="tw"><table>
+    <tr><th>Qué</th><th>Para qué sirve</th><th>Si no lo tienes</th></tr>
+    <tr><td>Razón social, NIF, dirección fiscal, ciudad (lugar de firma), teléfono, WhatsApp con prefijo, email, IBAN, forma jurídica</td><td>Salen en hojas de encargo, mandatos, facturas y la firma de los correos.</td><td>Documentos con huecos.</td></tr>
+    <tr><td>Logo (PNG/JPG cuadrado, mejor con fondo transparente, ≤ 512 KB) y color principal <code>#RRGGBB</code></td><td>Marca del panel, de las páginas públicas y icono de la pestaña.</td><td>Se queda la marca por defecto.</td></tr>
+    <tr><td>Certificado digital del despacho (<code>.p12</code>/<code>.pfx</code>) y su contraseña</td><td>VeriFactu.</td><td>Se puede dejar para el final.</td></tr>
+    <tr><td>Cuenta de Google del despacho + verificación en dos pasos a mano</td><td>Envía los correos y es dueña del Drive y del Calendar.</td><td>No hay correo ni carpetas.</td></tr>
+    <tr><td>Contrato de Redsys firmado y su correo con código de comercio, terminal y claves (test y producción)</td><td>Cobros con tarjeta.</td><td>Se salta el paso 6; no habrá enlaces de pago.</td></tr>
+    <tr><td>Decisión sobre reservas de pago en Google Calendar</td><td>Convierte consultas pagadas en ficha + factura borrador.</td><td>Se salta lo de Calendar.</td></tr>
+    <tr><td>Tu acceso SUPER_ADMIN probado y una copia de seguridad reciente</td><td>Solo ese rol crea despachos, toca la BD y las credenciales.</td><td>Si algo sale mal, no hay vuelta atrás.</td></tr>
+  </table></div>
+  <div class="call"><b>Ojo con los ADMIN:</b> un ADMIN pertenece a <b>un solo despacho</b> (se valida al crearlo). Si una abogada ya tiene cuenta como ADMIN en otro despacho de la misma instalación, necesitará un usuario distinto aquí.</div>
+</section>
+
+<!-- 1 -->
+<section class="flujo" id="i1">
+  <h3><span class="n">1</span>Servidor y variables de entorno <span class="tag opc">solo instalación aparte</span></h3>
+  <p class="dispara">Si el despacho entra como uno más en una instalación existente, salta al paso 2.</p>
+  <div class="p1"><b class="et">En una frase</b>La API no arranca sin la clave de sesiones, y sin la clave de cifrado no se pueden guardar los secretos de los despachos: son las dos variables que no se pueden perder.</div>
+  <h4 style="margin:6px 0">API (servicio Spring Boot)</h4>
+  <div class="tw"><table>
+    <tr><th>Variable</th><th>Obligatoria</th><th>Para qué</th></tr>
+    <tr><td><code>APP_JWT_SECRET</code></td><td>Sí, sin valor por defecto</td><td>Firma las sesiones. <code>openssl rand -base64 64</code>. Cambiarla cierra todas las sesiones.</td></tr>
+    <tr><td><code>APP_CONFIG_ENCRYPTION_KEY</code></td><td>Para guardar secretos por despacho</td><td>Cifra (AES-256-GCM) Redsys, Google, certificado, contraseña de la BD del despacho… <code>openssl rand -base64 32</code>. <b>Si la pierdes o la cambias hay que volver a introducir todos los secretos.</b> Guárdala aparte, en un gestor de contraseñas.</td></tr>
+    <tr><td><code>SPRING_DATASOURCE_URL</code> / <code>_USERNAME</code> / <code>_PASSWORD</code></td><td>Sí</td><td>BD maestra (usuarios, despachos, configuración). También es la BD del despacho predeterminado.</td></tr>
+    <tr><td><code>FRONTEND_URL</code></td><td>Sí</td><td>Dirección pública (https) de la web por defecto; sale en los enlaces de los correos de un despacho sin dominio propio.</td></tr>
+    <tr><td><code>APP_CORS_EXTRA_ORIGINS</code></td><td>No</td><td>Orígenes extra para la API privada. Un despacho con dominio propio ya no la necesita.</td></tr>
+    <tr><td><code>APP_ENTORNO</code></td><td>No (por defecto <code>pro</code>)</td><td><b>Nunca <code>test</code> en producción:</b> activa simulaciones (da por pagada una compra de guía sin pasar por Redsys y quita el límite de envíos de solución).</td></tr>
+    <tr><td><code>APP_DOCS_ENABLED</code></td><td>No</td><td><code>true</code> enciende Swagger. Déjalo apagado en producción.</td></tr>
+    <tr><td><code>REDSYS_*</code>, <code>GOOGLE_*</code>, <code>GMAIL_*</code>, <code>VERIFACTU_*</code>, <code>AI_*</code></td><td>No</td><td>Valores de la instalación. Solo el despacho predeterminado los hereda; los demás despachos los configuran en el panel. Los <code>AI_*</code> sí los heredan todos.</td></tr>
+  </table></div>
+  <h4 style="margin:6px 0">Frontend (servicio Node)</h4>
+  <div class="tw"><table>
+    <tr><th>Variable / ajuste</th><th>Para qué</th></tr>
+    <tr><td>Root Directory <code>frontend</code>; build <code>npm run build</code>; start <code>npm start</code></td><td>Sirve el panel con cabeceras de seguridad (HSTS, sin iframes salvo <code>/guia</code>).</td></tr>
+    <tr><td><code>VITE_API_URL</code></td><td>URL pública de la API. Se lee <b>al compilar</b>: si cambia, hay que recompilar.</td></tr>
+    <tr><td><code>GUIA_EMBED_ORIGENES</code></td><td>Webs que pueden incrustar <code>/guia</code> (separadas por espacios).</td></tr>
+  </table></div>
+  <div class="ver"><b class="et">✔ Cómo sé que funciona:</b> la pantalla de login responde por https; <code>GET /api/v1/public/health</code> devuelve 200 (es el healthcheck del contenedor); el frontend carga y <code>curl -sI https://tu-web/login</code> muestra <code>Strict-Transport-Security</code>.</div>
+  <div class="call bad"><b>Nunca</b> pongas secretos en ficheros del repositorio ni en <code>application.yml</code>. Siempre por variables de entorno o desde el panel.</div>
+  <div class="call"><b>Al actualizar la app:</b> Flyway aplica las migraciones nuevas a la BD maestra al arrancar, y a la BD de cada despacho la primera vez que ese despacho se usa después del reinicio. Antes de desplegar una migración destructiva (como la V31 o la V63), haz una copia.</div>
+</section>
+
+<!-- 2 -->
+<section class="flujo" id="i2">
+  <h3><span class="n">2</span>Crear el despacho y su base de datos</h3>
+  <p class="dispara">Quién lo hace: solo un SUPER_ADMIN. Un ADMIN no ve ni la lista de despachos ni la configuración de la BD.</p>
+  <div class="p1"><b class="et">En una frase</b>Creas el despacho en el panel, el panel te da las sentencias SQL ya escritas, las ejecutas tú en MySQL y la app prueba la conexión y crea las tablas sola: <b>la aplicación nunca ejecuta SQL de administración por su cuenta</b>.</div>
+  <ol class="pasos">
+    <li><span class="tag yo">Tú</span> Despachos → <b>Nuevo despacho</b>: nombre, <b>forma jurídica</b> (Autónoma o Sociedad; se cambia después en la rueda → «Empresa»), color principal (con el campo hexadecimal) y fuente. Sube el logo.</li>
+    <li><span class="tag auto">App</span> Te enseña las sentencias SQL (<code>CREATE DATABASE</code>, <code>CREATE USER</code>, <code>GRANT</code>) con nombre de BD <code>arborq_&lt;codigo&gt;</code>, usuario y contraseña aleatoria sugeridos y editables, y el servidor de la BD maestra. También en la rueda del despacho → «Base de datos».</li>
+    <li><span class="tag yo">Tú</span> Ejecutas esas sentencias en MySQL con un usuario administrador.</li>
+    <li><span class="tag yo">Tú</span> Pulsas <b>«Ya las he ejecutado: rellenar la configuración»</b>. <span class="tag auto">App</span> guarda URL, usuario y contraseña (cifrada), abre un pool pequeño (5 conexiones), prueba la conexión y aplica las migraciones de Flyway.</li>
+    <li>La primera petición al despacho confirma que todo está bien.</li>
+  </ol>
+  <div class="ver"><b class="et">✔ Cómo sé que funciona:</b> el botón de comprobar queda en verde y, estando dentro del despacho, el panel carga sin errores. En la BD nueva existen las tablas (incluido el historial de Flyway).</div>
+  <details><summary>Si falla</summary>
+    <b>503</b> al entrar: la BD no está configurada o no conecta (Despachos → rueda → Base de datos). <b>500</b>: mira los logs de la API; casi seguro una migración. La URL solo admite <code>jdbc:mysql://</code> y se rechazan los parámetros del conector que leen ficheros o cargan interceptores.
+  </details>
+  <div class="call"><b>Límites:</b> eliminar un despacho <b>no</b> borra su BD (solo su registro y su configuración). Cada BD de despacho lleva también las tablas de usuarios y despachos, vacías y sin uso: los usuarios viven solo en la maestra.</div>
+</section>
+
+<!-- 2b -->
+<section class="flujo" id="i2b">
+  <h3><span class="n">2b</span>Dominio propio del despacho <span class="tag opc">opcional</span></h3>
+  <p class="dispara">Quién lo hace: solo un SUPER_ADMIN fija el dominio. Un ADMIN recibe 403.</p>
+  <div class="p1"><b class="et">En una frase</b>Una sola app, cada despacho en su dirección y con su marca: la API deduce el despacho de la petición por el dominio, así que el login, los correos y la recuperación de contraseña salen con SU web.</div>
+  <ol class="pasos">
+    <li><span class="tag yo">Tú</span> <b>Primero el predeterminado:</b> Despachos → editar el predeterminado → <i>Dominio de la web</i> (p. ej. <code>app.despachoprincipal.es</code>). Hazlo <b>antes</b> de registrar el del despacho nuevo: en cuanto un dominio está registrado, solo entra desde él quien pertenece a ese despacho (un SUPER_ADMIN entra por cualquiera).</li>
+    <li><span class="tag ext">Railway</span> Servicio del frontend → Settings → Networking → <b>Custom Domain</b> → añade <code>app.despachoolmo.es</code>. Te da un CNAME (y a veces un TXT de verificación).</li>
+    <li><span class="tag ext">DNS</span> En el DNS del cliente crea ese CNAME (y el TXT si lo pide). Espera a que Railway ponga el dominio en verde (certificado automático; de minutos a unas horas).</li>
+    <li><span class="tag yo">Tú</span> Editas el despacho nuevo → <i>Dominio de la web</i> = solo el nombre (sin <code>https://</code> ni barras). Debe ser único.</li>
+  </ol>
+  <div class="tw"><table>
+    <tr><th>Qué cambia al registrar el dominio</th><th>Efecto</th></tr>
+    <tr><td>Marca sin sesión</td><td>Login y páginas públicas salen con el logo, color y nombre de ese despacho.</td></tr>
+    <tr><td>Enlaces de los correos</td><td><code>https://&lt;dominio&gt;</code> manda sobre lo que un ADMIN escriba en la configuración.</td></tr>
+    <tr><td>Recuperar contraseña</td><td>Usa el dominio del despacho del usuario (un SUPER_ADMIN, el del despacho desde el que lo pide).</td></tr>
+    <tr><td>CORS de la API privada</td><td>Se abre solo para los dominios registrados: no hace falta tocar variables.</td></tr>
+    <tr><td>Login por dominio</td><td>Con la contraseña correcta, quien no pertenece al despacho recibe «Tu cuenta no pertenece a este despacho».</td></tr>
+  </table></div>
+  <div class="ver"><b class="et">✔ Cómo sé que funciona:</b> <code>https://app.despachoolmo.es/login</code> sale con su logo y color; una abogada suya entra; una cuenta de otro despacho ve «no pertenece». Un correo de prueba (checklist, recuperar contraseña) trae enlaces que empiezan por su dominio.</div>
+  <div class="call"><b>Límites:</b> la API sigue en un único dominio para todos (la notificación de Redsys también va ahí). El token ya emitido no se vuelve a comprobar contra el dominio (solo el login). El apple-touch-icon y el manifiesto son fijos. Si su web incrusta <code>/guia</code>, añade su dirección a <code>GUIA_EMBED_ORIGENES</code> del frontend.</div>
+</section>
+
+<!-- 3 -->
+<section class="flujo" id="i3">
+  <h3><span class="n">3</span>Usuarios, roles y perfiles</h3>
+  <p class="dispara">Quién lo hace: tú, y cada persona al entrar por primera vez.</p>
+  <div class="p1"><b class="et">En una frase</b>El rol decide qué ve cada persona; las abogadas ADMIN son además las «abogadas responsables» entre las que se reparten los clientes.</div>
+  <div class="tw"><table>
+    <tr><th></th><th>SUPER_ADMIN</th><th>ADMIN</th><th>USER</th><th>GESTOR_FORMULARIOS</th></tr>
+    <tr><td>Crear, borrar y hacer predeterminado un despacho</td><td class="ok">sí</td><td class="no">no</td><td class="no">no</td><td class="no">no</td></tr>
+    <tr><td>Moverse entre despachos</td><td>todos</td><td>solo el suyo</td><td>los suyos</td><td>los suyos</td></tr>
+    <tr><td>Configuración del despacho (Google, Redsys, VeriFactu, correo, empresa)</td><td>cualquiera</td><td>solo la suya</td><td class="no">no</td><td class="no">no</td></tr>
+    <tr><td>BD del despacho, dominio, ocultar menús</td><td class="ok">sí</td><td class="no">no</td><td class="no">no</td><td class="no">no</td></tr>
+    <tr><td>Usuarios</td><td>todos; crea SUPER_ADMIN; asigna despachos</td><td>solo los de su despacho</td><td class="no">no</td><td class="no">no</td></tr>
+    <tr><td>Presupuestos, Impuestos, Gráficos, facturas, auditoría</td><td class="ok">sí</td><td class="ok">sí</td><td>facturas sí; el resto no</td><td class="no">no</td></tr>
+    <tr><td>Clientes y expedientes</td><td class="ok">sí</td><td class="ok">sí</td><td>sí (no crea clientes por API)</td><td>solo ficha y formularios</td></tr>
+  </table></div>
+  <ol class="pasos">
+    <li><span class="tag yo">Tú</span> Creas las cuentas en Usuarios y asignas el despacho (un ADMIN, exactamente uno).</li>
+    <li>Cada persona entra, <b>cambia su contraseña</b> (≥ 10 caracteres, con letras y números, ≤ 72 bytes) y comprueba que ve el menú que le toca. Cambiarla cierra sus otras sesiones.</li>
+    <li>Las ADMIN rellenan <b>Mi perfil</b>: nombre, apellidos, documento, domicilio, <b>género</b>, <b>colegio y nº de colegiada</b>, IBAN (sale en sus facturas). El colegio y el nº de colegiada son de cada abogada, no del despacho.</li>
+    <li>Como SUPER_ADMIN puedes completar el perfil de cualquiera: Usuarios → lápiz (avatar con recorte incluido; cambia usuario y email).</li>
+    <li>Con 2 o más abogadas aparece el selector de responsable: reparte los clientes iniciales (por lotes) y fija el criterio de reparto de los nuevos.</li>
+    <li>Si es sociedad con varias ADMIN, activa y revisa <b>Liquidaciones</b> (porcentajes, gastos fijos).</li>
+  </ol>
+  <div class="call"><b>Ojo:</b> solo ADMIN (no USER) puede enviar presupuestos y entra en el reparto de clientes. Decide con ellas si alguna ayudante debe ser ADMIN. Un ADMIN sin despacho no puede iniciar sesión. Cambiar el nombre de usuario obliga a esa persona a volver a entrar.</div>
+</section>
+
+<!-- 4 -->
+<section class="flujo" id="i4">
+  <h3><span class="n">4</span>Google: proyecto, APIs y permisos</h3>
+  <p class="dispara">Con la cuenta de Google del despacho. Un solo proyecto sirve para Gmail, Drive, Calendar y Docs.</p>
+  <div class="p1"><b class="et">En una frase</b>Montas una «app» de Google propia del despacho y la publicas; si se queda en modo Pruebas, <b>todo se apaga solo a los 7 días</b>.</div>
+  <ol class="pasos">
+    <li><span class="tag ext">Google Cloud</span> Nuevo proyecto (p. ej. «ArborQ – Despacho Olmo»).</li>
+    <li>Biblioteca de APIs: habilita <b>Gmail API</b>, <b>Google Drive API</b>, <b>Google Calendar API</b> y <b>Google Docs API</b>.</li>
+    <li>Pantalla de consentimiento OAuth: tipo <b>Externo</b>, nombre de la app, correo de soporte y, como usuario de prueba, la cuenta del despacho.</li>
+    <li>Scopes, a mano:
+<pre><code>https://www.googleapis.com/auth/gmail.send
+https://www.googleapis.com/auth/drive
+https://www.googleapis.com/auth/calendar.readonly</code></pre>
+      Drive amplio (no <code>drive.file</code>): hace falta para crear carpetas de clientes y leer los Docs de los trámites.</li>
+    <li>Credenciales → ID de cliente OAuth, tipo <b>Aplicación web</b>, con la URI de redirección <code>https://developers.google.com/oauthplayground</code>. Copia el Client ID y el Client secret.</li>
+    <li><b>Vuelve a la pantalla de consentimiento y pulsa «Publicar aplicación»</b> (de Pruebas a En producción).</li>
+  </ol>
+  <div class="call bad"><b>El fallo más caro:</b> con la app en «Pruebas» los refresh tokens caducan a los 7 días y los correos y las carpetas dejan de funcionar sin avisar. Verás el aviso «app no verificada» (Avanzado → «Ir a…»): con un solo usuario y un scope de envío no hace falta la verificación de Google.</div>
+</section>
+
+<!-- 5 -->
+<section class="flujo" id="i5">
+  <h3><span class="n">5</span>Google: tokens, carpeta de Drive y plantillas</h3>
+  <p class="dispara">Los tokens se obtienen en el OAuth Playground con las credenciales propias del despacho.</p>
+  <div class="p1"><b class="et">En una frase</b>Un mismo refresh token autoriza los tres scopes; lo pegas en las tres casillas del despacho y le dices a la app qué carpeta de Drive es la raíz de los clientes.</div>
+  <ol class="pasos">
+    <li><span class="tag ext">Playground</span> Rueda ⚙ → «Use your own OAuth credentials» → pega Client ID y secret.</li>
+    <li>Paso 1: escribe los 3 scopes → Authorize APIs → entra con la cuenta del despacho → Continuar en el aviso.</li>
+    <li>Paso 2: <i>Exchange authorization code for tokens</i> y copia el <b>Refresh token</b>.</li>
+    <li><span class="tag yo">Tú</span> Despachos → rueda → <b>Google</b>: Client ID, Client secret y el <b>mismo</b> refresh token en Gmail, Drive y Calendar.</li>
+    <li><span class="tag yo">Tú</span> En el Drive del despacho crea la carpeta «Clientes» y pega su ID (lo que va tras <code>/folders/</code>) en <i>Carpeta raíz de Drive (ID)</i>. Cada cliente tendrá ahí su subcarpeta.</li>
+    <li><b>Calendar</b> (solo si hay reservas de pago): el ID del calendario (Configuración del calendario → «ID de calendario»).</li>
+    <li><b>Firmar PDF desde plantillas</b> (opcional): una carpeta con los modelos como <b>Google Docs</b> (no Word) con hooks <code>{{nombre_cliente}}</code>…; pon su ID en «Carpeta de Drive con los documentos para Firmar PDF». Los hooks propios se crean desde esa pantalla.</li>
+  </ol>
+  <div class="tw"><table>
+    <tr><th>Qué hace cada token en el día a día</th></tr>
+    <tr><td><b>Gmail</b>: envía TODOS los correos (a clientes y avisos internos) con el remitente del despacho.</td></tr>
+    <tr><td><b>Drive</b>: crea la carpeta de cada cliente, archiva facturas, formularios, hojas firmadas, mandatos y documentos subidos; y lee los Google Docs de los trámites para generar sus PDF (los revisa periódicamente).</td></tr>
+    <tr><td><b>Calendar</b>: sondea las reservas cada cierto tiempo (no es instantáneo) y las convierte en ficha + factura borrador.</td></tr>
+  </table></div>
+  <div class="ver"><b class="et">✔ Cómo sé que funciona:</b> creas un cliente de prueba con tu email y aparece su carpeta en el Drive del despacho; «Enviar checklist» te llega desde el correo del despacho.</div>
+  <details><summary>Si dejó de enviar correo o de crear carpetas</summary>
+    Casi siempre es el token: regenéralo en el Playground con los scopes completos y vuelve a pegarlo. Si fue a los 7 días, la app seguía en «Pruebas» (paso 4).
+  </details>
+</section>
+
+<!-- 6 -->
+<section class="flujo" id="i6">
+  <h3><span class="n">6</span>Redsys: cobros con enlace de pago <span class="tag opc">si cobra con tarjeta</span></h3>
+  <p class="dispara">Se empieza SIEMPRE en test y se cambia a producción al final.</p>
+  <div class="p1"><b class="et">En una frase</b>Redsys crea el enlace de pago y, cuando el cliente paga, avisa a la API; la API comprueba la firma y el importe y deja la factura casi hecha. Si la notificación llega a la URL equivocada, <b>se cobra pero la app no se entera</b>.</div>
+  <div class="tw"><table>
+    <tr><th>Ajuste (Despachos → rueda → Redsys)</th><th>Valor</th></tr>
+    <tr><td>Entorno</td><td><code>test</code> ahora; <code>production</code> al final.</td></tr>
+    <tr><td>Código de comercio · Terminal</td><td>Los del correo del banco (el terminal suele ser <code>1</code>).</td></tr>
+    <tr><td>Clave secreta</td><td>La de test ahora; la real al pasar a producción. Va cifrada.</td></tr>
+    <tr><td><b>URL de notificación</b></td><td><code>https://TU-API/api/v1/public/redsys/notify?despacho=<b>CODIGO</b></code></td></tr>
+  </table></div>
+  <div class="call bad"><b>La URL de notificación de un despacho que no es el predeterminado debe llevar <code>?despacho=&lt;código&gt;</code>.</b> La notificación llega de Redsys a la API sin sesión y sin dominio, así que sin ese parámetro la API usa el despacho predeterminado, comprueba la firma con SU clave, no coincide y la notificación se ignora en silencio. El guion de la app y este documento difieren aquí: ver las notas al final. Configura la misma URL en el portal de Redsys (Canales) y activa el Pay-by-Link del comercio.</div>
+  <ol class="pasos">
+    <li><span class="tag yo">Tú</span> Rellenas los datos de Redsys en el despacho y la URL en el portal del banco.</li>
+    <li><b>Prueba en test:</b> envía un presupuesto a tu email, acéptalo, abre «Firmar y pagar» y paga con la tarjeta de pruebas del banco.</li>
+    <li>Comprueba que la hoja pasa a «pagada» y que se crea el <b>borrador de factura</b> (y llega el aviso interno).</li>
+    <li>Pregunta al banco si el Pay-by-Link admite <b>14 días</b> de caducidad (parámetro «por confirmar»). Si lo rechaza, pon <code>app.redsys.link-expiry-days=0</code> y vuelve a 24 h.</li>
+    <li><b>Producción</b> (al final del día): entorno <code>production</code> + clave y código reales. Haz un pago real de 1 € y devuélvelo.</li>
+  </ol>
+  <div class="call ok"><b>Qué hace la app por ti:</b> el endpoint de notificación <b>siempre responde 200</b> (para que Redsys no reintente sin fin), ignora las notificaciones con firma inválida o repetidas, comprueba que el importe coincida, y recuerda a los 3 y 7 días los enlaces no pagados. Sin Redsys configurado, la hoja de encargo se envía igualmente, sin botón de pago.</div>
+  <details><summary>Si cobras y no ves el pago</summary>
+    1) Mira «Operaciones pendientes» y los logs de la API («Notificación de Redsys recibida»). 2) Revisa que la URL de notificación del despacho lleve <code>?despacho=</code>. 3) Revisa que la clave secreta sea la del entorno que estás usando (test o production). 4) El botón «Datos Redsys» de cada pago enseña lo que Redsys respondió, con el significado del código.
+  </details>
+</section>
+
+<!-- 7 -->
+<section class="flujo" id="i7">
+  <h3><span class="n">7</span>VeriFactu (AEAT) <span class="tag opc">apagado de momento</span></h3>
+  <p class="dispara">Se enciende el último, cuando todo lo demás está probado.</p>
+  <div class="p1"><b class="et">En una frase</b>Cada factura emitida genera un registro encadenado por huella; con VeriFactu encendido se envía además a la AEAT y el PDF lleva QR. Hoy la factura se emite sin ese envío.</div>
+  <ol class="pasos">
+    <li><span class="tag yo">Tú</span> Convierte el certificado a Base64 en una línea: <code>base64 -i certificado.p12 | tr -d '\n'</code> (en Linux, <code>base64 -w0</code>).</li>
+    <li>Despachos → rueda → <b>VeriFactu</b>: NIF del emisor y nombre del emisor (iguales al certificado), certificado Base64, contraseña, URL base del QR.</li>
+    <li>Entorno <code>pruebas</code> y habilitado = sí. Emite una factura de prueba: debe salir con QR y quedar «Enviada correctamente».</li>
+    <li>Pasa a <code>produccion</code> solo con el visto bueno de las abogadas y el primer número de factura decidido («Último nº de factura» en un borrador).</li>
+  </ol>
+  <div class="call"><b>Un despacho nuevo no hereda nada de VeriFactu.</b> Sin NIF y nombre del emisor: con VeriFactu apagado la factura sale sin registro; con VeriFactu encendido la emisión se detiene con un mensaje claro. Si la AEAT rechaza, el detalle sale en la factura (fallos típicos: NIF distinto al del certificado, certificado caducado o contraseña mal).</div>
+  <div class="call bad"><b>Irreversible:</b> una factura enviada a la AEAT no se «des-emite»: solo se rectifica o se anula. Prueba en <code>pruebas</code> hasta estar seguro. El QR y la leyenda «VERI*FACTU» solo salen si está habilitado.</div>
+</section>
+
+<!-- 8 -->
+<section class="flujo" id="i8">
+  <h3><span class="n">8</span>Correos, marca y datos del despacho</h3>
+  <p class="dispara">Si faltan estos datos, la firma de los correos y los documentos salen vacíos.</p>
+  <div class="p1"><b class="et">En una frase</b>Todo email a un cliente sale con la firma, el color de botón y el WhatsApp del despacho, y en el idioma de la ficha del cliente: aquí se configura de dónde salen esos datos.</div>
+  <div class="tw"><table>
+    <tr><th>Grupo (Despachos → rueda)</th><th>Qué se rellena</th></tr>
+    <tr><td><b>Empresa</b></td><td>Razón social, NIF, dirección fiscal, ciudad (lugar de firma), teléfono, email, IBAN, forma jurídica.</td></tr>
+    <tr><td><b>Contacto</b></td><td>Nombre comercial, descripción bajo la firma (ES y EN), línea de colegiación (p. ej. «Colegiada Nº 1234 ICACOR»), WhatsApp con prefijo, beneficio por recomendar.</td></tr>
+    <tr><td><b>Correo y enlaces</b></td><td>Remitente (el Gmail del despacho), <b>BCC interno</b> (a dónde llegan los avisos y el resumen mensual), dirección pública de la web, reservas, y los enlaces a SU política de privacidad y de cookies.</td></tr>
+  </table></div>
+  <ol class="pasos">
+    <li><span class="tag yo">Tú</span> Rellena los tres grupos. Sin enlaces de política, las pantallas públicas enseñan un aviso rojo «falta configurar el enlace…».</li>
+    <li>Revisa las <b>Plantillas</b> (ES/EN). Las plantillas ya guardadas en una BD <b>no</b> se actualizan solas; las nuevas salen con el nombre del despacho.</li>
+    <li>Envíate uno de cada: presupuesto, hoja de encargo, checklist, factura. Mira firma, color del botón y que <b>no salga ningún dato de otro despacho</b>.</li>
+  </ol>
+  <div class="call"><b>Límites:</b> la cabecera de la hoja de encargo (plantilla Word) aún lleva el logo de otro despacho, y las plantillas PDF AcroForm de respaldo no se han tocado. Revisa a ojo el PDF de la hoja de prueba. El colegio y el nº de colegiada <b>no</b> son del despacho: salen del perfil de la abogada (si falta, no se imprime la línea).</div>
+</section>
+
+<!-- 9 -->
+<section class="flujo" id="i9">
+  <h3><span class="n">9</span>Aviso de privacidad <span class="tag bloq">obligatorio para la guía</span></h3>
+  <p class="dispara">Sin aviso publicado, el formulario de la guía pública se pausa.</p>
+  <div class="p1"><b class="et">En una frase</b>Cada consentimiento queda ligado a la versión del aviso que el cliente vio; por eso hay que <b>publicar</b> una versión (el borrador no vale).</div>
+  <ol class="pasos">
+    <li><span class="tag yo">Tú</span> Privacidad → «Cargar plantilla genérica» (o el texto de su web con «Cargar el texto y los datos de la web»). Rellena responsable, NIF, dirección y email, y revísalo con ellas.</li>
+    <li><b>Publica</b> la versión. Cada versión es inmutable; para cambiar algo se publica otra.</li>
+    <li>Pruébalo: abre la guía con <code>?despacho=CODIGO</code>, rellena el formulario de una guía y comprueba que se registra y que no sale el aviso rojo de «información de privacidad pausada».</li>
+  </ol>
+  <div class="call"><b>Ojo:</b> el aviso de privacidad no depende de los enlaces de política (paso 8): se publica desde «Privacidad» de ESE despacho. La colegiación es opcional en el aviso.</div>
+</section>
+
+<!-- 10 -->
+<section class="flujo" id="i10">
+  <h3><span class="n">10</span>Contenido: trámites, documentos y hojas</h3>
+  <p class="dispara">Un despacho nuevo empieza vacío.</p>
+  <div class="p1"><b class="et">En una frase</b>Los trámites son el corazón del catálogo (precio, forma de pago, tipo, Google Doc de resultado): se cargan por Excel con simulación previa.</div>
+  <ol class="pasos">
+    <li><b>Trámites:</b> Importar Excel → simulación (nuevos / cambian / sin cambios / errores por fila) → «Aplicar cambios». Empareja por código o nombre; celda vacía = no tocar; «-» = borrar. El Google Doc de resultado debe estar compartido con la cuenta de Google del despacho. Cada trámite lleva su <b>tipo</b> (Extranjería o Nacionalidad).</li>
+    <li><b>Documentos:</b> catálogo del checklist, con su nombre en inglés («Traducir los que faltan») y qué trámites los piden.</li>
+    <li><b>Árbol de preguntas:</b> solo si el despacho usará la guía pública; las preguntas llevan a sus trámites. El SUPER_ADMIN puede ocultar «Árbol de preguntas» y «Ver guía» del menú de ese despacho.</li>
+    <li><b>Hoja de encargo y mandato:</b> genera una de prueba y revisa el PDF: los marcadores llevan los datos del despacho y de la abogada.</li>
+    <li><b>IA</b> (opcional): clave de Anthropic en «IA» (modelo de visión y de traducción). Si ves un 404 de «modelo retirado», cambia el modelo ahí. Cada llamada anota su coste en «Uso de la IA».</li>
+    <li><b>Importar clientes:</b> desde carpetas de Drive (importación masiva) o desde Trello (Tareas → «Importar de Trello», con simulación y fecha «desde»).</li>
+  </ol>
+</section>
+
+<!-- 11 -->
+<section class="flujo" id="i11">
+  <h3><span class="n">11</span>Prueba de humo, de punta a punta</h3>
+  <p class="dispara">Un cliente de prueba con tu email. Si todo esto pasa, estás listo.</p>
+  <div class="tw"><table>
+    <tr><th>#</th><th>Haces…</th><th>Debe pasar…</th></tr>
+    <tr><td>1</td><td>Crear el cliente</td><td>Aparece su carpeta en Drive.</td></tr>
+    <tr><td>2</td><td>Enviar presupuesto → aceptar</td><td>Llega el email con la firma correcta; se crea la hoja de encargo y llega por email; se abre el expediente.</td></tr>
+    <tr><td>3</td><td>Firmar y pagar en móvil (firma con el dedo) con tarjeta de test</td><td>Hoja «firmada» y «pagada»; copia firmada en Drive; borrador de factura y aviso interno.</td></tr>
+    <tr><td>4</td><td>Emitir y enviar la factura</td><td>PDF con los datos de quien emite, número correlativo, copia en Drive y email al cliente (y QR si VeriFactu está habilitado).</td></tr>
+    <tr><td>5</td><td>Expediente → checklist al cliente → subir un documento desde el enlace</td><td>Llega el aviso interno con el documento.</td></tr>
+    <tr><td>6</td><td>Generar un formulario oficial (EX…)</td><td>PDF relleno en MAYÚSCULAS; el representante es la abogada responsable.</td></tr>
+    <tr><td>7</td><td>Mandato: revisar, enviar, firmar desde el móvil</td><td>PDF firmado en la carpeta del cliente.</td></tr>
+    <tr><td>8</td><td>Entrar con un USER y con un ADMIN</td><td>Cada uno ve solo lo que debe.</td></tr>
+    <tr><td>9</td><td>Provocar un recordatorio (o revisar que se programan)</td><td>Presupuesto y enlaces de pago recuerdan a los 3 y 7 días.</td></tr>
+    <tr><td>10</td><td>RGPD → supresión del cliente de prueba y borrar los borradores</td><td>Sin restos del cliente (se conservan las facturas emitidas).</td></tr>
+  </table></div>
+</section>
+
+<!-- 12 -->
+<section class="flujo" id="i12">
+  <h3><span class="n">12</span>Copias de seguridad</h3>
+  <p class="dispara">Si el despacho tiene BD propia, tiene que tener copia propia.</p>
+  <div class="p1"><b class="et">En una frase</b>Un workflow diario copia la maestra y descubre solo las BD de cada despacho; cada copia se cifra y se <b>restaura de verdad</b> en una BD desechable para comprobarla.</div>
+  <ol class="pasos">
+    <li><span class="tag yo">Tú</span> Da al usuario de copias permiso sobre las BD de despacho (antes de la primera copia nocturna; si no, el workflow se pone en rojo con «Access denied»):
+<pre><code>GRANT SELECT, SHOW VIEW, TRIGGER, EVENT ON `arborq\_%`.* TO 'backup'@'%';</code></pre></li>
+    <li>Secretos del workflow en GitHub: <code>BACKUP_DB_HOST/PORT/NAME/USER/PASSWORD</code> y <code>BACKUP_PASSPHRASE</code>; opcionales <code>BACKUP_DESPACHOS_DB_USER/PASSWORD</code> y <code>BACKUP_SERVIDORES</code> (<code>codigo=host:puerto</code> si un despacho está en otro servidor). El workflow está <b>inactivo</b> hasta que existan.</li>
+    <li>Lanza «Backup de la BD» a mano y mira que quede en verde con la verificación de restauración.</li>
+    <li>Haz una restauración de prueba con <code>scripts/restore-db.sh</code> (siempre en una BD nueva) o <code>scripts/verify-backup.sh</code>.</li>
+    <li>Guarda <code>APP_CONFIG_ENCRYPTION_KEY</code> y <code>BACKUP_PASSPHRASE</code> en un gestor de contraseñas, <b>por separado</b>.</li>
+  </ol>
+  <div class="call"><b>Límites:</b> es una copia diaria (hasta 24 h de pérdida); GitHub guarda los artefactos 14 días; <b>los ficheros de Drive no entran</b> (pasaportes, formularios): su copia depende de Drive; y la clave de cifrado no va en la copia: sin ella, los secretos de los despachos de una copia restaurada no se pueden leer.</div>
+</section>
+
+<!-- 13 -->
+<section class="flujo" id="i13">
+  <h3><span class="n">13</span>Entrega y formación</h3>
+  <p class="dispara">15 minutos con las siete personas del ejemplo.</p>
+  <ul>
+    <li>Enséñales <b>Hoy</b> (qué hacer cada mañana), Clientes, Tareas, Expedientes y checklist, y el flujo Presupuestos → hoja → factura.</li>
+    <li>La página de <b>Sugerencias</b> (anónima): que la usen para pedir cosas durante las primeras semanas.</li>
+    <li>Deja anotado <b>a quién llamar</b> si algo falla y cuándo revisarás los logs la primera semana.</li>
+    <li>Recuérdales que la IA propone y ellas confirman, que «Hecho» en Hoy es compartido por todo el despacho y que «Ver como» solo existe para el SUPER_ADMIN.</li>
+  </ul>
+</section>
+
+<!-- 14 -->
+<section class="flujo" id="i14">
+  <h3><span class="n">14</span>Pasar a producción</h3>
+  <p class="dispara">Solo con los pasos 2 a 13 en verde y el visto bueno de las abogadas.</p>
+  <ol class="pasos">
+    <li><b>Redsys:</b> entorno <code>production</code>, código de comercio y clave reales, URL de notificación comprobada en el portal; un pago real de 1 € y su devolución.</li>
+    <li><b>VeriFactu</b> (cuando proceda): primero <code>pruebas</code> con una factura de prueba, y entonces <code>produccion</code>, con el primer número de factura ya decidido.</li>
+    <li>Comprueba que <code>APP_ENTORNO</code> no es <code>test</code> y que Swagger (<code>APP_DOCS_ENABLED</code>) está apagado.</li>
+    <li>Revisa que el workflow de copias esté en verde la primera noche.</li>
+  </ol>
+</section>
+
+<!-- 15 -->
+<section class="flujo" id="i15">
+  <h3><span class="n">15</span>Después de instalar: operación del día a día</h3>
+  <p class="dispara">Lo que la app hace sola en cada despacho y lo que te toca a ti.</p>
+  <div class="p1"><b class="et">En una frase</b>Las tareas programadas se ejecutan <b>una vez por despacho</b>, con su BD y su configuración; un despacho que falla o no tiene BD no impide a los demás.</div>
+  <div class="tw"><table>
+    <tr><th>Tarea automática (por despacho)</th><th>Cuándo</th><th>Qué hace</th></tr>
+    <tr><td>Recordatorios de presupuesto y de enlaces de pago</td><td>Revisa periódicamente; avisa a los 3 y 7 días</td><td>Correo al cliente. Renueva el enlace de pago si le quedan menos de 3 días.</td></tr>
+    <tr><td>Recordatorio de PDF por firmar</td><td>3 y 7 días</td><td>Correo al cliente.</td></tr>
+    <tr><td>Caducidad de documentos</td><td>Cada hora; umbrales 90/60/30 días</td><td>Aviso interno al BCC y a las responsables.</td></tr>
+    <tr><td>Renovación de TIE y siguiente trámite</td><td>3 meses antes</td><td>Aviso al cliente / presupuesto automático.</td></tr>
+    <tr><td>Resumen mensual</td><td>Día 1, 07:00</td><td>Correo interno con facturación, presupuestos sin respuesta, pagos y documentos por caducar.</td></tr>
+    <tr><td>Sondeo de Google Calendar y de Google Docs → PDF</td><td>A intervalos configurables</td><td>Reservas y PDF de trámites al día.</td></tr>
+  </table></div>
+  <div class="tw"><table>
+    <tr><th>Tu mantenimiento</th><th>Cómo</th></tr>
+    <tr><td>Actualizar la app</td><td>Despliega; Flyway migra la maestra al arrancar y cada BD de despacho al primer uso. Copia antes si la migración es destructiva. Recompila el frontend si cambias <code>VITE_API_URL</code>.</td></tr>
+    <tr><td>Rotar un secreto</td><td>Cambias el valor en la rueda del despacho (valor vacío = quitar el propio). Cambiar <code>APP_JWT_SECRET</code> cierra todas las sesiones; cambiar <code>APP_CONFIG_ENCRYPTION_KEY</code> obliga a reintroducir todos los secretos.</td></tr>
+    <tr><td>Un token de Google caducó</td><td>Regenerarlo en el Playground y pegarlo de nuevo (paso 5).</td></tr>
+    <tr><td>Una operación quedó a medias</td><td>«Operaciones pendientes» (ADMIN): los reintentos son manuales y quedan en auditoría; no se reintenta nada al listar.</td></tr>
+    <tr><td>Dar de baja a una abogada</td><td>Antes hay que traspasar sus clientes y tareas pendientes (la baja se bloquea si tiene clientes).</td></tr>
+    <tr><td>Borrar un despacho</td><td>Solo quita su registro y su configuración; la BD hay que borrarla a mano, y no se puede borrar el predeterminado ni el despacho que usas.</td></tr>
+    <tr><td>Auditoría y RGPD</td><td>Auditoría (ADMIN) con buscador y fechas; RGPD por cliente: exportación en ZIP y supresión (se conservan las facturas emitidas).</td></tr>
+  </table></div>
+</section>
+
+<!-- =================== REFERENCIAS =================== -->
+<h2 class="parte" id="ref">Referencias
+  <small>Para consultar, no para leer de corrido.</small></h2>
+
+<h3 style="margin:14px 0 4px">Cómo se resuelve un valor de configuración</h3>
+<div class="tw"><table>
+  <tr><th>Orden</th><th>Fuente</th><th>Quién la usa</th></tr>
+  <tr><td>1.º</td><td><b>El valor del propio despacho</b> (rueda de Despachos)</td><td>Todos los despachos.</td></tr>
+  <tr><td>2.º</td><td>La variable de entorno</td><td>El <b>predeterminado</b>, y todos para lo de <b>IA</b>.</td></tr>
+  <tr><td>3.º</td><td><code>application.yml</code></td><td>Igual que el entorno. Propiedades fuera del catálogo (JWT, CORS, intervalos) son siempre de la instalación.</td></tr>
+</table></div>
+<p style="font-size:.92rem">Un valor vacío en el despacho = quitar el propio. Un secreto que no se puede descifrar da <b>error</b> (nunca cae en el valor de otro despacho: mandar un correo desde la cuenta de otro es peor que fallar). La API nunca devuelve un secreto, solo si está definido. La auditoría guarda las claves cambiadas, nunca los valores.</p>
+
+<h3 style="margin:22px 0 4px">Catálogo de opciones por despacho</h3>
+<div class="tw"><table>
+  <tr><th>Grupo</th><th>Opciones (🔒 = secreto cifrado)</th></tr>
+  <tr><td><b>Google</b></td><td>Client ID · Client secret 🔒 · Refresh token de Gmail 🔒 · Refresh token de Drive 🔒 · Refresh token de Calendar 🔒 · Carpeta raíz de Drive · ID del calendario · Carpeta de plantillas de «Firmar PDF» · Hooks propios</td></tr>
+  <tr><td><b>Correo y enlaces</b></td><td>Remitente · Copia oculta (BCC) · Dirección pública de la web · Dirección de reservas · Política de privacidad (URL) · Política de cookies (URL)</td></tr>
+  <tr><td><b>Empresa</b></td><td>Forma jurídica · Razón social · NIF · Dirección fiscal · Ciudad · Teléfono · Email · IBAN</td></tr>
+  <tr><td><b>Contacto</b></td><td>WhatsApp · Nombre comercial · Descripción bajo la firma (ES/EN) · Línea de colegiación (ES/EN) · Beneficio por recomendar</td></tr>
+  <tr><td><b>VeriFactu</b></td><td>Habilitado · Entorno (<code>pruebas</code>/<code>produccion</code>) · NIF del emisor · Nombre del emisor · URL base del QR · Certificado Base64 🔒 · Contraseña del certificado 🔒</td></tr>
+  <tr><td><b>Redsys</b></td><td>Entorno (<code>test</code>/<code>production</code>) · Código de comercio · Terminal · Clave secreta 🔒 · URL de notificación</td></tr>
+  <tr><td><b>IA</b></td><td>API key y modelo de la extracción de datos 🔒 · API key y modelo de la traducción 🔒 (los hereda todo despacho)</td></tr>
+  <tr><td><b>Base de datos</b> <span class="tag opc">solo SUPER_ADMIN</span></td><td>URL (<code>jdbc:mysql://…</code>) · Usuario · Contraseña 🔒</td></tr>
+  <tr><td><b>Menú</b> <span class="tag opc">solo SUPER_ADMIN</span></td><td>Ocultar «Árbol de preguntas» · Ocultar «Ver guía» (solo del menú: las rutas siguen funcionando)</td></tr>
+</table></div>
+
+<h3 style="margin:22px 0 4px">Enlaces y caducidades que conviene conocer</h3>
+<div class="tw"><table>
+  <tr><th>Enlace</th><th>Vigencia</th></tr>
+  <tr><td>Sesión del panel (JWT)</td><td>Hasta que caduque o se cambie la contraseña / <code>APP_JWT_SECRET</code>.</td></tr>
+  <tr><td>Recuperar contraseña</td><td>1 hora, un solo uso (en BD solo su hash).</td></tr>
+  <tr><td>Subida de documentos del cliente</td><td>30 días; uno por cliente; «Regenerar enlace» anula el anterior.</td></tr>
+  <tr><td>Firma de mandato / de «Firmar PDF»</td><td>30 días.</td></tr>
+  <tr><td>Acceso al seguimiento del cliente</td><td>24 horas y un solo uso; la sesión que abre dura 30 minutos.</td></tr>
+  <tr><td>Enlace de pago de Redsys</td><td>14 días (por confirmar con Redsys; 24 h si se desactiva).</td></tr>
+  <tr><td>Refresh token de Google</td><td>7 días si la app sigue en «Pruebas»; sin caducidad práctica si está publicada.</td></tr>
+</table></div>
+
+<!-- =================== SI FALLA =================== -->
+<h2 class="parte" id="fallos">Si algo falla
+  <small>Síntoma → causa más probable → arreglo.</small></h2>
+<div class="tw"><table>
+  <tr><th>Síntoma</th><th>Casi seguro</th><th>Arreglo</th></tr>
+  <tr><td>No salen correos / no se crean carpetas</td><td>Token de Google caducado (app en «Pruebas») o scopes incompletos</td><td>Publicar la app (paso 4) y regenerar el token (paso 5)</td></tr>
+  <tr><td>503 al entrar en el despacho</td><td>BD del despacho sin configurar o sin conexión</td><td>Despachos → rueda → Base de datos</td></tr>
+  <tr><td>500 en un despacho recién creado</td><td>Una migración de Flyway falló</td><td>Logs de la API; revisar la BD del despacho</td></tr>
+  <tr><td>«Error al descifrar»</td><td>Cambió <code>APP_CONFIG_ENCRYPTION_KEY</code></td><td>Volver a poner la clave original o reintroducir los secretos</td></tr>
+  <tr><td>Se cobra y no se crea la factura</td><td>URL de notificación mal o <b>sin <code>?despacho=</code></b></td><td>Paso 6, «Operaciones pendientes» y logs</td></tr>
+  <tr><td>La hoja se envía sin botón de pago</td><td>Redsys sin configurar (código, clave o URL de notificación vacíos)</td><td>Paso 6</td></tr>
+  <tr><td>«Tu cuenta no pertenece a este despacho»</td><td>El usuario no está asignado al despacho de ese dominio</td><td>Usuarios → despachos (SUPER_ADMIN)</td></tr>
+  <tr><td>No entra nadie por el dominio nuevo</td><td>Se registró antes que el del predeterminado, o el dominio aún no está en verde en Railway</td><td>Paso 2b, en ese orden</td></tr>
+  <tr><td>Enlaces de los correos con otra dirección</td><td>Despacho sin dominio propio y <code>FRONTEND_URL</code> general</td><td>Registrar el dominio o fijar la dirección en «Correo y enlaces»</td></tr>
+  <tr><td>La factura no se emite («configúralos en…»)</td><td>Falta NIF o nombre del emisor de VeriFactu</td><td>Paso 7</td></tr>
+  <tr><td>El formulario de la guía dice «información de privacidad»</td><td>Sin aviso publicado</td><td>Paso 9</td></tr>
+  <tr><td>Firma de los correos vacía</td><td>Faltan datos de «Contacto»</td><td>Paso 8</td></tr>
+  <tr><td>La guía no se ve incrustada en la web</td><td>El dominio de esa web no está en <code>frame-ancestors</code></td><td><code>GUIA_EMBED_ORIGENES</code> y reiniciar el frontend</td></tr>
+  <tr><td>La IA da 404 «model … retired»</td><td>Modelo retirado guardado en el despacho o en el entorno</td><td>Cambiar «Modelo de la extracción/traducción» (o <code>AI_VISION_MODEL</code>/<code>AI_TRANSLATION_MODEL</code>)</td></tr>
+  <tr><td>El workflow de copias sale en rojo («Access denied»)</td><td>Falta el <code>GRANT</code> sobre la BD nueva</td><td>Paso 12</td></tr>
+  <tr><td>La hoja sale con datos o logo de otro despacho</td><td>La cabecera Word de la hoja es la de otro despacho</td><td>Cambiar la plantilla (límite conocido)</td></tr>
+  <tr><td>Se perdió <code>APP_CONFIG_ENCRYPTION_KEY</code></td><td>—</td><td>No se puede recuperar: volver a introducir todos los secretos de todos los despachos</td></tr>
+</table></div>
+
+<!-- =================== NOTAS =================== -->
+<h2 class="parte" id="notas">Notas para quien mantiene esta documentación
+  <small>Diferencias que encontré al contrastar el guion de la app con el código. Conviene corregirlas.</small></h2>
+<div class="call bad"><b>1 · URL de notificación de Redsys.</b> El paso 6 del guion de la app (<code>frontend/src/pages/instalacion/guia.html</code>) dice <code>https://TU-API/api/v1/public/redsys/notify</code> sin parámetro. <code>docs/MULTIDESPACHO.md</code> y <code>DespachoPublicoFilter</code> indican que la URL de un despacho no predeterminado debe llevar <code>?despacho=&lt;código&gt;</code>; sin él, la notificación se valida con la clave del predeterminado y se ignora. Este documento sigue el código.</div>
+<div class="call"><b>2 · Herencia de Gmail y Drive.</b> El paso 2 del guion dice que un despacho nuevo «puede heredar Gmail/Drive del entorno». Desde el cambio del 24-nov-2026 (<code>DespachoConfigService.heredaDelEntorno</code>) solo hereda lo de IA; Google, correo, Redsys, VeriFactu y datos de empresa quedan apagados hasta configurarlos. El resumen de <code>MULTIDESPACHO.md</code> (fase 3) aún describe la herencia antigua.</div>
+<div class="call"><b>3 · Primer SUPER_ADMIN de una instalación aparte.</b> Las migraciones no crean ningún usuario y no encontré un asistente ni un script documentado para el primer SUPER_ADMIN. En una instalación tipo B habrá que insertarlo en la tabla <code>users</code> de la BD maestra (con la contraseña cifrada con BCrypt) o disponer de ese paso documentado. Conviene confirmarlo con quien instaló la primera vez.</div>
+<div class="call ok"><b>Dónde está cada cosa en el repositorio:</b> <code>docs/MULTIDESPACHO.md</code> (diseño), <code>docs/BACKUPS.md</code>, <code>docs/SECRETOS.md</code>, <code>docs/FRONTEND_RAILWAY.md</code>, <code>docs/GMAIL_API_SETUP.md</code>, <code>GOOGLE_DRIVE_SETUP.md</code>, <code>GOOGLE_CALENDAR_SETUP.md</code>, <code>GOOGLE_DOCS_PDF_SETUP.md</code>, <code>LEEME_verifactu.md</code>, <code>PRIVACIDAD_Y_DOCUMENTACION.md</code>, <code>SEGUIMIENTO_Y_RECUPERACION.md</code> y <code>scripts/</code>.</div>
+
+</main>
+<footer>Documento generado a partir del código y de los documentos de ArborQ. Los tiempos del ejemplo son orientativos. Si cambia un paso (por ejemplo, la forma de crear el primer SUPER_ADMIN), actualízalo aquí y en el guion de la app.</footer>
+<script src="../assets/volver.js" defer></script>
+</body>
+</html>

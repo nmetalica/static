@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f4a7a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Acuarela · Caras, cuerpos y sombras</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+<style>
+:root{--bg:#f7f3ea;--card:#fffdf8;--ink:#26242b;--mute:#6d6875;--line:#e3dccd;--acc:#2f4a7a;--acc2:#b4543a;--soft:#eee8da;--paper:#fffdf7}
+@media (prefers-color-scheme:dark){:root{--bg:#17171c;--card:#212028;--ink:#ece8e1;--mute:#a49fad;--line:#35333f;--acc:#93b0e8;--acc2:#e58d70;--soft:#2b2a34}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25;margin:0 0 .5em}
+main{max-width:820px;margin:0 auto;padding:16px}
+header{padding:28px 20px;border-radius:20px;color:#fff;background:radial-gradient(circle at 15% 20%,#c8694a 0,transparent 45%),radial-gradient(circle at 85% 10%,#d9a441 0,transparent 40%),radial-gradient(circle at 70% 90%,#6b4a86 0,transparent 55%),#2f4a7a}
+header h1{font-size:1.7rem}header p{margin:0;opacity:.95}
+.bar{height:10px;background:var(--soft);border-radius:9px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0;transition:width .4s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.mute{color:var(--mute);font-size:.9rem}
+details.les{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0;scroll-margin-top:10px}
+details.les>summary{cursor:pointer;padding:14px 16px;display:flex;gap:10px;align-items:center;list-style:none;min-height:52px}
+details.les>summary::-webkit-details-marker{display:none}
+.dot{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px}
+.les.done .dot{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.les summary b{flex:1;font-weight:600}.les summary small{color:var(--mute);white-space:nowrap}
+.body{padding:0 16px 16px}
+.body h3{font-size:1rem;margin:16px 0 4px;color:var(--acc)}
+.body ul,.body ol{padding-left:20px;margin:4px 0}
+.fig{background:#fffdf7;border:1px solid var(--line);border-radius:12px;padding:8px;margin:12px 0;color:#26242b}
+.fig svg{display:block;width:100%;height:auto;max-height:520px;font-family:system-ui,sans-serif}
+.fig figcaption{font-size:.85rem;color:#6d6875;text-align:center}
+.ex{border-left:4px solid var(--acc2);background:var(--soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:5px 0}
+input[type=checkbox]{width:20px;height:20px;flex:0 0 20px;margin-top:3px;accent-color:var(--acc)}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:9px 14px;min-height:42px;cursor:pointer;display:inline-block}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+textarea,select,input[type=file]{width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:9}
+nav button{flex:1;max-width:160px;background:none;border:0;font-size:.85rem;padding:6px}
+nav button.on{background:var(--soft);font-weight:700;color:var(--acc)}
+section{display:none}section.on{display:block}
+canvas{max-width:100%;height:auto;border-radius:10px;display:block;margin:auto}
+.timer{font:700 3.5rem/1.2 ui-monospace,monospace;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+a{color:var(--acc)}
+@media(min-width:700px){.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+</style>
+</head>
+<body>
+<main>
+<section id="curso" class="on">
+<header><h1>Acuarela intermedia</h1><p>Caras primero. Después cuerpos y sombras. 12 semanas, a tu ritmo.</p></header>
+<div class="card"><b id="pct">0%</b> <span class="mute" id="cnt"></span><div class="bar"><i id="fill"></i></div>
+<button class="pri" id="next">Seguir por donde iba</button></div>
+<div class="card">
+<h3>Cómo usar el curso</h3>
+<p>Haz 2 o 3 sesiones por semana de 30 a 60 minutos. Cada lección tiene explicación, pasos, un ejercicio y una lista para autocorregirte. Pon fecha a cada lámina y no la tires: compararás al final.</p>
+<p class="mute">Las lecciones marcadas con ★ son las de caras. Si una no sale, repítela antes de seguir.</p>
+</div>
+<div id="mods"></div>
+</section>
+
+<section id="valores">
+<h2>Visor de sombras</h2>
+<p>Sube una foto de referencia y mírala reducida a pocos valores. Así ves las manchas que tienes que pintar. La foto no sale de tu dispositivo.</p>
+<div class="card"><input type="file" accept="image/*" id="foto">
+<p><label>Modo <select id="modo"><option value="2">2 valores: luz y sombra</option><option value="3" selected>3 valores</option><option value="5">5 valores</option><option value="0">Escala de grises</option><option value="c">Color original</option></select></label></p>
+<p><label><input type="checkbox" id="espejo"> Voltear en espejo (destapa errores de dibujo)</label></p>
+<p><label><input type="checkbox" id="rejilla"> Rejilla 3 × 3</label></p></div>
+<canvas id="cv" width="0" height="0"></canvas>
+<p class="mute">Truco: fotografía tu pintura y súbela aquí. Si en 3 valores no se entiende la cara, faltan sombras.</p>
+</section>
+
+<section id="crono">
+<h2>Cronómetro de práctica</h2>
+<div class="card"><div class="timer" id="t">01:00</div>
+<div class="row" id="pres"><button data-s="30">30 s</button><button data-s="60">1 min</button><button data-s="120">2 min</button><button data-s="300">5 min</button><button data-s="600">10 min</button><button data-s="1500">25 min</button></div>
+<div class="row" style="margin-top:12px"><button class="pri" id="go">Empezar</button><button id="rs">Reiniciar</button></div></div>
+<div class="card"><h3>Sesión corta de 20 minutos</h3><ol><li>5 gestos de 30 s (cuerpo).</li><li>5 cabezas de 1 min (esfera y ejes).</li><li>1 rasgo en 5 min.</li><li>1 esfera o plano de sombra en 5 min.</li></ol></div>
+<div class="card"><h3>Referencias gratuitas</h3><ul>
+<li><a href="https://line-of-action.com" target="_blank" rel="noopener">Line of Action</a>: poses, caras y manos con temporizador.</li>
+<li><a href="https://unsplash.com/s/photos/portrait-side-light" target="_blank" rel="noopener">Unsplash, retratos con luz lateral</a>.</li>
+<li><a href="https://www.pexels.com/search/portrait%20shadow/" target="_blank" rel="noopener">Pexels, retratos con sombra</a>.</li></ul>
+<p class="mute">Elige fotos con una sola luz clara. Las de flash frontal casi no tienen sombras y cuestan mucho más.</p></div>
+</section>
+
+<section id="diario">
+<h2>Diario y copia</h2>
+<div class="card"><label for="notas">Notas: qué salió, qué no, mezclas que te gustaron</label><textarea id="notas" rows="9"></textarea></div>
+<div class="card"><h3>Pasar el progreso entre móvil y portátil</h3>
+<p>Cada dispositivo guarda su propio avance. Para llevarlo al otro, copia el código aquí, envíatelo y pégalo allí.</p>
+<div class="row"><button class="pri" id="exp">Copiar mi código</button><button id="imp">Cargar el código pegado</button></div>
+<p><textarea id="cod" rows="4" aria-label="Código de progreso" placeholder="Pega aquí el código"></textarea></p><p class="mute" id="msg" role="status"></p></div>
+</section>
+</main>
+<nav><button data-v="curso" class="on">📚<br>Curso</button><button data-v="valores">🌓<br>Sombras</button><button data-v="crono">⏱️<br>Práctica</button><button data-v="diario">📝<br>Diario</button></nav>
+<script>
+/* ---------- Diagramas ---------- */
+const INK='#26242b',GUIA='#2f4a7a',ROJO='#b4543a';
+const S=(vb,c,cap)=>`<figure class="fig" style="margin:12px 0"><svg viewBox="${vb}" role="img" aria-label="${cap}">${c}</svg><figcaption>${cap}</figcaption></figure>`;
+const L=(x1,y1,x2,y2,c=GUIA,d='5 4')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1.3" stroke-dasharray="${d}"/>`;
+const T=(x,y,t,a='start',s=12,c=INK)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="${a}" fill="${c}">${t}</text>`;
+const P=(d,f='none',s=INK,w=2,o=1)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" opacity="${o}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const C=(x,y,r,f='none',s=INK,w=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
+const E=(x,y,rx,ry,f='none',s=INK,w=2,o=1)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${s}" stroke-width="${w}" opacity="${o}"/>`;
+const SW=(x,y,f,t)=>`<rect x="${x}" y="${y}" width="62" height="46" rx="14" fill="${f}"/>`+T(x+31,y+62,t,'middle',10);
+
+const FIG={};
+const oval='M60 130C60 60 90 30 150 30S240 60 240 130C240 190 195 270 150 270S60 190 60 130Z';
+FIG.frontal=S('0 0 400 300',P(oval)+L(150,20,150,282)+L(40,150,310,150,ROJO,'none')+L(40,70,310,70)+L(40,137,310,137)+L(40,204,310,204)+L(40,270,310,270)
++[102,198].map(x=>E(x,150,18,9)+C(x,150,6,INK)).join('')+P('M150 145L140 200Q150 208 162 200')+P('M118 230Q135 222 150 228Q165 222 182 230Q150 248 118 230ZM118 230H182')
++P('M60 142C42 136 44 190 66 202M240 142C258 136 256 190 234 202')+P('M82 133Q102 124 122 133M178 133Q198 124 218 133')
++T(314,74,'pelo')+T(314,141,'cejas')+T(314,154,'ojos = mitad','start',11,ROJO)+T(314,208,'base nariz')+T(314,274,'barbilla'),
+'Frontal: los ojos van a la mitad de la cabeza. Pelo-cejas, cejas-nariz y nariz-barbilla miden igual.');
+
+FIG.loomis=S('0 0 420 240',
+ // 1
+ C(70,90,52)+L(18,90,122,90)+E(70,90,16,52,'none',GUIA,1.3)+T(70,225,'1. Esfera y ejes','middle')
+ // 2
+ +C(210,90,52)+E(244,92,20,34,'none',GUIA,1.3)+P('M180 132L186 168L204 188L224 178L244 120')+P('M196 40Q178 90 184 150Q188 175 204 188',"none",GUIA,1.3)+T(210,225,'2. Mandíbula','middle')
+ // 3
+ +C(350,90,52)+E(384,92,20,34,'none',GUIA,1.3)+P('M320 132L326 168L344 188L364 178L384 120')+P('M300 76Q330 92 400 80','none',ROJO,1.5)+P('M300 108Q330 124 398 112','none',GUIA,1.3)+P('M310 146Q335 158 376 148','none',GUIA,1.3)+P('M334 40Q318 90 324 150Q328 176 344 188','none',GUIA,1.3)+E(318,105,9,5)+E(350,106,10,5)+P('M332 108L322 138L336 142')+P('M322 162Q338 168 350 160')+E(387,100,8,15)+T(350,225,'3. Tercios y rasgos','middle'),
+'Método Loomis simplificado en 3/4: las líneas guía rodean la cabeza como gomas elásticas.');
+
+FIG.perfil=S('0 0 300 260',C(160,105,75,'none',GUIA,1.3)+P('M92 75Q108 30 165 30Q235 35 235 110Q232 150 200 170L196 225M92 75Q84 102 92 115L68 155Q74 164 90 160Q84 172 92 178Q82 184 92 192Q84 204 90 214Q100 226 130 215Q158 205 168 178')+P('M96 112Q108 104 118 112M96 112Q108 118 118 112')+E(178,135,13,24)+L(50,115,250,115,ROJO,'none')+L(168,20,168,200)+T(252,119,'ojos'),
+'Perfil: la oreja queda detrás de la línea media, entre la ceja y la base de la nariz.');
+
+FIG.ojo=S('0 0 420 150',
+ C(70,70,34,'none',GUIA,1.3)+P('M28 74Q60 42 112 66M28 74Q75 104 112 66')+T(70,135,'Globo y párpados','middle')
+ +P('M168 74Q200 42 252 66Q215 104 168 74Z','#f2eee8')+C(212,68,16,'#6b8f9c')+C(212,68,7,INK)+C(218,62,3,'#fff','none')+P('M168 74Q200 42 252 66','none',INK,3.5)+P('M178 54Q210 34 250 52','none',INK,1.2)+T(210,135,'Iris cortado y brillo','middle')
+ +P('M308 74Q340 42 392 66Q355 104 308 74Z','#efe4de')+C(352,68,16,'#4f7683')+C(352,68,7,INK)+C(358,62,3,'#fff','none')+P('M310 73Q340 46 390 66Q355 58 310 73Z','#6b4a6e','none',0,.4)+P('M308 74Q340 42 392 66','none',INK,3)+P('M318 54Q350 34 390 52','#b4543a','none',0,.25)+T(350,135,'Sombra del párpado','middle'),
+'El blanco del ojo nunca es blanco puro: el párpado superior le echa sombra.');
+
+FIG.nariz=S('0 0 420 190',
+ C(70,120,18,'none',GUIA,1.3)+C(42,126,11,'none',GUIA,1.3)+C(98,126,11,'none',GUIA,1.3)+P('M60 25L54 108M80 25L86 108','none',GUIA,1.3)+T(70,175,'Bola, aletas, puente','middle')
+ +P('M200 25L192 102L180 122Q184 138 198 136Q210 148 222 136Q236 138 240 122L228 102L220 25','#eac3a6','none')+P('M218 28L228 102L240 122Q236 138 222 136L218 104Z','#b9776a','none')+P('M184 134Q195 130 198 138Q210 150 222 138Q226 130 236 134Q226 158 210 154Q194 158 184 134Z','#8b5a66','none',0,.7)+C(208,114,5,'#fbe9dc','none')+T(210,175,'Planos y sombra','middle')
+ +P('M318 128Q330 120 332 130M382 128Q370 120 368 130','none',ROJO,2)+P('M330 134Q336 128 342 134M358 134Q364 128 370 134')+P('M334 148Q350 160 368 148','none','#8b5a66',3)+P('M358 40L365 100','none','#b9776a',7,.5)+T(350,175,'Pocas líneas','middle'),
+'La nariz se pinta con sombras, casi sin contorno.');
+
+FIG.boca=S('0 0 420 150',
+ P('M20 70H120M70 40V100','none',GUIA,1.3)+C(70,64,9,'none',GUIA)+C(52,82,12,'none',GUIA)+C(88,82,12,'none',GUIA)+T(70,135,'Cinco volúmenes','middle')
+ +P('M165 72Q190 48 210 60Q230 48 255 72Q232 68 210 74Q188 68 165 72Z','#9c4a50','none')+P('M165 72Q188 68 210 74Q232 68 255 72Q235 104 210 102Q185 104 165 72Z','#cf7a74','none')+E(222,86,12,5,'#f0b7ac','none')+T(210,135,'Arriba oscuro, abajo claro','middle')
+ +P('M305 72Q328 68 350 74Q372 68 395 72','none','#5e2d3a',3)+P('M325 108Q350 118 375 108','none','#9c6b72',7,.5)+P('M320 82Q350 108 380 82','#cf7a74','none',0,.55)+T(350,135,'Borde perdido','middle'),
+'No dibujes los dientes uno a uno ni rodees los labios con una línea.');
+
+FIG.oreja=S('0 0 420 200',
+ P('M110 40C170 20 180 100 140 130C130 175 80 175 85 135')+P('M115 55C155 45 160 100 128 115M128 80Q100 80 105 115Q112 140 125 125')+T(130,192,'Forma de C y de Y','middle')
+ +P('M260 150Q240 40 320 30Q400 38 385 150Q380 100 350 80Q320 100 285 78Q265 100 260 150Z','#6a4436','none')+P('M285 60Q320 40 365 65','none','#c9946b',8,.7)+P('M262 140Q258 175 245 185M383 140Q390 170 405 180','none','#6a4436',3)+T(320,192,'Pelo: masa y luego mechón','middle'),
+'El pelo es un volumen sobre el cráneo: luz, sombra y unos pocos mechones al final.');
+
+FIG.sombraCara=S('0 0 420 300',
+ P(oval,'#efc9ab','none')+P('M150 30C210 30 240 60 240 130C240 190 195 270 150 270C180 240 196 210 196 185C214 165 214 140 204 130C194 112 200 60 150 30Z','#a8665f','none',0,.75)
+ +P('M82 138Q102 120 126 138Q104 146 82 138ZM174 138Q198 120 220 138Q198 152 174 138Z','#a8665f','none',0,.6)+P('M152 140L172 204L152 208Z','#a8665f','none',0,.8)+P('M134 206Q152 220 172 206Q160 224 134 206Z','#7e4658','none',0,.8)+P('M120 232Q150 220 180 232Q150 240 120 232Z','#8e4a52','none')+P('M128 252Q150 262 172 252Q150 270 128 252Z','#7e4658','none',0,.6)+P('M100 255Q150 295 215 245L215 290Q150 320 100 285Z','#8d5a66','none',0,.6)
+ +E(102,148,15,6,'#fff','none')+E(102,148,5,5,INK,'none')+E(198,148,15,6,'#d9cfd0','none')+E(198,148,5,5,INK,'none')
+ +L(40,30,80,60,'#d9a441','none')+C(32,22,12,'#d9a441','none')+T(270,70,'1. Lateral de la cara')+T(270,130,'2. Cuencas de ojos')+T(270,190,'3. Lado y base nariz')+T(270,232,'4. Labio superior')+T(270,262,'5. Bajo labio y cuello'),
+'Mapa de sombras con luz desde arriba a la izquierda. Píntalo como una sola mancha conectada.');
+
+FIG.esfera=`<figure class="fig"><svg viewBox="0 0 420 240" role="img" aria-label="Partes de la sombra en una esfera"><defs><radialGradient id="g" cx=".34" cy=".3" r=".8"><stop offset="0" stop-color="#fff6e8"/><stop offset=".35" stop-color="#e7ad80"/><stop offset=".68" stop-color="#6e3d4d"/><stop offset=".82" stop-color="#5a3248"/><stop offset="1" stop-color="#a9707a"/></radialGradient></defs>`
++E(200,196,100,18,'#5a4a72','none',0,.55)+C(140,115,85,'url(#g)','none')
++[[108,82,'Brillo (papel)',45],[125,115,'Medio tono',80],[180,142,'Sombra propia',120],[196,176,'Luz reflejada',160],[265,200,'Sombra proyectada',200]].map(([x,y,t,ty])=>L(x,y,288,ty-4,INK,'2 3')+T(292,ty,t)).join('')
++`</svg><figcaption>Toda forma redonda tiene estas cinco partes. Una mejilla también.</figcaption></figure>`;
+
+FIG.valores=S('0 0 420 100',[...Array(5)].map((_,i)=>`<rect x="${12+i*80}" y="10" width="76" height="55" fill="${['#fffdf7','#cbc3d0','#968aa6','#605279','#2d2347'][i]}" stroke="#bbb"/>`+T(50+i*80,85,['1 papel','2 claro','3 medio','4 oscuro','5 profundo'][i],'middle')).join(''),
+'Haz tu propia escala con un solo color, variando solo el agua.');
+
+FIG.bordes=`<figure class="fig"><svg viewBox="0 0 420 120" role="img" aria-label="Bordes duros, suaves y perdidos"><defs><filter id="b"><feGaussianBlur stdDeviation="6"/></filter><linearGradient id="p"><stop offset=".3" stop-color="#2f4a7a"/><stop offset="1" stop-color="#2f4a7a" stop-opacity="0"/></linearGradient></defs>`
++E(70,50,45,38,'#2f4a7a','none')+`<g filter="url(#b)">${E(210,50,45,38,'#2f4a7a','none')}</g><rect x="300" y="14" width="110" height="72" rx="30" fill="url(#p)"/>`
++T(70,110,'Duro: sobre seco','middle')+T(210,110,'Suave: agua limpia','middle')+T(350,110,'Perdido: se funde','middle')+`</svg><figcaption>La cara pide casi todo suave y unos pocos bordes duros.</figcaption></figure>`;
+
+FIG.piel=S('0 0 420 180',
+ SW(15,10,'#f6d5bd','Ocre + rosa')+SW(95,10,'#e8ad8a','Más pigmento')+SW(175,10,'#d98b7e','Más rosa')+SW(255,10,'#c9905a','Más ocre')+SW(335,10,'#a66a4a','+ siena')
+ +SW(15,95,'#c9866f','Base + siena')+SW(95,95,'#9e5f63','Siena + rosa')+SW(175,95,'#7d5470','+ ultramar')+SW(255,95,'#5b3d3a','Siena + ultramar')+SW(335,95,'#7f8a83','Frío: + azul'),
+'Colores orientativos de pantalla. Haz tu carta real con tus pigmentos.');
+
+FIG.zonas=S('0 0 300 300',P(oval,'#efc9ab','none')+P('M64 100Q80 36 150 30Q220 36 236 100Q150 125 64 100Z','#e6b45c','none',0,.55)+P('M62 140Q150 118 238 140Q232 200 200 205Q150 175 100 205Q68 200 62 140Z','#d5665f','none',0,.45)+P('M90 215Q150 190 210 215Q190 265 150 270Q110 265 90 215Z','#7d93a0','none',0,.45)+T(150,80,'amarillento','middle')+T(150,172,'rojizo','middle')+T(150,258,'frío','middle'),
+'Temperatura: frente cálida y dorada, centro rojizo, mandíbula más fría.');
+
+const palo=(x,pts)=>P(pts,'none',INK,3);
+FIG.cuerpo=S('0 0 420 440',[...Array(9)].map((_,i)=>i<8?L(70,20+i*53,290,20+i*53)+T(60,24+i*53,i,'end'):'').join('')+L(70,418,290,418)+T(60,422,'7½','end')
++E(180,46,19,26)+P('M180 72V84M128 100Q180 78 232 100')+P('M142 100Q146 150 158 178L152 232M218 100Q214 150 202 178L208 232M152 232Q180 244 208 232')+P('M128 100L112 178L104 238L100 266M232 100L248 178L256 238L260 266')+P('M154 236L158 330L160 408L146 418M206 236L202 330L200 408L214 418')+P('M178 242L174 330L172 408M182 242L186 330L188 408','none',INK,1.3)
++[[100,'hombros'],[126,'pecho: 2'],[179,'ombligo y codos: 3'],[232,'pubis y muñecas: 4'],[285,'medio muslo: 5'],[330,'rodillas: ~5¾']].map(([y,t])=>T(296,y+4,t)).join(''),
+'Adulto de 7 cabezas y media. El pubis marca aproximadamente la mitad del cuerpo.');
+
+FIG.gesto=S('0 0 420 230',
+ [[0,'1. Línea de acción'],[140,'2. Cabeza, tórax, pelvis'],[280,'3. Miembros']].map(([d,t],i)=>`<g transform="translate(${d},0)">`+P('M80 25Q40 90 70 130Q95 165 75 195','none',ROJO,3)+(i?E(86,28,13,17)+E(61,82,22,30)+E(75,137,23,17)+L(35,62,95,52)+L(52,128,102,148):'')+(i>1?P('M42 66L18 100L30 135M84 56L112 40L125 14M65 148L48 175L40 198M90 150L88 175L75 196','none',INK,3):'')+T(70,222,t,'middle',11)+'</g>').join(''),
+'Primero el movimiento, después el volumen. Si inclinas hombros, la cadera compensa.');
+
+FIG.mano=S('0 0 420 210',
+ P('M45 175L40 105Q80 85 118 105L108 175Z','none',GUIA,2)+P('M45 103L35 55M68 95L65 28M90 95L95 35M112 103L125 60M45 160L12 118')+T(75,200,'Caja y palos','middle')
+ +P('M190 180L185 115L172 65Q178 52 188 62L200 105L198 38Q208 26 218 38L220 100L230 42Q242 34 248 46L240 105L260 68Q272 64 272 76L250 140L242 180Z','#eac3a6','none')+P('M185 140L150 105Q146 90 160 92L195 120Z','#eac3a6','none')+P('M230 105L250 140L242 180L222 180Z','#a8665f','none',0,.6)+T(215,200,'Silueta de una mancha','middle')
+ +P('M330 170L328 120Q330 95 355 92L392 100Q408 108 400 135L385 172Z','none',GUIA,2)+P('M335 108Q345 88 358 106Q368 90 380 110Q390 98 398 115M328 135Q355 145 370 125')+T(365,200,'Puño: bloque','middle'),
+'La mano mide como la cara, de barbilla a nacimiento del pelo.');
+
+FIG.figluz=S('0 0 420 260',
+ [['#eac3a6',0,'1. Silueta clara'],['#eac3a6',140,'2. Sombra unida'],['#eac3a6',280,'3. Acentos y suelo']].map(([f,d,t],i)=>`<g transform="translate(${d},0)">`+(i>1?E(105,232,50,8,'#5a4a72','none',0,.5):'')+C(70,32,17,f,'none')+P('M55 55Q70 48 90 56L84 120L96 135L92 230H80L74 160L62 230H48L52 135L55 115L40 140L32 134L45 85Z',f,'none')+(i?P('M72 16Q92 25 80 48L70 46Q82 34 72 16ZM76 54L90 56L84 120L96 135L92 230H84L80 135L70 115Z','#8d5266','none',0,.8):'')+(i>1?P('M62 50Q72 56 82 50M55 118L74 160M80 231H94M48 231H62','none','#43253c',3):'')+T(70,252,t,'middle',11)+'</g>').join(''),
+'Una figura se resuelve en tres capas si la sombra va conectada.');
+
+/* ---------- Lecciones ---------- */
+const les=(id,t,time,fig,why,steps,ex,err,chk)=>({id,t,time,fig,why,steps,ex,err,chk});
+const MODS=[
+{n:'0 · Punto de partida',w:'Semana 1',l:[
+ les('a1','Material y autodiagnóstico','45 min',[],'Antes de mejorar necesitas una foto de dónde estás. No corrijas nada todavía.',
+  ['Papel de 300 g, mejor 100% algodón al menos para los retratos. El algodón perdona y deja fundir.','Pinceles: redondos del 6 y del 12 con buena punta, un liner fino y uno plano suave.','Paleta corta: amarillo ocre, rosa quinacridona (PV19), rojo cálido, siena tostada, azul ultramar, azul ftalo y un amarillo claro.','Dos botes de agua, trapo y lápiz HB o 2B con goma blanda.'],
+  'Pinta una cara de frente a partir de una foto, 30 minutos, como sepas. Fírmala con la fecha y guárdala.',
+  ['Comprar veinte colores: con pocos aprendes antes a mezclar.'],['He guardado la lámina con fecha','He apuntado en el diario lo que más me molesta de ella'])]},
+{n:'1 · Agua y bordes',w:'Semana 1-2',l:[
+ les('b1','Cuánta agua y cuándo','40 min',['bordes'],'En una cara los fallos de agua se ven enseguida: manchas duras, coliflores y color sucio.',
+  ['Distingue cuatro estados del papel: encharcado, brillante, satinado y seco.','Regla: el pincel debe llevar menos agua que el papel. Si no, salen coliflores.','Mezclas: té (primera capa), leche (sombras), nata (acentos).','Prueba a fundir con un pincel limpio y casi seco.'],
+  'Seis círculos: dos de borde duro, dos suaves y dos con un lado duro y otro perdido.',['Retocar cuando el papel está satinado.','Secar el pincel en el agua en vez de en el trapo.'],['Controlo cuándo no tocar','Consigo un borde suave sin dejar marca'])]},
+{n:'2 · Sombras',w:'Semana 2-3',l:[
+ les('c1','Cinco valores','40 min',['valores'],'El parecido y el volumen dependen más del valor que del color.',['Pinta la escala de cinco pasos con ultramar y siena.','Entorna los ojos ante la referencia: separa solo luz y sombra.','La sombra más clara debe ser más oscura que la luz más oscura.'],'Escala de 5 y tres objetos blancos (huevo, taza, tela) solo con valores.',['Medios tonos por todas partes: queda plano o sucio.'],['Mi escala tiene saltos claros','En el visor a 2 valores mi objeto se entiende']),
+ les('c2','Luz y sombra en el volumen','50 min',['esfera'],'Esta esfera es la base de mejillas, frente, barbilla, hombros y piernas.',['Marca el punto de luz y reserva el brillo.','Capa clara en toda la esfera.','Con la capa húmeda, añade la sombra propia y suaviza hacia la luz.','Ya seco, pinta la sombra proyectada: dura cerca del objeto, suave al alejarse.'],'Cuatro esferas con la luz en cuatro direcciones distintas.',['Sombra gris con negro: usa el color local con su complementario.','Olvidar la luz reflejada.'],['Distingo sombra propia y proyectada','Las sombras tienen color'])]},
+{n:'3 · La cabeza ★',w:'Semana 3-5',l:[
+ les('d1','★ Proporciones de frente','45 min',['frontal'],'La mayoría de caras raras vienen de poner los ojos demasiado arriba.',['Óvalo y eje central.','Línea de ojos a la mitad, contando el cráneo con el pelo.','Divide del nacimiento del pelo a la barbilla en tres partes iguales.','El ancho de la cara son unos cinco ojos, con un ojo de separación entre ambos.','La boca queda a un tercio entre nariz y barbilla.'],'10 cabezas a lápiz de 3 minutos, sin sombrear.',['Frente pequeña.','Un ojo más alto que otro: gira el papel y míralo en espejo.'],['Los ojos están en la mitad','La he mirado en espejo']),
+ les('d2','★ Cabeza en 3/4','60 min',['loomis'],'En 3/4 la cara es una forma con volumen, no un óvalo con rasgos pegados.',['Esfera y eje que indica hacia dónde mira.','Recorta el lateral con un óvalo, que marca la sien.','Baja la mandíbula hasta la barbilla.','Curva las líneas de cejas, nariz y barbilla alrededor de la forma.','El ojo lejano es más estrecho y el eje de la nariz se desplaza hacia ese lado.'],'20 cabezas de 2 minutos con distintas inclinaciones.',['Dibujar los dos ojos igual de anchos.','Eje recto en una cabeza girada.'],['Las guías son curvas','Se entiende hacia dónde mira']),
+ les('d3','★ Perfil e inclinaciones','45 min',['perfil'],'El perfil enseña cuánto cráneo hay detrás de la cara.',['Cráneo grande y redondo antes que la cara.','Frente, nariz, labios y barbilla como una línea de escalones.','Oreja detrás de la mitad.','Mirando arriba, la línea de ojos se curva hacia arriba y las orejas bajan. Mirando abajo, al revés.'],'6 perfiles y 6 cabezas mirando arriba o abajo.',['Cortar la parte de atrás del cráneo.','Cuello recto y vertical: sale inclinado.'],['Hay cráneo suficiente','La oreja está en su sitio'])]},
+{n:'4 · Rasgos ★',w:'Semana 5-7',l:[
+ les('e1','★ Ojos','50 min',['ojo'],'Un ojo es una bola cubierta por dos párpados.',['Dibuja la bola y envuélvela con párpados con grosor.','El párpado superior tapa parte del iris.','Pinta iris y deja el brillo en blanco.','Sombra suave bajo el párpado superior.','Pestañas como masa, no pelo a pelo.'],'Una lámina con 8 ojos: frontal, 3/4, cerrados, sonriendo.',['Iris completo y redondo: da cara de susto.','Línea oscura alrededor de todo el ojo.'],['El iris está cortado','El blanco tiene sombra','Los dos miran al mismo punto']),
+ les('e2','★ Nariz','45 min',['nariz'],'Es el rasgo que más se estropea por dibujar líneas.',['Construye con tres bolas y un puente.','Elige un solo lado en sombra.','Sombra bajo la punta con borde claro y lateral muy suave.','Reserva un brillo en la punta.'],'6 narices desde ángulos distintos usando solo manchas.',['Dos líneas paralelas para el puente.','Orificios negros.'],['No hay contorno en el lado de la luz','La base está más oscura']),
+ les('e3','★ Boca','45 min',['boca'],'La boca envuelve los dientes, que son un cilindro: las comisuras se van hacia atrás.',['Primero la línea de unión de los labios, la más importante.','Labio superior en sombra, inferior con luz.','Sombra bajo el labio inferior.','Funde un borde con la piel.','Dientes: una forma clara con sombra en los lados.'],'6 bocas: seria, sonrisa, entreabierta, 3/4.',['Color de pintalabios plano.','Rayas entre dientes.'],['La boca tiene volumen','Al menos un borde se pierde']),
+ les('e4','★ Orejas y pelo','50 min',['oreja'],'Son lo que enmarca la cara y ayudan mucho al parecido.',['Oreja: C exterior e Y interior, con poco detalle.','Pelo: silueta de la masa completa.','Primera capa dejando brillos.','Sombras en grandes mechones y funde la raíz con la piel.','Unos pocos pelos sueltos con liner al final.'],'3 peinados distintos sobre cabezas en 3/4.',['Pelo línea a línea.','Borde duro tipo casco en la frente.'],['La masa se lee','El nacimiento del pelo es suave'])]},
+{n:'5 · Piel ★',w:'Semana 7-8',l:[
+ les('f1','★ Mezclar pieles','50 min',['piel'],'No hay un color piel: hay una base cálida que cambia con agua, rosa, ocre, siena y azul.',['Base: amarillo ocre y rosa quinacridona con mucha agua.','Piel más tostada u oscura: sube pigmento y añade siena.','Sombra: base más siena y un poco de rosa. Para enfriar, un toque de ultramar.','Mezcla como mucho tres pigmentos.'],'Carta de 12 muestras anotando la receta de cada una.',['Naranja uniforme.','Sombras grises o verdosas por añadir demasiado azul.'],['Tengo mi receta para luz y sombra','La he apuntado en el diario']),
+ les('f2','★ Temperatura de la cara','45 min',['zonas'],'Cambios pequeños de temperatura dan vida sin añadir detalle.',['Capa clara general.','En húmedo: dorado en la frente, rosado en mejillas, nariz y orejas, frío en la mandíbula.','Deja que se mezclen en el papel.'],'3 óvalos con las tres zonas, sin rasgos.',['Dos coloretes redondos aislados.'],['Las transiciones no tienen borde'])]},
+{n:'6 · Retrato completo ★',w:'Semana 8-9',l:[
+ les('g1','★ El mapa de sombras','60 min',['sombraCara'],'Si las sombras están bien puestas, la cara funciona incluso sin detalles.',['Elige una foto con luz lateral.','Pásala por el visor a 2 valores.','Calca mentalmente la forma de la sombra y dibújala suave a lápiz.','Píntala de una vez con un solo tono, conectando ojos, nariz y cuello.'],'4 retratos pequeños de dos tonos: luz y sombra, nada más.',['Pintar cada sombra como una isla separada.','Volver a cargar pintura distinta a mitad.'],['La sombra es una mancha conectada','Se reconoce sin líneas']),
+ les('g2','★ Retrato en cuatro capas','90 min',['frontal'],'Un orden fijo evita sobrepintar.',['Dibujo ligero, comprobado en espejo.','Capa 1: piel con cambios de temperatura, reservando brillos. Secar.','Capa 2: la mancha de sombra. Secar.','Capa 3: ojos, base de nariz, línea de boca y pelo.','Capa 4: tres o cuatro acentos muy oscuros y para.'],'Un retrato completo en frontal y otro en 3/4.',['Seguir retocando cuando ya estaba bien.','Detallar antes de tener los volúmenes.'],['He parado a tiempo','Lo he comparado con la lámina del día 1'])]},
+{n:'7 · Cuerpo',w:'Semana 9-10',l:[
+ les('h1','Proporciones','45 min',['cuerpo'],'Ya lo llevas mejor: aquí toca afinar la medida con la cabeza como unidad.',['Marca 7 cabezas y media.','Sitúa pubis, rodillas y codos.','Hombros: unas dos cabezas de ancho, algo más en hombres; cadera relativamente más ancha en mujeres.'],'4 figuras de pie, de frente y de lado.',['Piernas cortas.','Brazos que acaban en la cadera: la mano llega a medio muslo.'],['La mitad cae en el pubis','Las manos llegan a medio muslo']),
+ les('h2','Gesto y movimiento','30 min',['gesto'],'Una figura proporcionada pero rígida no convence.',['Una línea para el movimiento.','Cabeza, tórax y pelvis como tres masas con su inclinación.','Miembros al final.','Prueba a hacerlo directamente con pincel.'],'20 gestos de 1 minuto con el cronómetro.',['Empezar por los detalles.','Ejes de hombros y cadera siempre horizontales.'],['Cada gesto tiene una dirección clara']),
+ les('h3','Manos y pies','60 min',['mano'],'Se simplifican igual que la cabeza: bloques primero.',['Palma como caja, pulgar como cuña aparte.','Dedos agrupados, no cinco salchichas.','Nudillos en arco.','Pie: una cuña con talón y dedos en bloque.'],'Dibuja tu mano libre en 10 posiciones. Después 6 pies.',['Manos diminutas.','Dedos paralelos e iguales.'],['La mano tiene el tamaño de la cara','La silueta se entiende'])]},
+{n:'8 · Figura con luz y proyecto final',w:'Semana 11-12',l:[
+ les('i1','Sombras en el cuerpo','60 min',['figluz'],'El cuerpo son cilindros y cajas: se ilumina como la esfera.',['Silueta clara entera.','Sombra conectada por un lado.','Acentos donde se tocan dos formas: axila, cuello, entre piernas.','Sombra en el suelo para apoyar la figura.','Ropa: pliegues desde los puntos de tensión, pocos y grandes.'],'6 figuras pequeñas de 10 minutos en tres capas.',['Figura flotando sin sombra.','Demasiados pliegues.'],['La figura pesa sobre el suelo','La luz es coherente']),
+ les('i2','★ Proyecto final','3 sesiones',['sombraCara'],'Une todo: una persona de medio cuerpo con luz lateral.',['Sesión 1: tres bocetos de valor pequeños y elige uno.','Sesión 2: dibujo, piel y sombra grande.','Sesión 3: rasgos, pelo, manos y acentos.','Repite el autorretrato de la semana 1.'],'Compara las dos láminas y apunta tres mejoras y un siguiente objetivo.',['Estrenar papel y colores nuevos justo en el final.'],['He terminado el proyecto','He repetido la lámina del día 1'])]}
+];
+
+/* ---------- App ---------- */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='acuarela-v1';
+let st={done:{},chk:{},notas:''};
+const limpia=o=>({done:Object(o&&o.done),chk:Object(o&&o.chk),notas:String(o&&o.notas||'')});
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)st=limpia(o)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const ALL=MODS.flatMap(m=>m.l);
+const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+$('#mods').innerHTML=MODS.map(m=>`<h2 style="margin-top:26px">${m.n}</h2><div class="mute">${m.w}</div>`+m.l.map(l=>`<details class="les" id="${l.id}"><summary><span class="dot"></span><b>${l.t}</b><small>${l.time}</small></summary><div class="body"></div></details>`).join('')).join('');
+function fill(l){const b=$('#'+l.id+' .body');if(b.innerHTML)return;
+ b.innerHTML=`<p>${l.why}</p>${l.fig.map(f=>FIG[f]).join('')}<h3>Paso a paso</h3><ol>${li(l.steps)}</ol><div class="ex"><b>Ejercicio.</b> ${l.ex}</div><h3>Errores típicos</h3><ul>${li(l.err)}</ul><h3>Autocorrección</h3><div class="chk">${l.chk.map((c,i)=>`<label><input type="checkbox" data-k="${l.id}-${i}" ${st.chk[l.id+'-'+i]?'checked':''}><span>${c}</span></label>`).join('')}</div><p><button class="pri" data-done="${l.id}"></button></p>`;paint();}
+function paint(){let n=0;ALL.forEach(l=>{const d=!!st.done[l.id];n+=d;const el=$('#'+l.id);el.classList.toggle('done',d);el.querySelector('.dot').textContent=d?'✓':'';const b=el.querySelector('[data-done]');if(b)b.textContent=d?'Hecha ✓ (tocar para desmarcar)':'Marcar como hecha'});
+ const p=Math.round(n/ALL.length*100);$('#pct').textContent=p+'%';$('#cnt').textContent=`${n} de ${ALL.length} lecciones`;$('#fill').style.width=p+'%';}
+ALL.forEach(l=>$('#'+l.id).addEventListener('toggle',e=>{if(e.target.open)fill(l)}));
+document.addEventListener('click',e=>{const d=e.target.closest('[data-done]');if(d){st.done[d.dataset.done]=!st.done[d.dataset.done];save();paint()}});
+document.addEventListener('change',e=>{if(e.target.dataset.k){st.chk[e.target.dataset.k]=e.target.checked;save()}});
+$('#next').onclick=()=>{const l=ALL.find(l=>!st.done[l.id])||ALL[ALL.length-1];fill(l);const el=$('#'+l.id);el.open=true;el.scrollIntoView()};
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.v));scrollTo(0,0)});
+$('#notas').value=st.notas;$('#notas').oninput=e=>{st.notas=e.target.value;save()};
+$('#exp').onclick=async()=>{const c=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(st))));$('#cod').value=c;try{await navigator.clipboard.writeText(c);$('#msg').textContent='Código copiado.'}catch(e){$('#cod').select();$('#msg').textContent='Selecciona y copia el código.'}};
+$('#imp').onclick=()=>{try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob($('#cod').value.trim()),c=>c.charCodeAt(0))));if(!o.done)throw 0;if(!confirm('Esto sustituye el progreso y las notas de este dispositivo. ¿Seguir?'))return;st=limpia(o);save();$('#notas').value=st.notas;$$('[data-k]').forEach(c=>c.checked=!!st.chk[c.dataset.k]);paint();$('#msg').textContent='Progreso cargado.'}catch(e){$('#msg').textContent='Ese código no es válido. Cópialo entero.'}};
+
+/* Visor */
+let img=null;
+function draw(){if(!img)return;const cv=$('#cv'),k=Math.min(1,900/Math.max(img.width,img.height));cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);const x=cv.getContext('2d');
+ x.save();if($('#espejo').checked){x.translate(cv.width,0);x.scale(-1,1)}x.drawImage(img,0,0,cv.width,cv.height);x.restore();
+ const m=$('#modo').value;if(m!=='c'){const d=x.getImageData(0,0,cv.width,cv.height),p=d.data,g=new Uint8Array(p.length/4),h=new Array(256).fill(0);
+  for(let i=0;i<g.length;i++){g[i]=.299*p[4*i]+.587*p[4*i+1]+.114*p[4*i+2];h[g[i]]++}
+  const n=+m,cut=[];let ac=0,j=1;for(let v=0;v<256&&j<n;v++){ac+=h[v];while(j<n&&ac>=g.length*j/n){cut.push(v);j++}}
+  for(let i=0;i<g.length;i++){let v=g[i];if(n){let b=0;while(b<cut.length&&v>cut[b])b++;v=35+b*(215/(n-1))}p[4*i]=p[4*i+1]=p[4*i+2]=v}x.putImageData(d,0,0)}
+ if($('#rejilla').checked){x.strokeStyle='#e0553a';x.lineWidth=2;for(let i=1;i<3;i++){x.beginPath();x.moveTo(cv.width*i/3,0);x.lineTo(cv.width*i/3,cv.height);x.moveTo(0,cv.height*i/3);x.lineTo(cv.width,cv.height*i/3);x.stroke()}}}
+$('#foto').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{img=i;draw();URL.revokeObjectURL(u)};i.src=u};
+['#modo','#espejo','#rejilla'].forEach(s=>$(s).onchange=draw);
+
+/* Crono */
+let base=60,left=60,end=0,iv=null;
+const show=()=>$('#t').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+const stop=()=>{clearInterval(iv);iv=null;$('#go').textContent='Empezar'};
+$('#pres').onclick=e=>{const s=+e.target.dataset.s;if(s){stop();base=left=s;show()}};
+$('#rs').onclick=()=>{stop();left=base;show()};
+$('#go').onclick=()=>{if(iv){stop();return}if(!left)left=base;end=Date.now()+left*1000;$('#go').textContent='Pausa';iv=setInterval(()=>{left=Math.max(0,Math.ceil((end-Date.now())/1000));show();if(!left){stop();navigator.vibrate&&navigator.vibrate([200,100,200])}},200)};
+paint();
+</script>
+<script src="../assets/volver.js" defer></script>
+</body>
+</html>

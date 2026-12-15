@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instaladores · flujos de la aplicación</title>
+<style>
+:root{
+  --bg:#f2f2f7; --card:#ffffff; --ink:#22201f; --soft:#66605d; --line:#d1d1d6;
+  --marca:#0a66d6; --marca-s:#e5effc; --hero:#0a66d6;
+  --r1:#0a66d6; --r1s:#e5effc; --r2:#1f7d55; --r2s:#dcf3e6; --r3:#8a4b00; --r3s:#fff1d6; --r4:#515158; --r4s:#e4e4ea;
+  --ok:#17653f; --ok-s:#def3e8; --warn:#8a5a00; --warn-s:#fff1cf; --bad:#a01919; --bad-s:#fde2e2; --code:#e9e9ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#000000; --card:#111113; --ink:#f1ece9; --soft:#b3a9a4; --line:#2c2c2e;
+    --marca:#2997ff; --marca-s:#0a2a4d; --hero:#0b3a73;
+    --r1:#2997ff; --r1s:#0a2a4d; --r2:#00d959; --r2s:#06301a; --r3:#ff791b; --r3s:#311400; --r4:#c7c7cc; --r4s:#2c2c2e;
+    --ok:#6fdba8; --ok-s:#16322a; --warn:#f2c46a; --warn-s:#3a2d12; --bad:#ff9a9a; --bad-s:#3a1717; --code:#1c1c1e;
+  }
+}
+@media (prefers-color-scheme:dark){.fase .num,section.flujo>h3 .n,ol.pasos>li::before{color:#16100c}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--marca)}
+header.hero{background:var(--hero);color:#fff;padding:36px 20px 30px}
+header.hero .in{max-width:1080px;margin:0 auto}
+header.hero h1{margin:0 0 6px;font-size:2rem;line-height:1.15}
+header.hero p{margin:4px 0;max-width:780px;opacity:.95}
+.leyenda{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.tag.r1{background:var(--r1s);color:var(--r1)} .tag.r2{background:var(--r2s);color:var(--r2)}
+.tag.r3{background:var(--r3s);color:var(--r3)} .tag.r4{background:var(--r4s);color:var(--r4)}
+.tag.opc{background:var(--code);color:var(--soft)}
+.hero .tag{border:1px solid rgba(255,255,255,.55)}
+nav.idx{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;padding:8px 14px}
+nav.idx a{display:inline-block;margin-right:12px;font-size:.85rem;text-decoration:none;color:var(--soft);font-weight:600}
+nav.idx a:hover{color:var(--marca)}
+main{max-width:1080px;margin:0 auto;padding:18px 16px 70px}
+h2.parte{font-size:1.5rem;margin:44px 0 6px;padding-bottom:6px;border-bottom:3px solid var(--marca)}
+h2.parte small{display:block;font-size:.9rem;color:var(--soft);font-weight:400;margin-top:2px}
+section.flujo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 8px;margin:22px 0}
+section.flujo>h3{margin:0 0 4px;font-size:1.3rem}
+section.flujo>h3 .n{display:inline-block;background:var(--marca);color:#fff;border-radius:8px;padding:0 9px;margin-right:8px;font-size:1rem}
+.dispara{color:var(--soft);font-size:.92rem;margin:0 0 12px}
+.p1{background:var(--marca-s);border-radius:12px;padding:10px 14px;margin:8px 0 14px}
+.p1 b.et{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--marca);margin-bottom:2px}
+ol.pasos{list-style:none;margin:6px 0 14px;padding:0;counter-reset:p}
+ol.pasos>li{counter-increment:p;position:relative;padding:6px 0 6px 40px;border-left:2px solid var(--line);margin-left:13px}
+ol.pasos>li::before{content:counter(p);position:absolute;left:-14px;top:6px;width:26px;height:26px;border-radius:50%;background:var(--marca);color:#fff;font-weight:700;font-size:.82rem;display:flex;align-items:center;justify-content:center}
+ol.pasos>li:last-child{border-left-color:transparent}
+.call{border-left:5px solid var(--warn);background:var(--warn-s);border-radius:8px;padding:8px 12px;margin:10px 0 14px;font-size:.95rem}
+.call b{color:var(--warn)}
+.call.ok{border-left-color:var(--ok);background:var(--ok-s)}.call.ok b{color:var(--ok)}
+.call.bad{border-left-color:var(--bad);background:var(--bad-s)}.call.bad b{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:8px 0 16px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--code);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+.tw{overflow-x:auto}
+code{background:var(--code);padding:1px 6px;border-radius:5px;font-size:.88em;word-break:break-word}
+.mapa{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin:16px 0}
+.fase{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative}
+.fase .num{position:absolute;top:-11px;left:12px;background:var(--marca);color:#fff;border-radius:99px;font-weight:800;font-size:.8rem;padding:1px 10px}
+.fase h4{margin:6px 0 4px;font-size:1rem}
+.fase p{margin:0 0 6px;font-size:.88rem;color:var(--soft)}
+.fase a{font-size:.82rem;font-weight:700}
+.regla{display:flex;align-items:flex-start;overflow-x:auto;padding:30px 4px 6px;margin:8px 0}
+.hito{flex:0 0 150px;text-align:center;position:relative;padding-top:18px}
+.hito::before{content:"";position:absolute;top:6px;left:0;right:0;height:3px;background:var(--line)}
+.hito::after{content:"";position:absolute;top:0;left:50%;margin-left:-8px;width:16px;height:16px;border-radius:50%;background:var(--marca);border:3px solid var(--card)}
+.hito .d{font-weight:800;font-size:.95rem}
+.hito .t{font-size:.8rem;color:var(--soft);padding:0 6px}
+.hito.r4::after{background:var(--r4)} .hito.r3::after{background:var(--r3)} .hito.r2::after{background:var(--r2)}
+.ejemplo{display:grid;grid-template-columns:92px 1fr;margin:8px 0 16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ejemplo>div{padding:8px 10px;border-bottom:1px solid var(--line)}
+.ejemplo>div:nth-last-child(-n+2){border-bottom:0}
+.ejemplo .f{background:var(--code);font-weight:800;font-size:.85rem}
+.ok-t{color:var(--ok)} .no-t{color:var(--bad)}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--soft);font-size:.85rem}
+@media (max-width:640px){body{font-size:16px}header.hero h1{font-size:1.5rem}section.flujo{padding:16px 14px 4px}.ejemplo{grid-template-columns:70px 1fr}}
+@media print{nav.idx{display:none}section.flujo{break-inside:avoid-page}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+<h1>Instaladores · todos los flujos de la aplicación</h1>
+<p>Qué pasa desde que suena el teléfono hasta que el técnico termina el trabajo: quién hace qué, qué hace la app sola y qué <b>no</b> hace sola. Está escrito en dos pasadas: primero el mapa completo y un día de ejemplo; después, cada flujo con su paso a paso.</p>
+<div class="leyenda">
+<span class="tag r1">Recepción / administración</span>
+<span class="tag r2">Técnico</span>
+<span class="tag r3">Cliente</span>
+<span class="tag r4">La app</span>
+<span class="tag opc">gris = opcional o a mano</span>
+</div></div></header>
+
+<nav class="idx">
+<a href="#p1">1ª pasada: el mapa</a>
+<a href="#f1">Llamada</a><a href="#f2">Dirección</a><a href="#f3">Dar cita</a><a href="#f4">Confirmar</a><a href="#f5">WhatsApp</a><a href="#f6">Mi día</a><a href="#f7">Imprevistos</a><a href="#f8">Presupuestos</a><a href="#f9">Agendar en bloque</a><a href="#f10">Cierre</a><a href="#f11">Ausencias</a><a href="#f12">Calendarios</a>
+<a href="#auto">Lo automático</a><a href="#noauto">Lo que no</a><a href="#limites">Límites</a>
+</nav>
+
+<main>
+<h2 class="parte" id="p1">Primera pasada · el mapa completo<small>Nueve estaciones, de la llamada al trabajo hecho. Pulsa una para ver su detalle.</small></h2>
+
+<div class="mapa">
+<div class="fase"><span class="num">1</span><h4>Suena el teléfono</h4><p>Recepción crea un <b>aviso</b>: quién, dónde, qué necesita y cuándo puede.</p><a href="#f1">Ver flujo →</a></div>
+<div class="fase"><span class="num">2</span><h4>Se localiza la dirección</h4><p>Sin punto en el mapa no se puede dar cita.</p><a href="#f2">Ver flujo →</a></div>
+<div class="fase"><span class="num">3</span><h4>Se da la cita</h4><p>La app propone las 3 mejores opciones y valida todas las reglas.</p><a href="#f3">Ver flujo →</a></div>
+<div class="fase"><span class="num">4</span><h4>Se confirma</h4><p>Recepción llama al cliente y marca «Confirmada».</p><a href="#f4">Ver flujo →</a></div>
+<div class="fase"><span class="num">5</span><h4>Recordatorio</h4><p>Un WhatsApp unas 24 h antes, si hay permiso.</p><a href="#f5">Ver flujo →</a></div>
+<div class="fase"><span class="num">6</span><h4>Día del técnico</h4><p>«Mi día»: navegar, llamar y avanzar el estado.</p><a href="#f6">Ver flujo →</a></div>
+<div class="fase"><span class="num">7</span><h4>Si algo falla</h4><p>Incidencia, cliente que no está, cancelación, hueco libre.</p><a href="#f7">Ver flujo →</a></div>
+<div class="fase"><span class="num">8</span><h4>Instalaciones con presupuesto</h4><p>Medir, aceptar, pedir a fábrica, recibir, agendar.</p><a href="#f8">Ver flujo →</a></div>
+<div class="fase"><span class="num">9</span><h4>Cierre</h4><p>Trabajo hecho, notas, albarán e histórico.</p><a href="#f10">Ver flujo →</a></div>
+</div>
+
+<h3>La vida de una cita en el tiempo</h3>
+<div class="regla">
+<div class="hito r1"><div class="d">Llamada</div><div class="t">Se crea el aviso</div></div>
+<div class="hito r4"><div class="d">Al momento</div><div class="t">3 opciones de cita</div></div>
+<div class="hito r1"><div class="d">Se agenda</div><div class="t">Cita «sin confirmar»</div></div>
+<div class="hito r1"><div class="d">Hasta 2 días laborables antes</div><div class="t">Llamar para confirmar</div></div>
+<div class="hito r4"><div class="d">~24 h antes</div><div class="t">WhatsApp automático</div></div>
+<div class="hito r2"><div class="d">El día</div><div class="t">En camino · iniciada · finalizada</div></div>
+</div>
+
+<h3>Ejemplo de principio a fin (cliente ficticio)</h3>
+<div class="ejemplo">
+<div class="f">Lunes 9:40</div><div><span class="tag r3">Cliente</span> llama: se le ha roto el motor de la persiana. <span class="tag r1">Recepción</span> pulsa «Nuevo aviso», pega los datos o los escribe, y la app localiza la dirección.</div>
+<div class="f">Lunes 9:46</div><div><span class="tag r4">App</span> propone 3 horas con técnicos que saben hacer ese trabajo. La clienta solo puede los miércoles por la tarde y la app lo respeta. Recepción elige y agenda.</div>
+<div class="f">Lunes 16:00</div><div>La cita aparece en «Llamar para confirmar». <span class="tag r1">Recepción</span> llama, la clienta confirma y se marca «Confirmada».</div>
+<div class="f">Martes 15:00</div><div><span class="tag r4">App</span> envía el WhatsApp de recordatorio (si la clienta dio permiso para ese teléfono).</div>
+<div class="f">Miércoles</div><div><span class="tag r2">Técnico</span> abre «Mi día», pulsa Maps, avisa de que sale, llega, mantiene pulsado el botón para empezar y para terminar.</div>
+<div class="f">Después</div><div>La cita queda en el histórico. Si hizo falta, <span class="tag r1">administración</span> añade notas y el albarán.</div>
+</div>
+
+<h2 class="parte" id="p2">Segunda pasada · cada flujo en detalle<small>Cada ficha: una frase, el paso a paso y lo que conviene saber.</small></h2>
+
+<section class="flujo" id="f1"><h3><span class="n">1</span>Entra una llamada: el aviso</h3>
+<p class="dispara">Lo dispara: <span class="tag r3">el cliente llama</span></p>
+<div class="p1"><b class="et">En una frase</b>Todo empieza con un «aviso»: una hoja de cinco preguntas que recepción rellena mientras habla con el cliente.</div>
+<ol class="pasos">
+<li><span class="tag r1">Recepción</span> pulsa «＋ Nuevo aviso» en «Hoy». Hay tres maneras de rellenarlo: la <b>ficha en vivo</b>, el <b>paso a paso</b> o <b>pega o dicta</b> (la IA lee un texto o un dictado y rellena los campos).</li>
+<li><b>¿Quién llama?</b> Nombre y teléfono. Al escribir, la app busca si ya es cliente; si lo es, rellena también su dirección.</li>
+<li><b>¿Dónde es?</b> Dirección completa (ver flujo 2).</li>
+<li><b>¿Qué necesita?</b> Tipo de trabajo del catálogo (trae duración, nº de técnicos y habilidades) y una descripción.</li>
+<li><b>¿Cuándo puede?</b> Una o varias franjas, por ejemplo «lunes de 16 a 20 y miércoles de 12 a 15». También «el cliente se adapta».</li>
+<li><b>Elige la cita</b> (flujo 3), o «Guardar sin cita» para dejarlo pendiente.</li>
+</ol>
+<div class="call ok"><b>Útil:</b> un aviso guardado sin cita aparece en «Qué toca ahora › Dar cita». Se puede corregir entero mientras esté pendiente.</div>
+</section>
+
+<section class="flujo" id="f2"><h3><span class="n">2</span>La dirección y el punto en el mapa</h3>
+<p class="dispara">Lo dispara: <span class="tag r1">escribir o abrir un aviso</span></p>
+<div class="p1"><b class="et">En una frase</b>Sin coordenadas reales un aviso no se puede agendar: la app busca la dirección sola y, si no la encuentra, se coloca el pin a mano.</div>
+<ol class="pasos">
+<li><span class="tag r4">La app</span> busca primero en CartoCiudad y, si no hay resultado, en Nominatim (OpenStreetMap). Prueba con calle + número + código postal + localidad y después solo con la calle.</li>
+<li>Descarta resultados de otra provincia y puntos «0,0» que algunos proveedores devuelven cuando no saben.</li>
+<li>Si sigue sin encontrarla, <span class="tag r1">recepción</span> usa «Ubicar la dirección»: el mapa deja pinchar o arrastrar el pin.</li>
+<li>Un punto colocado a mano basta: no hace falta calle, número ni código postal.</li>
+</ol>
+<div class="call"><b>Ojo:</b> un aviso sin punto sale marcado con un icono de «sin punto en el mapa». «Localizar de nuevo los N sin punto» los reintenta todos de una vez.</div>
+</section>
+
+<section class="flujo" id="f3"><h3><span class="n">3</span>Dar cita</h3>
+<p class="dispara">Lo dispara: <span class="tag r1">recepción elige una opción</span></p>
+<div class="p1"><b class="et">En una frase</b>La app propone pocas opciones buenas y, al agendar, vuelve a comprobar todo para que nunca haya dos citas encima.</div>
+<ol class="pasos">
+<li><span class="tag r4">La app</span> calcula huecos de hasta 120 días: cada técnico del equipo debe tener <b>todas</b> las habilidades del trabajo, estar en jornada y no estar de vacaciones, baja o permiso, no pisar otra cita y poder llegar a tiempo.</li>
+<li>Muestra las <b>3 mejores</b> (recomendada, más pronta, menos coche) con el motivo y los minutos extra de coche. Si el servidor tiene IA, puede reordenarlas y explicarlas.</li>
+<li>Hoy no se ofrecen horas imposibles: hay una antelación mínima (60 minutos por defecto) y nadie sale antes de «ahora».</li>
+<li>No se citan días festivos de Galicia (los locales se configuran aparte).</li>
+<li><span class="tag r1">Recepción</span> pulsa «Agendar». También puede escribir una <b>hora a mano</b> y elegir a qué técnico mandar.</li>
+<li>Al guardar, el servidor bloquea las filas de los técnicos y revisa de nuevo. Si alguien se le adelantó, devuelve un conflicto y el panel recalcula.</li>
+<li>Recepción puede añadir <b>notas de la cita</b>, que ve también el técnico.</li>
+</ol>
+<div class="call"><b>Excepción deliberada:</b> con una hora a mano, recepción puede mandar a un técnico que no tiene registrada alguna habilidad. Hay que marcar una casilla y queda constancia en los avisos de la respuesta.</div>
+</section>
+
+<section class="flujo" id="f4"><h3><span class="n">4</span>Confirmar con el cliente</h3>
+<p class="dispara">Lo dispara: <span class="tag r1">una cita agendada sin confirmar</span></p>
+<div class="p1"><b class="et">En una frase</b>El cliente se entera de la hora por teléfono; la app no le escribe sola para pedirle confirmación.</div>
+<ol class="pasos">
+<li>Las citas sin confirmar de los próximos días laborables salen en «Qué toca ahora › Llamar para confirmar», agrupadas por día; hoy y mañana van destacadas.</li>
+<li><span class="tag r1">Recepción</span> llama (el teléfono está en la fila) y pulsa «Confirmada».</li>
+<li>Una cita confirmada <b>no se mueve sola</b>: el planificador solo toca lo que está sin confirmar y fuera de la ventana de confirmación (hasta el final del segundo día laborable siguiente).</li>
+<li>Si recepción mueve a mano una confirmada, vuelve a quedar sin confirmar y la app lo avisa.</li>
+</ol>
+</section>
+
+<section class="flujo" id="f5"><h3><span class="n">5</span>Recordatorio por WhatsApp</h3>
+<p class="dispara">Lo dispara: <span class="tag r4">un reloj que corre cada minuto</span></p>
+<div class="p1"><b class="et">En una frase</b>Unas 24 horas antes de la cita se manda un mensaje con una plantilla aprobada por Meta, solo si el cliente dio permiso para ese teléfono.</div>
+<ol class="pasos">
+<li>Cada empresa tiene su propia cuenta de WhatsApp Business (Cloud API) y activa los recordatorios en Ajustes › WhatsApp. Por defecto está todo apagado.</li>
+<li>Al crear un cliente, recepción marca la casilla de conformidad para WhatsApp (desmarcada por defecto). El permiso queda ligado al teléfono: si el número cambia, hay que volver a pedirlo.</li>
+<li>El proceso mira cada minuto las citas <b>PROGRAMADAS</b> cuyo inicio cae dentro de la ventana y manda el mensaje. Si el servidor estuvo parado, recupera lo de los últimos 15 minutos.</li>
+<li>Cada intento queda anotado (enviando, aceptado, rechazado, a revisar). <b>No reintenta solo</b> si la respuesta fue dudosa, para no mandar el mensaje dos veces.</li>
+<li>Recepción puede ver el historial en Ajustes › WhatsApp y gestionar los permisos.</li>
+</ol>
+<div class="call"><b>Ojo:</b> «aceptado por Meta» no es «entregado». No hay confirmación de lectura ni de entrega.</div>
+</section>
+
+<section class="flujo" id="f6"><h3><span class="n">6</span>El día del técnico: «Mi día»</h3>
+<p class="dispara">Lo dispara: <span class="tag r2">el técnico abre la app</span></p>
+<div class="p1"><b class="et">En una frase</b>El técnico ve solo su agenda y su ruta, una parada cada vez, y avanza el estado con un botón que hay que mantener pulsado para evitar toques por error.</div>
+<ol class="pasos">
+<li>Ve la parada actual en grande: hora, cliente, dirección, qué hay que hacer, notas, km y minutos desde la parada anterior.</li>
+<li>Botones <b>Maps</b>, <b>Waze</b> y <b>Llamar</b>.</li>
+<li>Mantiene pulsado 0,7 segundos el botón principal y la cita avanza: <b>en camino → iniciada → finalizada</b>.</li>
+<li>Puede cambiar a «El día» para ver la línea de tiempo con todas las paradas y trayectos.</li>
+<li>Solo se puede cambiar el estado el día de hoy; otros días son de consulta.</li>
+<li>La cita de otro técnico «no existe» para él: no puede verla ni tocarla.</li>
+</ol>
+</section>
+
+<section class="flujo" id="f7"><h3><span class="n">7</span>Cuando algo no sale como estaba previsto</h3>
+<p class="dispara">Lo dispara: <span class="tag r2">el técnico</span> o <span class="tag r1">recepción</span></p>
+<div class="p1"><b class="et">En una frase</b>Hay una salida para cada imprevisto: problema en obra, cliente ausente, cancelación o hueco libre.</div>
+<ol class="pasos">
+<li><b>«Hay un problema»</b> (técnico): la cita pasa a INCIDENCIA y recepción la ve en rojo.</li>
+<li><b>«Dame alternativa»</b> (técnico): el cliente no estaba o canceló. La app busca en los próximos 30 días citas o avisos cercanos (hasta 60 minutos de coche) a los que le dé tiempo a llegar. Al tomar uno, la cita fallida se cancela y su aviso vuelve a «Dar cita». Hay un máximo de 6 propuestas.</li>
+<li><b>Cancelar una cita</b> (recepción): desde «Citas», «Hoy» o el detalle. El aviso vuelve a «Dar cita». Si estaba confirmada, la pregunta lo recuerda.</li>
+<li><b>Hueco que se libera:</b> al cancelar, la app enseña al instante qué avisos pendientes caben en ese hueco y se agendan con un clic. También hay «Huecos a 48 h».</li>
+<li><b>Esperas largas:</b> si un técnico tiene horas muertas entre dos citas, la app propone adelantar o retrasar una, avisando de si hay que consultar al cliente.</li>
+<li><b>«Técnicos cerca»:</b> en un aviso sin agendar, la app indica si un técnico pasa a pocos km otro día.</li>
+</ol>
+</section>
+
+<section class="flujo" id="f8"><h3><span class="n">8</span>Instalaciones con presupuesto</h3>
+<p class="dispara">Lo dispara: <span class="tag r1">un aviso de «presupuesto con visita de medición»</span></p>
+<div class="p1"><b class="et">En una frase</b>Un trabajo grande tiene un circuito propio con un tablero: medir, esperar la aceptación, pedir a fábrica, recibir y agendar la instalación.</div>
+<ol class="pasos">
+<li><b>Por medir:</b> se agenda la visita de medición. Al terminarla el técnico, el aviso pasa a esperar la aceptación.</li>
+<li><b>Aceptado:</b> el cliente acepta (o se rechaza y se cierra).</li>
+<li><b>En fábrica:</b> «Pedir a fábrica» registra la fecha de pedido, la entrega prevista y la referencia.</li>
+<li><b>Recibido:</b> «Ha llegado» registra la recepción. Solo ahora entra en «Dar cita».</li>
+<li><b>Agendado:</b> se agenda con el flujo normal.</li>
+<li>El tablero se puede mover arrastrando tarjetas (con el dedo se usa «Columna»). «Recepciones en lote» da por llegados varios pedidos a la vez.</li>
+<li><b>Previsión de plazos:</b> «Trabajo nuevo» calcula la fecha más cercana en que se puede instalar, según la capacidad de los instaladores, las horas de cada día y el plazo de fábrica. Ofrece una segunda fecha solo si ahorra bastante coche.</li>
+<li><b>Capacidad:</b> cada técnico se marca como «hace instalaciones» y se descuentan festivos y ausencias.</li>
+<li><b>Importar tabla:</b> se sube un CSV o se pega desde Excel; la app reconoce las columnas, enseña una vista previa y crea los avisos sin crear citas. Repetir la importación no duplica nada.</li>
+</ol>
+<div class="call"><b>Ojo:</b> la capacidad se cuenta en horas-persona y no mira habilidades.</div>
+</section>
+
+<section class="flujo" id="f9"><h3><span class="n">9</span>Agendar en bloque y recalcular la agenda</h3>
+<p class="dispara">Lo dispara: <span class="tag r1">recepción pulsa el botón</span></p>
+<div class="p1"><b class="et">En una frase</b>Para muchos avisos a la vez hay un planificador que busca rutas con menos coche, y para mejorar lo ya agendado hay un recálculo que no mueve nada sin permiso.</div>
+<ol class="pasos">
+<li><b>«Agendar todo»:</b> coloca los pendientes (máximo 60 por pulsación) respetando todo lo ya agendado, con tres prioridades: menos coche (por defecto), equilibrado o lo antes posible.</li>
+<li>Al terminar enseña lo que no cupo y por qué, y avisa de esperas largas.</li>
+<li><b>«Recalcular la agenda»:</b> propone mover citas <b>sin confirmar</b> fuera de la ventana de confirmación para gastar menos coche. Muestra antes y después.</li>
+<li>Nada cambia hasta pulsar «Aplicar». Si la agenda cambió entretanto, el servidor lo rechaza.</li>
+<li>Al dar cita a un aviso suelto, la app también ofrece un «mejor ajuste» si colocarlo moviendo citas sin confirmar sale más barato.</li>
+</ol>
+</section>
+
+<section class="flujo" id="f10"><h3><span class="n">10</span>Cierre: realizada, notas, albarán e histórico</h3>
+<p class="dispara">Lo dispara: <span class="tag r2">técnico</span> o <span class="tag r1">administración</span></p>
+<div class="p1"><b class="et">En una frase</b>Lo normal es que el técnico cierre la cita; si no lo hizo, administración puede darla por realizada con sus notas y el albarán.</div>
+<ol class="pasos">
+<li>Si la hora ya pasó y la cita no está cerrada, la caja «Qué toca ahora» pregunta si el trabajo se hizo.</li>
+<li>«Dar por realizada» pide notas y permite adjuntar el albarán (PDF, Word o foto, hasta 8 MB y 10 archivos por cita). Queda constancia de quién y cuándo.</li>
+<li>Los documentos se pueden añadir también después. El técnico no los ve.</li>
+<li>La sección <b>Histórico</b> muestra las citas terminadas en lista, semana y mes, con filtros por tipo, técnico y un buscador por cualquier dato.</li>
+</ol>
+<div class="call"><b>Ojo:</b> los archivos viven en la base de datos. No se puede deshacer «realizada» desde el panel.</div>
+</section>
+
+<section class="flujo" id="f11"><h3><span class="n">11</span>Ausencias, resumen y comentarios</h3>
+<p class="dispara">Lo dispara: <span class="tag r1">administración</span></p>
+<div class="p1"><b class="et">En una frase</b>Tres herramientas de gestión: quién no trabaja, cómo va el coche y un buzón anónimo.</div>
+<ol class="pasos">
+<li><b>Ausencias:</b> vacaciones, baja o permiso por días completos. Un técnico ausente no recibe citas. Crear una ausencia no mueve citas: la app avisa de las afectadas.</li>
+<li><b>Resumen:</b> por día o por semana, visitas por estado, trabajo y coche, km, % de coche y jornada ocupada por técnico.</li>
+<li><b>Comentarios:</b> cualquier usuario puede enviar un fallo, sugerencia o comentario de forma <b>anónima</b>. Todos los de su empresa ven el tablero; administración responde y cambia el estado.</li>
+</ol>
+</section>
+
+<section class="flujo" id="f12"><h3><span class="n">12</span>Calendarios: .ics y Google Calendar</h3>
+<p class="dispara">Lo dispara: <span class="tag r1">administración, en Ajustes › Calendarios</span></p>
+<div class="p1"><b class="et">En una frase</b>Se puede traer a la app lo que ya hay en calendarios y mandar las citas de cada técnico a su Google Calendar.</div>
+<ol class="pasos">
+<li><b>Importar .ics:</b> en tres pasos (archivo, vista previa, resultado). Según el tipo de calendario crea citas ya acordadas o avisos sin cita. No importa dos veces el mismo evento.</li>
+<li><b>Conectar Google:</b> cada empresa crea su propio proyecto en Google Cloud, pega sus credenciales cifradas y entra con su cuenta.</li>
+<li><b>Exportar:</b> las citas de cada técnico pasan a su calendario, de ayer a 120 días. La app crea, corrige y borra eventos, y compara una huella para no mandar lo que no cambió. Se repite sola cada 5 minutos.</li>
+<li><b>Importar de Google:</b> solo de forma manual («Sincronizar ahora»), porque crea avisos y citas a nombre de quien lo pide.</li>
+<li>Si Google no está configurado o el permiso se revoca, no pasa nada: la agenda no se toca.</li>
+</ol>
+<div class="call"><b>Ojo:</b> con la app de Google «En pruebas», el permiso caduca a los 7 días.</div>
+</section>
+
+<h2 class="parte" id="auto">Todo lo que la app hace sola<small>Sin que nadie pulse nada.</small></h2>
+<div class="tw"><table>
+<tr><th>Qué</th><th>Cuándo</th><th>Condición</th></tr>
+<tr><td>Recordatorio por WhatsApp</td><td>~24 h antes de la cita</td><td>Cita PROGRAMADA, recordatorios activados y permiso para ese teléfono</td></tr>
+<tr><td>Sincronizar citas con Google Calendar</td><td>Cada 5 minutos</td><td>Cuenta de Google conectada y calendario de técnico enlazado</td></tr>
+<tr><td>«Hoy» y la lista de huecos se refrescan</td><td>Cada minuto, con la pestaña a la vista</td><td>—</td></tr>
+<tr><td>Contador de avisos y confirmaciones en el menú</td><td>Cada minuto y al cambiar algo</td><td>—</td></tr>
+<tr><td>Buscar la dirección de un aviso sin punto</td><td>Al abrirlo</td><td>Proveedor de direcciones disponible</td></tr>
+<tr><td>Propuesta de huecos al cancelar una cita</td><td>Al momento</td><td>Hay avisos pendientes que caben</td></tr>
+<tr><td>Reordenar y explicar las opciones con IA</td><td>Al pedir opciones</td><td>Clave de IA configurada y límite mensual sin agotar</td></tr>
+</table></div>
+
+<h2 class="parte" id="noauto">Lo que NO se hace solo<small>Aquí hay una persona o hay que pulsar.</small></h2>
+<div class="tw"><table>
+<tr><th>Qué</th><th>Quién lo hace</th></tr>
+<tr><td>Confirmar la cita con el cliente</td><td>Recepción, por teléfono</td></tr>
+<tr><td>Agendar todos los pendientes</td><td>Recepción, pulsando «Agendar todo»</td></tr>
+<tr><td>Aplicar un recálculo de la agenda</td><td>Recepción, pulsando «Aplicar»</td></tr>
+<tr><td>Mover una cita cercana al día de otro aviso</td><td>Recepción, a mano</td></tr>
+<tr><td>Reenviar un WhatsApp dudoso</td><td>Nadie: no hay reintento automático</td></tr>
+<tr><td>Importar eventos de Google Calendar</td><td>Administración, a mano</td></tr>
+<tr><td>Subir el albarán</td><td>Administración</td></tr>
+<tr><td>Mandar emails</td><td>La app no manda emails: los avisos al cliente son por teléfono y WhatsApp</td></tr>
+</table></div>
+
+<h2 class="parte" id="limites">Límites que conviene conocer<small>Antes de una demo o de prometer algo.</small></h2>
+<ul>
+<li><b>WhatsApp, OSRM, CartoCiudad y Anthropic no se han probado contra los servicios reales</b> desde el entorno de desarrollo; sí con simuladores.</li>
+<li>Sin OSRM, los trayectos son estimaciones en línea recta (×1,3, a 60 km/h): en provincia, muchos pasarán de los umbrales de aviso.</li>
+<li>La capacidad de instalación se mide en horas-persona y no mira habilidades.</li>
+<li>La cercanía de «técnicos cerca» es en línea recta y no mira las horas libres.</li>
+<li>El panel del técnico no se ha probado en un móvil real.</li>
+<li>Las ausencias son de días completos, no por horas.</li>
+<li>El superadministrador crea empresas y gestiona identidades, pero no ve clientes ni agenda.</li>
+<li>«Ver como» (administrador) es solo de lectura.</li>
+</ul>
+</main>
+<footer>Guía generada a partir del código y de los documentos del repositorio nmetalica/Instaladores. Revisa los datos concretos contra tu instalación antes de usarla en una demo.</footer>
+
+<script src="../assets/volver.js" defer></script>
+</body>
+</html>

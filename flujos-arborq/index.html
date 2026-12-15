@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArborQ · Todos los flujos</title>
+<style>
+:root{
+  --bg:#faf6f1; --card:#ffffff; --ink:#2a1a18; --soft:#6b5a55; --line:#e6dcd3;
+  --marca:#8c0404; --marca-s:#f6e3e0;
+  --auto:#1b6b4a; --auto-s:#dff3ea;
+  --cli:#1d5fa8; --cli-s:#dfeaf8;
+  --abo:#8c0404; --abo-s:#f8e1de;
+  --warn:#8a5a00; --warn-s:#fff1cf;
+  --code:#f1ebe4;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#17110f; --card:#221916; --ink:#f3e9e2; --soft:#b8a79f; --line:#3a2d29;
+    --marca:#ff8a80; --marca-s:#3a1c19;
+    --auto:#6fdba8; --auto-s:#16322a;
+    --cli:#8bb8f0; --cli-s:#172a40;
+    --abo:#ff9e94; --abo-s:#3a1c19;
+    --warn:#f2c46a; --warn-s:#3a2d12;
+    --code:#2c211d;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--marca)}
+header.hero{background:var(--marca);color:#fff;padding:36px 20px 30px}
+header.hero .in{max-width:1080px;margin:0 auto}
+header.hero h1{margin:0 0 6px;font-size:2rem;line-height:1.15}
+header.hero p{margin:4px 0;max-width:760px;opacity:.95}
+.leyenda{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.tag.abo{background:var(--abo-s);color:var(--abo)}
+.tag.cli{background:var(--cli-s);color:var(--cli)}
+.tag.auto{background:var(--auto-s);color:var(--auto)}
+.hero .tag{border:1px solid rgba(255,255,255,.5)}
+nav.idx{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;padding:8px 14px}
+nav.idx a{display:inline-block;margin-right:12px;font-size:.85rem;text-decoration:none;color:var(--soft);font-weight:600}
+nav.idx a:hover{color:var(--marca)}
+main{max-width:1080px;margin:0 auto;padding:18px 16px 70px}
+h2.parte{font-size:1.5rem;margin:44px 0 6px;padding-bottom:6px;border-bottom:3px solid var(--marca)}
+h2.parte small{display:block;font-size:.9rem;color:var(--soft);font-weight:400;margin-top:2px}
+section.flujo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 8px;margin:22px 0}
+section.flujo>h3{margin:0 0 4px;font-size:1.3rem}
+section.flujo>h3 .n{display:inline-block;background:var(--marca);color:#fff;border-radius:8px;padding:0 9px;margin-right:8px;font-size:1rem}
+.dispara{color:var(--soft);font-size:.92rem;margin:0 0 12px}
+.p1{background:var(--marca-s);border-radius:12px;padding:10px 14px;margin:8px 0 14px}
+.p1 b.et{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--marca);margin-bottom:2px}
+.p2 b.et{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin:8px 0 2px}
+ol.pasos{list-style:none;margin:6px 0 14px;padding:0;counter-reset:p}
+ol.pasos>li{counter-increment:p;position:relative;padding:6px 0 6px 40px;border-left:2px solid var(--line);margin-left:13px}
+ol.pasos>li::before{content:counter(p);position:absolute;left:-14px;top:6px;width:26px;height:26px;border-radius:50%;background:var(--marca);color:#fff;font-weight:700;font-size:.82rem;display:flex;align-items:center;justify-content:center}
+ol.pasos>li:last-child{border-left-color:transparent}
+.call{border-left:5px solid var(--warn);background:var(--warn-s);border-radius:8px;padding:8px 12px;margin:10px 0 14px;font-size:.95rem}
+.call b{color:var(--warn)}
+.call.ok{border-left-color:var(--auto);background:var(--auto-s)}.call.ok b{color:var(--auto)}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:8px 0 16px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--code);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+.tw{overflow-x:auto}
+code{background:var(--code);padding:1px 6px;border-radius:5px;font-size:.88em}
+/* mapa */
+.mapa{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:16px 0}
+.fase{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative}
+.fase .num{position:absolute;top:-11px;left:12px;background:var(--marca);color:#fff;border-radius:99px;font-weight:800;font-size:.8rem;padding:1px 10px}
+.fase h4{margin:6px 0 4px;font-size:1rem}
+.fase p{margin:0 0 6px;font-size:.88rem;color:var(--soft)}
+.fase a{font-size:.82rem;font-weight:700}
+/* regla de tiempo */
+.regla{display:flex;align-items:flex-start;overflow-x:auto;padding:30px 4px 6px;margin:8px 0 8px}
+.hito{flex:0 0 150px;text-align:center;position:relative;padding-top:18px}
+.hito::before{content:"";position:absolute;top:6px;left:0;right:0;height:3px;background:var(--line)}
+.hito::after{content:"";position:absolute;top:0;left:50%;margin-left:-8px;width:16px;height:16px;border-radius:50%;background:var(--marca);border:3px solid var(--card)}
+.hito .d{font-weight:800;font-size:.95rem}
+.hito .t{font-size:.8rem;color:var(--soft);padding:0 6px}
+.hito.auto::after{background:var(--auto)}
+.hito.cli::after{background:var(--cli)}
+.ejemplo{display:grid;grid-template-columns:92px 1fr;gap:0;margin:8px 0 16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ejemplo>div{padding:8px 10px;border-bottom:1px solid var(--line)}
+.ejemplo>div:nth-last-child(-n+2){border-bottom:0}
+.ejemplo .f{background:var(--code);font-weight:800;font-size:.85rem}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--soft);font-size:.85rem}
+@media (max-width:640px){
+  body{font-size:16px}header.hero h1{font-size:1.5rem}
+  section.flujo{padding:16px 14px 4px}
+  .ejemplo{grid-template-columns:70px 1fr}
+}
+@media print{nav.idx{display:none}section.flujo{break-inside:avoid-page}body{background:#fff}}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="in">
+  <h1>ArborQ · Cómo funciona cada flujo</h1>
+  <p>De «alguien entra en la web» a «el expediente está resuelto»: quién hace qué, qué se manda solo y cuándo. Dos pasadas: primero el mapa en un minuto, después el detalle paso a paso con plazos exactos.</p>
+  <p style="font-size:.85rem;opacity:.85">Basado en el código de la aplicación (a 14-dic-2026). Los plazos entre paréntesis son los valores por defecto; algunos se pueden cambiar por configuración.</p>
+  <div class="leyenda">
+    <span class="tag abo">ABOGADA / EQUIPO hace algo</span>
+    <span class="tag cli">CLIENTE hace algo</span>
+    <span class="tag auto">LA APP lo hace sola</span>
+  </div>
+</div></header>
+
+<nav class="idx" aria-label="Índice">
+  <a href="#mapa">Mapa</a><a href="#ejemplo">Ejemplo</a><a href="#f1">1 Alta</a><a href="#f2">2 Guía</a><a href="#f3">3 Presupuesto</a><a href="#f4">4 Aceptar</a><a href="#f5">5 Firmar</a><a href="#f6">6 Enlaces de pago</a><a href="#f7">7 Cobro</a><a href="#f8">8 Facturas</a><a href="#f9">9 Expediente</a><a href="#f10">10 Documentos</a><a href="#f11">11 Firmas</a><a href="#f12">12 Formularios</a><a href="#f13">13 Reservas</a><a href="#f14">14 Seguimiento</a><a href="#f15">15 Hoy</a><a href="#f16">16 Dinero</a><a href="#auto">Todo lo automático</a><a href="#limites">Límites</a>
+</nav>
+
+<main>
+
+<!-- ===================== PRIMERA PASADA ===================== -->
+<h2 class="parte" id="mapa">Primera pasada · El mapa en un minuto
+  <small>Una persona recorre diez estaciones. Entre estación y estación hay avisos automáticos para que nadie se quede esperando.</small></h2>
+
+<div class="mapa">
+  <div class="fase"><span class="num">1</span><h4>Entra un contacto</h4><p>Guía web, presupuesto, reserva de cita o alta a mano. Nace su ficha.</p><a href="#f1">Ver alta →</a></div>
+  <div class="fase"><span class="num">2</span><h4>Presupuesto</h4><p>La abogada lo envía por email. Si no contesta, la app recuerda al día 3 y al 7.</p><a href="#f3">Ver presupuesto →</a></div>
+  <div class="fase"><span class="num">3</span><h4>Aceptación</h4><p>El cliente pulsa «Aceptar». Se crea la hoja de encargo y el enlace de pago 1.</p><a href="#f4">Ver aceptación →</a></div>
+  <div class="fase"><span class="num">4</span><h4>Firma y pago</h4><p>Firma con el dedo y paga con tarjeta (Redsys). Primero firma, luego se ve el pago.</p><a href="#f5">Ver firma →</a></div>
+  <div class="fase"><span class="num">5</span><h4>Factura</h4><p>Al cobrar se prepara un borrador. La abogada revisa y pulsa «Emitir y enviar».</p><a href="#f8">Ver facturas →</a></div>
+  <div class="fase"><span class="num">6</span><h4>Documentos</h4><p>Checklist del trámite y enlace de subida. Aviso a la abogada cada vez que el cliente sube algo.</p><a href="#f10">Ver documentos →</a></div>
+  <div class="fase"><span class="num">7</span><h4>Presentación</h4><p>Formularios oficiales rellenados, mandato firmado, tasa preparada. Expediente «Presentado».</p><a href="#f12">Ver formularios →</a></div>
+  <div class="fase"><span class="num">8</span><h4>Requerimiento</h4><p>Se anota el vencimiento y Hoy lo pone en rojo 10 días antes.</p><a href="#f9">Ver expediente →</a></div>
+  <div class="fase"><span class="num">9</span><h4>Resolución favorable</h4><p>Se manda sola el último pago («con la concesión») y se anota la caducidad de la TIE.</p><a href="#f6">Ver pagos →</a></div>
+  <div class="fase"><span class="num">10</span><h4>Siguiente trámite</h4><p>3 meses antes de poder presentarlo, sale solo un presupuesto nuevo. Vuelta al paso 2.</p><a href="#f9">Ver siguiente →</a></div>
+</div>
+
+<div class="call ok"><b>La idea de fondo:</b> la app hace sola lo repetitivo (recordar, preparar la factura, avisar de caducidades) y deja en manos de la abogada lo que tiene consecuencias: <b>emitir la factura</b>, <b>publicar un mensaje de seguimiento</b>, <b>pasar un expediente de estado</b>. Hoy es la lista única donde todo eso cae cada mañana.</div>
+
+<h3 id="ejemplo" style="margin:30px 0 4px">Un ejemplo de principio a fin</h3>
+<p style="margin-top:0;color:var(--soft)">Marta pide una residencia por arraigo, con pago en 3 plazos (50 % / 25 % / 25 %). Los días se cuentan desde que se le envía el presupuesto.</p>
+<div class="ejemplo">
+  <div class="f">Día 0</div><div>La abogada envía el presupuesto. Marta recibe un email con el botón <b>«Aceptar presupuesto»</b>. Su ficha ya existe.</div>
+  <div class="f">Día 2</div><div>Marta acepta. <span class="tag auto">App</span> crea la hoja de encargo, genera el enlace de pago 1 y le manda el email <b>«Firmar y pagar»</b>. También abre el expediente en estado Abierto y la copia de la hoja en su carpeta de Drive.</div>
+  <div class="f">Día 2</div><div>Marta firma con el dedo y paga el 50 % (+ tasas, que solo van en el pago 1). Redsys avisa a la app: pago marcado, <b>borrador de factura</b> creado y aviso interno «Nueva factura por revisar».</div>
+  <div class="f">Día 3</div><div>La abogada abre la factura borrador, comprueba y pulsa <b>«Emitir y enviar»</b>: número correlativo, PDF, copia en Drive y email a Marta.</div>
+  <div class="f">Día 3</div><div>La abogada envía la <b>checklist</b>. Marta sube su pasaporte y empadronamiento desde el móvil; <span class="tag auto">App</span> avisa al despacho por cada documento.</div>
+  <div class="f">Día 15</div><div>Presentación: la abogada genera los formularios, el mandato se firma en línea y el expediente pasa a <b>Presentado</b> con su nº de expediente.</div>
+  <div class="f">Día 32</div><div>Vence el pago 2 (30 días desde la firma). Hoy lo muestra en «Pendiente de cobro»; la abogada pulsa «Enviar enlace». Marta recibe recordatorio al día 3 y 7 si no paga.</div>
+  <div class="f">Día 45</div><div>Hoy: «Expediente por revisar» (30 días desde la presentación). La abogada pulsa <b>«Informar del estado»</b> y Marta recibe un email.</div>
+  <div class="f">Mes 8</div><div>Resuelto favorable: <span class="tag auto">App</span> manda sola el enlace del pago 3 («con la concesión»). La abogada anota la caducidad de la TIE.</div>
+  <div class="f">Años después</div><div>3 meses antes de que caduque la TIE, <span class="tag auto">App</span> avisa a Marta. Y 3 meses antes de poder pedir el siguiente trámite, le manda un presupuesto nuevo.</div>
+</div>
+
+<!-- ===================== SEGUNDA PASADA ===================== -->
+<h2 class="parte">Segunda pasada · El detalle de cada flujo
+  <small>En cada ficha: una frase (primera pasada) y el paso a paso con quién actúa, plazos y excepciones.</small></h2>
+
+<!-- 1 ALTA -->
+<section class="flujo" id="f1">
+  <h3><span class="n">1</span>Cómo nace un cliente</h3>
+  <p class="dispara">Dispara: cualquier primer contacto con el despacho.</p>
+  <div class="p1"><b class="et">En una frase</b>Hay seis puertas de entrada y todas desembocan en una ficha única por email; la app nunca duplica a alguien que ya existe.</div>
+  <div class="p2">
+  <div class="tw"><table>
+    <tr><th>Puerta</th><th>Quién</th><th>Qué se crea</th></tr>
+    <tr><td><b>Guía pública</b> (árbol de preguntas → «Enviar solución»)</td><td><span class="tag cli">Cliente</span></td><td>Ficha por email + registro del envío con el <b>aviso de privacidad</b> que vio. Si el despacho no tiene aviso publicado, el envío se pausa.</td></tr>
+    <tr><td><b>Enviar presupuesto</b> (panel)</td><td><span class="tag abo">Abogada</span></td><td>Ficha con nombre, email, teléfono e <b>idioma</b> (ES/EN). Con varias abogadas se asigna responsable por turno.</td></tr>
+    <tr><td><b>Comprar guía o revisión</b></td><td><span class="tag cli">Cliente</span></td><td>Ficha por email al pulsar «Pagar».</td></tr>
+    <tr><td><b>Reserva de Google Calendar</b> pagada</td><td><span class="tag auto">App</span></td><td>Ficha + factura borrador. Una reserva <b>gratuita</b> solo se anota: no crea ficha ni factura.</td></tr>
+    <tr><td><b>Alta manual</b> en Clientes</td><td><span class="tag abo">Equipo</span></td><td>Ficha a mano. El email es opcional (menores sin correo propio usan el del titular).</td></tr>
+    <tr><td><b>Importaciones</b> (carpeta de Drive, tableros de Trello)</td><td><span class="tag abo">ADMIN</span></td><td>Muchas fichas de golpe, con simulación previa.</td></tr>
+  </table></div>
+  <ol class="pasos">
+    <li>Se busca la ficha por <b>email</b>; si existe, se reutiliza (no se pisan datos).</li>
+    <li>Si no existe, se crea con el idioma elegido y su <b>carpeta de Drive</b> (cuando hay Drive configurado).</li>
+    <li>Si venía con un enlace de recomendación (<code>?ref=</code>) y es un alta de menos de 1 hora, se anota quién lo recomendó.</li>
+    <li><b>Familiares:</b> al aceptar la hoja de encargo, los que nombra el cliente pasan a ser clientes de su grupo familiar (solo el nombre; sus correos van al titular).</li>
+  </ol>
+  <div class="call"><b>Ojo:</b> el email de un cliente ya existente y su carpeta de Drive solo los cambia un ADMIN. Un menor sin email propio recibe sus correos a través del primer titular con email.</div>
+  </div>
+</section>
+
+<!-- 2 GUIA -->
+<section class="flujo" id="f2">
+  <h3><span class="n">2</span>Guía pública y compras</h3>
+  <p class="dispara">Dispara: un visitante recorre el árbol de preguntas en <code>/guia</code>.</p>
+  <div class="p1"><b class="et">En una frase</b>La persona contesta preguntas hasta llegar a un trámite y puede pedir la solución gratis, comprar una guía o una revisión, o escribir por WhatsApp.</div>
+  <div class="p2">
+  <ol class="pasos">
+    <li><span class="tag cli">Cliente</span> contesta el árbol hasta llegar a un <b>trámite</b>. Solo se sirve un trámite al que lleve alguna opción.</li>
+    <li>Elige una de estas salidas:
+      <ul>
+        <li><b>Solicitar la solución</b> (gratis): rellena datos, acepta la privacidad y recibe un email con el PDF. Sale en Hoy como «Clientes consulta gratuita».</li>
+        <li><b>Comprar guía personalizada</b> o <b>revisión</b>: botón «Pagar» → enlace de Redsys.</li>
+        <li><b>Reservar cita</b> (Google Calendar) o <b>WhatsApp</b> (enlace con el nombre del trámite ya escrito).</li>
+      </ul></li>
+    <li>Al <b>pagar</b> una guía o revisión: <span class="tag auto">App</span> crea el borrador de factura, manda la <b>guía</b> (o la confirmación de revisión) al cliente y avisa al equipo.</li>
+  </ol>
+  <div class="call"><b>Protecciones:</b> las compras y las aceptaciones tienen límite por IP (5 cada 10 min) y las rutas públicas rechazan cuerpos de más de 64 KB. Los PDF de cada trámite se actualizan solos cuando la abogada edita su Google Doc (la app lo revisa periódicamente).</div>
+  </div>
+</section>
+
+<!-- 3 PRESUPUESTO -->
+<section class="flujo" id="f3">
+  <h3><span class="n">3</span>Presupuesto y recordatorios</h3>
+  <p class="dispara">Dispara: la abogada pulsa «Enviar presupuesto» (o la app manda uno de «siguiente trámite»).</p>
+  <div class="p1"><b class="et">En una frase</b>El cliente recibe un email con un botón para aceptar; si calla, la app le recuerda <b>dos veces</b>: a los 3 y a los 7 días.</div>
+  <div class="p2">
+  <div class="regla" aria-label="Línea de tiempo del presupuesto">
+    <div class="hito"><div class="d">Día 0</div><div class="t">Se envía el presupuesto</div></div>
+    <div class="hito auto"><div class="d">Día 3</div><div class="t">1.er recordatorio automático</div></div>
+    <div class="hito auto"><div class="d">Día 7</div><div class="t">2.º recordatorio + sale en Hoy «sin respuesta»</div></div>
+  </div>
+  <ol class="pasos">
+    <li><span class="tag abo">Abogada</span> elige cliente, trámite, <b>monto del titular</b>, monto por familiar, tasas, descuento global (%), forma de pago (<b>Único · 2 · 3 · 4 pagos</b>) e idioma.</li>
+    <li><span class="tag auto">App</span> envía el email (plantilla editable, ES/EN) con el recuadro de condiciones y el botón <b>«Aceptar presupuesto»</b>. Queda anotado en «Presupuestos» como <i>Pendiente</i>. Si el email falla, queda como <i>No enviado</i>.</li>
+    <li>Si el cliente no responde, la app revisa periódicamente y manda el recordatorio a los <b>3 días</b> y a los <b>7 días</b> (si el primero llega cuando ya pasó la semana, vale por los dos).</li>
+    <li>La abogada puede <b>reenviar</b> (mismo enlace), <b>editar y reenviar</b> o <b>eliminar</b> (solo si no tiene hoja de encargo). Un presupuesto aceptado solo permite «Ver hoja».</li>
+  </ol>
+  <div class="call"><b>Pantalla «Presupuestos»:</b> tres grupos con lo urgente arriba — <i>No enviados</i> (rojo), <i>Pendientes</i> (con barra de 0 a 7 días y marcas en los recordatorios) y <i>Aceptados</i>.</div>
+  </div>
+</section>
+
+<!-- 4 ACEPTAR -->
+<section class="flujo" id="f4">
+  <h3><span class="n">4</span>Aceptar el presupuesto → hoja de encargo</h3>
+  <p class="dispara">Dispara: el cliente abre el enlace y pulsa «Aceptar» (o la abogada acepta a mano / crea la hoja manual).</p>
+  <div class="p1"><b class="et">En una frase</b>Un clic del cliente genera la hoja de encargo en PDF, su enlace de pago 1, el email, la copia en Drive y el expediente.</div>
+  <div class="p2">
+  <ol class="pasos">
+    <li><span class="tag cli">Cliente</span> revisa o completa sus datos (documento, dirección, familiares), y si quiere que la factura vaya a una <b>empresa</b>, marca la casilla y da razón social, CIF y dirección.</li>
+    <li><span class="tag auto">App · fase 1</span> (transacción corta): guarda la hoja, marca el presupuesto aceptado y da de alta o completa la ficha. Un doble clic no la duplica.</li>
+    <li><span class="tag auto">App · fase 2</span> (sin transacción, porque son efectos externos): pide a <b>Redsys</b> el enlace del pago 1 y manda el <b>email con la hoja</b> (Word → PDF, plantilla según forma de pago e idioma). <b>Si falla cualquiera de los dos, se deshace la aceptación</b> y el cliente puede reintentar con el mismo enlace.</li>
+    <li><span class="tag auto">App · fase 3</span> (si falla no importa): copia a Drive, crea el <b>expediente</b> (solo el del titular) y da de alta a los familiares como clientes.</li>
+  </ol>
+  <h4 style="margin:6px 0">Cómo se calcula lo que paga el cliente</h4>
+  <div class="tw"><table>
+    <tr><th>Concepto</th><th>Regla</th></tr>
+    <tr><td>Total</td><td><b>titular + (familiares × monto por familiar) − descuento %</b>. Es el que se imprime, se cobra y se factura.</td></tr>
+    <tr><td>IVA</td><td>21 % sobre los honorarios.</td></tr>
+    <tr><td>Tasas</td><td>Son un <b>suplido</b> (sin IVA, sin descuento) y van <b>solo en el pago 1</b>. Cada familiar puede llevar una tasa distinta.</td></tr>
+    <tr><td>Reparto</td><td>Único 100 % · Dos 50/50 · Tres 50/25/25 · Cuatro 25/25/25/25.</td></tr>
+    <tr><td>Factura a empresa</td><td>La hoja impresa no cambia; la factura va a nombre de la empresa con <b>retención IRPF 15 %</b> sobre honorarios y cada pago sale neto de esa retención.</td></tr>
+  </table></div>
+  </div>
+</section>
+
+<!-- 5 FIRMAR -->
+<section class="flujo" id="f5">
+  <h3><span class="n">5</span>«Firmar y pagar» la hoja de encargo</h3>
+  <p class="dispara">Dispara: el email de la hoja lleva un único botón «Firmar y pagar».</p>
+  <div class="p1"><b class="et">En una frase</b>El cliente firma con el dedo y solo después ve el botón de pago, así nadie paga algo que no ha firmado.</div>
+  <div class="p2">
+  <ol class="pasos">
+    <li><span class="tag cli">Cliente</span> abre <code>/firmar-hoja?token=…</code>, lee la hoja, escribe su nombre y <b>dibuja la firma</b> (funciona con dedo en iPhone).</li>
+    <li><span class="tag auto">App</span> estampa la firma sobre «EL CLIENTE» y guarda la copia firmada en la carpeta de Drive; la hoja muestra la insignia <b>«Firmada»</b>.</li>
+    <li>Entonces aparece el <b>enlace de pago</b>. Si el original tiene más de 24 h, se pide a Redsys uno nuevo por el mismo importe.</li>
+  </ol>
+  <div class="call"><b>Ojo:</b> el reenvío del enlace y los recordatorios mandan el enlace de pago directo. Las hojas anteriores a esta función no se pueden firmar en línea. Los plazos de vencimiento de los pagos se cuentan <b>desde la firma</b> (si no se firmó en línea, desde que se creó la hoja).</div>
+  </div>
+</section>
+
+<!-- 6 ENLACES DE PAGO -->
+<section class="flujo" id="f6">
+  <h3><span class="n">6</span>Enlaces de pago: cuándo se envían</h3>
+  <p class="dispara">Dispara: seis momentos distintos; unos los manda la app, otros la abogada y uno el propio cliente.</p>
+  <div class="p1"><b class="et">En una frase</b>Todo cobro con tarjeta es un enlace de Redsys «Pay by Link»; lo que cambia es <b>quién lo manda y cuándo</b>.</div>
+  <div class="p2">
+  <div class="tw"><table>
+    <tr><th>Cuándo</th><th>Quién lo manda</th><th>Qué pago es</th></tr>
+    <tr><td>Al <b>aceptar el presupuesto</b></td><td><span class="tag auto">App</span></td><td>Pago 1 de la hoja (con tasas). Va dentro del email «Firmar y pagar».</td></tr>
+    <tr><td>Al pasar un expediente a <b>«Resuelto favorable»</b></td><td><span class="tag auto">App</span></td><td>El <b>último pago</b> («con la concesión») de las hojas del mismo trámite en 2, 3 o 4 pagos que aún no estén facturadas. Si una falla, sigue con las demás y el panel lo avisa.</td></tr>
+    <tr><td>Al pulsar <b>«Pagar»</b> en la guía</td><td><span class="tag cli">Cliente</span></td><td>Compra de guía o de revisión.</td></tr>
+    <tr><td>Botón <b>«Enviar / Reenviar enlace»</b> en cada pago pendiente de la ficha</td><td><span class="tag abo">Abogada</span></td><td>Pagos 2, 3 y 4, o reenviar uno caducado.</td></tr>
+    <tr><td>Botón <b>«Enviar enlace de pago»</b> en una factura borrador</td><td><span class="tag abo">Abogada</span></td><td>Por el total del borrador. Al cobrarse, la factura <b>se emite y se envía sola</b>.</td></tr>
+    <tr><td>Un <b>recordatorio</b> (ver abajo)</td><td><span class="tag auto">App</span></td><td>Reenvía el mismo enlace, o uno nuevo si el viejo está a punto de caducar.</td></tr>
+  </table></div>
+
+  <h4 style="margin:6px 0">La vida de un enlace</h4>
+  <div class="regla" aria-label="Línea de tiempo de un enlace de pago">
+    <div class="hito"><div class="d">Día 0</div><div class="t">Se crea el enlace (vale 14 días)</div></div>
+    <div class="hito auto"><div class="d">Día 3</div><div class="t">1.er recordatorio al cliente</div></div>
+    <div class="hito auto"><div class="d">Día 7</div><div class="t">2.º recordatorio</div></div>
+    <div class="hito"><div class="d">Día 14</div><div class="t">Caduca el enlace</div></div>
+  </div>
+  <div class="call ok"><b>Regla de oro de los recordatorios:</b> nunca sale un recordatorio con un enlace caducado ni con menos de <b>3 días</b> de vigencia. En ese caso la app pide un enlace nuevo a Redsys (mismo importe y mismo origen) y los dos recordatorios quedan marcados. Si no puede renovarlo, no envía nada.</div>
+
+  <h4 style="margin:6px 0">Cuándo vence cada pago de la hoja</h4>
+  <div class="tw"><table>
+    <tr><th>Forma de pago</th><th>Pago 1</th><th>Pago 2</th><th>Pago 3</th><th>Pago 4</th></tr>
+    <tr><td>Único</td><td>Con la firma</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>Dos</td><td>Con la firma</td><td><b>Con la concesión</b></td><td>—</td><td>—</td></tr>
+    <tr><td>Tres</td><td>Con la firma</td><td>A los <b>30 días</b> de la firma</td><td><b>Con la concesión</b></td><td>—</td></tr>
+    <tr><td>Cuatro</td><td>Con la firma</td><td>A los <b>30 días</b></td><td>A los <b>60 días</b></td><td><b>Con la concesión</b></td></tr>
+  </table></div>
+  <p style="margin:0 0 12px;font-size:.92rem">Un pago vencido sale en rojo en <b>Hoy › Pendiente de cobro</b> y en la ficha del cliente. Los de «con la concesión» salen destacados cuando ya hay un expediente favorable del mismo trámite.</p>
+
+  <div class="call"><b>Límites:</b> el pago de la concesión se envía sin comprobar que los anteriores estén cobrados. La vigencia de 14 días depende de un parámetro de Redsys «por confirmar»; si lo rechazara, se desactiva con una opción y vuelve a 24 h.</div>
+  </div>
+</section>
+
+<!-- 7 COBRO -->
+<section class="flujo" id="f7">
+  <h3><span class="n">7</span>Qué pasa cuando el cliente paga</h3>
+  <p class="dispara">Dispara: Redsys avisa a la app en <code>/public/redsys/notify</code>.</p>
+  <div class="p1"><b class="et">En una frase</b>La app comprueba que el aviso es auténtico, marca el pago y deja la factura casi hecha: solo falta que la abogada la revise.</div>
+  <div class="p2">
+  <ol class="pasos">
+    <li><span class="tag auto">App</span> valida la <b>firma</b> de Redsys y que el <b>importe coincida</b>. Responde siempre 200 (Redsys no debe reintentar). Un aviso repetido se ignora.</li>
+    <li>Si el código es de autorizado, el enlace queda <b>PAGADO</b>. Se guardan los datos de Redsys por si hay una reclamación.</li>
+    <li>Según el origen del enlace:
+      <ul>
+        <li><b>Pago de una hoja:</b> crea un <b>borrador</b> de factura (o recibí) con las tasas como suplido + aviso interno «Nueva factura por revisar».</li>
+        <li><b>Compra de guía/revisión:</b> borrador + <b>guía por email al cliente</b> + aviso interno.</li>
+        <li><b>Enlace desde una factura:</b> se <b>emite y envía sola</b> a nombre de quien mandó el enlace. Si el borrador cambió o ya no es borrador, <b>no</b> se emite: queda para revisar a mano.</li>
+      </ul></li>
+    <li>El pago aparece en la ficha con el icono de «pagado» y el botón <b>«Datos Redsys»</b>.</li>
+  </ol>
+  <div class="call"><b>Pago sin enlace:</b> si el cliente pagó por transferencia, la abogada pulsa «Marcar como pagada» o «Ya facturado» (vincula una factura existente al pago).</div>
+  </div>
+</section>
+
+<!-- 8 FACTURAS -->
+<section class="flujo" id="f8">
+  <h3><span class="n">8</span>Facturas y recibís</h3>
+  <p class="dispara">Dispara: un cobro, una reserva pagada, una compra, o a mano desde la ficha.</p>
+  <div class="p1"><b class="et">En una frase</b>Toda factura nace borrador; solo la abogada la emite, y entonces se numera, se genera el PDF, se archiva en Drive y se envía.</div>
+  <div class="p2">
+  <ol class="pasos">
+    <li><b>Borrador:</b> editable. El documento del cliente sigue la prioridad <b>DNI → NIE → pasaporte</b> y la dirección sale completa (calle, nº, piso, C.P., localidad, provincia). «Editar datos del cliente» y «Traer de la ficha» solo en borrador.</li>
+    <li><span class="tag abo">ADMIN</span> pulsa <b>«Emitir y enviar»</b>.</li>
+    <li><span class="tag auto">App · fase 1</span> (transacción): asigna el <b>número correlativo</b> (contador bloqueado, sin huecos), genera el registro VeriFactu y el PDF con los datos del usuario que emite.</li>
+    <li><span class="tag auto">App · fase 2</span> (fuera de la transacción): envío a la AEAT (VeriFactu está <b>deshabilitado de momento</b>), copia en Drive y <b>email al cliente</b>.</li>
+    <li>Después: <b>Modificar</b> (reabrir con el mismo número, solo si no se envió a la AEAT y es el último de la cadena) o <b>Rectificar o anular</b> (crea una rectificativa con las líneas cambiadas de signo, en la misma serie).</li>
+  </ol>
+  <div class="call"><b>Un recibí</b> no suma a los ingresos de «Impuestos». Las <b>tasas</b> son suplidos: sin IVA y fuera de la base de retención. La pantalla «Suplidos» enseña qué tasas ya tienen su gasto registrado (un justificante por unidad) y baja un ZIP mensual.</div>
+  </div>
+</section>
+
+<!-- 9 EXPEDIENTE -->
+<section class="flujo" id="f9">
+  <h3><span class="n">9</span>El expediente: estados, plazos y siguiente trámite</h3>
+  <p class="dispara">Dispara: se abre solo al aceptar el presupuesto (el del titular) o a mano para los familiares.</p>
+  <div class="p1"><b class="et">En una frase</b>Cada cambio de estado pide solo los datos que importan y activa su aviso en Hoy.</div>
+  <div class="p2">
+  <div class="tw"><table>
+    <tr><th>Tipo de trámite</th><th>Estados</th></tr>
+    <tr><td><b>Extranjería</b></td><td>Abierto → <b>Presentado</b> (fecha + nº de expediente opcional) → <b>Requerimiento</b> (fecha de vencimiento obligatoria) → <b>Requerimiento respondido</b> → <b>Resuelto favorable</b> / desfavorable → Archivado</td></tr>
+    <tr><td><b>Nacionalidad</b> (Ministerio de Justicia)</td><td>Abierto → Abierto-Registrado → En tramitación → Pendiente de informes → En calificación → Requerido → Requerimiento respondido → Finalizado-Concedido → Archivado</td></tr>
+  </table></div>
+  <ol class="pasos">
+    <li><b>Presentado / Registrado:</b> a los <b>30 días</b> aparece en Hoy como «Expediente por revisar». Se resuelve pulsando <b>«Informar del estado»</b> (email al cliente; vale en cualquier estado salvo Abierto) o cambiando de estado.</li>
+    <li><b>Requerimiento:</b> el vencimiento viene propuesto a <b>10 días hábiles</b> desde hoy (sin fines de semana ni festivos nacionales; no cuenta festivos autonómicos). Hoy lo muestra en <b>«Requerimientos por vencer»</b> con 10 días de antelación y en rojo cuando vence. <b>No hay email automático</b>.</li>
+    <li><b>Resuelto favorable:</b> (a) <span class="tag auto">App</span> manda sola el enlace del pago «con la concesión»; (b) se pide, opcional, la <b>caducidad de la TIE</b> y el <b>siguiente trámite</b> con su fecha.</li>
+    <li><b>TIE:</b> 3 meses antes de caducar, <span class="tag auto">App</span> avisa al cliente (una vez por fecha). Una TIE ya caducada no se avisa; sigue en Hoy › «TIEs por renovar».</li>
+    <li><b>Siguiente trámite:</b> 3 meses antes de la fecha, <span class="tag auto">App</span> manda un <b>presupuesto real</b> de ese trámite (una vez por expediente). Desde ahí es un presupuesto normal, con sus recordatorios 3 y 7.</li>
+  </ol>
+  <div class="call"><b>Eliminar un expediente:</b> solo ADMIN y no si tiene un mandato firmado (hay que archivarlo). Una hoja con algún pago ya facturado no se puede borrar.</div>
+  </div>
+</section>
+
+<!-- 10 DOCUMENTOS -->
+<section class="flujo" id="f10">
+  <h3><span class="n">10</span>Documentos, checklist y caducidades</h3>
+  <p class="dispara">Dispara: la abogada pulsa «Enviar checklist» en un expediente.</p>
+  <div class="p1"><b class="et">En una frase</b>El cliente recibe la lista exacta de lo que falta y un enlace para subirlo desde el móvil; la abogada recibe un aviso con cada documento.</div>
+  <div class="p2">
+  <ol class="pasos">
+    <li><span class="tag abo">ADMIN</span> abre «Checklist» del expediente. Cada requisito tiene un interruptor <b>«Pedir»</b>: lo apagado no sale en el email ni en la subida.</li>
+    <li>«Enviar al cliente»: email con la lista <b>numerada</b> y el botón de subida (en inglés si el cliente es EN). Si el cliente no tiene email propio, va al titular con la plantilla «tutor».</li>
+    <li><span class="tag cli">Cliente</span> sube cada archivo (PDF/JPG/PNG/HEIC, 20 MB, 30 subidas/hora) desde un enlace de <b>30 días</b>. Los ya recibidos llevan un enlace «Descargar».</li>
+    <li><span class="tag auto">App</span> guarda el fichero en Drive y manda un <b>aviso interno por email</b> con cada documento aportado.</li>
+    <li><span class="tag abo">ADMIN</span> revisa: <b>Validar</b>, <b>Rechazar</b> (con motivo visible para el cliente), <b>Pendiente de apostilla</b>, o <b>«Usar este»</b> si el Drive ya tenía uno del mismo tipo.</li>
+  </ol>
+  <h4 style="margin:6px 0">Caducidades</h4>
+  <ul>
+    <li><b>Buscar caducidades</b> (IA): lee el fichero y propone la fecha de TIE, NIE, pasaporte, antecedentes, empadronamiento, certificado médico y partida de nacimiento. En la ficha propone y la abogada guarda; la versión masiva de «Clientes» guarda sola lo que encuentra pero <b>nunca pisa una fecha existente</b> (salvo con «Revisar también los que ya tienen fecha»).</li>
+    <li><b>Aviso interno por email</b> a 90, 60 y 30 días de caducar (revisa cada hora; un solo email por umbral). Sigue avisando de empadronamiento, pasaporte y partida.</li>
+    <li><b>Hoy › «Documentos por caducar»:</b> 10 días de antelación. <b>No incluye</b> empadronamiento, pasaporte ni partida de nacimiento (se ven en la ficha del cliente).</li>
+    <li><b>Resumen mensual</b> por email (día 1 a las 07:00) con los documentos por caducar.</li>
+  </ul>
+  </div>
+</section>
+
+<!-- 11 FIRMAS -->
+<section class="flujo" id="f11">
+  <h3><span class="n">11</span>Mandato y «Firmar PDF»</h3>
+  <p class="dispara">Dispara: «Revisar y enviar mandato» en un expediente, o «Firmar PDF» en el menú.</p>
+  <div class="p1"><b class="et">En una frase</b>El cliente firma documentos desde un enlace; el PDF firmado vuelve a su carpeta de Drive y, si no firma, la app insiste.</div>
+  <div class="p2">
+  <div class="tw"><table>
+    <tr><th></th><th>Mandato de representación</th><th>Firmar PDF</th></tr>
+    <tr><td>Quién lo manda</td><td><span class="tag abo">ADMIN</span> desde el expediente (revisión previa)</td><td><span class="tag abo">ADMIN</span> desde «Firmar PDF» o «Enviar a firmar» de un formulario</td></tr>
+    <tr><td>Enlace</td><td>30 días</td><td>30 días</td></tr>
+    <tr><td>Firmantes</td><td>El cliente; un <b>menor</b> firman <b>dos</b> progenitores o tutores en el mismo enlace</td><td><b>Uno o dos</b> firmantes, con <b>1 o 2 recuadros</b> (se colocan solos donde pone «Firma» o a mano)</td></tr>
+    <tr><td>Recordatorios</td><td>No automáticos (se puede reenviar)</td><td><span class="tag auto">App</span> día <b>3</b> y día <b>7</b>; «Reenviar» manual; un caducado recibe otros 30 días</td></tr>
+    <tr><td>Resultado</td><td>PDF con firma, fecha, IP y huella → Drive del cliente</td><td>Se actualiza <b>el mismo fichero de Drive</b>, no una copia</td></tr>
+  </table></div>
+  <div class="call"><b>Firma electrónica simple</b> (no cualificada). Una carpeta de Drive con Google Docs con <i>hooks</i> (<code>{{nombre_cliente}}</code>…) permite generar el PDF desde una plantilla; un hook inexistente o sin dato bloquea la generación y pide el valor ahí mismo.</div>
+  </div>
+</section>
+
+<!-- 12 FORMULARIOS -->
+<section class="flujo" id="f12">
+  <h3><span class="n">12</span>Formularios oficiales, tasas y extensiones</h3>
+  <p class="dispara">Dispara: «Generar formulario» en la ficha del cliente.</p>
+  <div class="p1"><b class="et">En una frase</b>Los datos de la ficha rellenan el PDF oficial; lo que falta se pide en una lista copiable.</div>
+  <div class="p2">
+  <ol class="pasos">
+    <li><span class="tag abo">Abogada o gestor</span> elige el modelo (EX00–EX32, MI-F, MI-T, RCNAC, NACRES…). En «Antes de generar» indica, si el modelo lo pide, el <b>titular / familiar que da derecho</b> (para el EX24, el cónyuge del Anexo I) y el tipo de autorización.</li>
+    <li><span class="tag auto">App</span> rellena el PDF con la ficha (en <b>MAYÚSCULAS</b>, como exigen los modelos), lo guarda en Drive como una <b>versión</b> más y enseña la lista de datos que faltan. Se puede <b>enviar a firmar</b> desde ahí.</li>
+    <li><b>Tasa 790-012:</b> la ficha prepara los campos con el <b>NIE</b>; una <b>extensión de Chrome</b> rellena la web y se detiene en el captcha (no lo automatiza).</li>
+    <li><b>«Copiar para Extranjería»</b> (y «para Nacionalidad»): la extensión rellena la consulta del Ministerio con el <b>nº de expediente si el expediente lo tiene</b> y, si no, el NIE.</li>
+  </ol>
+  <div class="call"><b>Límites:</b> la extensión de Extranjería solo se probó con formularios supuestos y la de Nacionalidad no se ha probado contra la web real. El gestor de formularios solo ve fichas y formularios.</div>
+  </div>
+</section>
+
+<!-- 13 RESERVAS -->
+<section class="flujo" id="f13">
+  <h3><span class="n">13</span>Reservas de cita (Google Calendar)</h3>
+  <p class="dispara">Dispara: alguien reserva y paga en la agenda del despacho.</p>
+  <div class="p1"><b class="et">En una frase</b>La app mira el calendario cada cierto tiempo; una cita pagada se convierte en ficha + factura borrador, una gratuita solo se anota.</div>
+  <div class="p2">
+  <ol class="pasos">
+    <li><span class="tag auto">App</span> sondea Google Calendar a intervalos (no es instantáneo) con ventana solapada para no perder eventos.</li>
+    <li>Un evento con «Reservada por» e <b>importe pagado</b>: crea o reutiliza la ficha, crea la <b>factura borrador</b> y avisa al equipo con <b>cuándo es la consulta</b>.</li>
+    <li>Un evento con «Reservada por» y <b>sin importe</b> (consulta de seguimiento gratuita): se anota como <b>Gratuita</b>, sin ficha ni factura.</li>
+    <li>Las citas de Hoy aparecen en la lista con su hora (también las gratuitas, con insignia «Gratuita»).</li>
+  </ol>
+  <div class="call"><b>Multidespacho:</b> un despacho solo sondea su propio calendario (o el del predeterminado si es él); si no está configurado, la integración queda apagada.</div>
+  </div>
+</section>
+
+<!-- 14 SEGUIMIENTO -->
+<section class="flujo" id="f14">
+  <h3><span class="n">14</span>Seguimiento para el cliente</h3>
+  <p class="dispara">Dispara: botón «Seguimiento» en un expediente (solo ADMIN).</p>
+  <div class="p1"><b class="et">En una frase</b>La abogada decide qué ve el cliente; nunca se publica el estado interno por sí solo.</div>
+  <div class="p2">
+  <ol class="pasos">
+    <li><span class="tag abo">ADMIN</span> escribe <b>mensaje</b> y <b>próximo paso</b>, ve la vista previa («cómo lo verá Marta») y elige <b>«Publicar y enviar al cliente»</b>.</li>
+    <li><span class="tag auto">App</span> activa el acceso, crea un enlace de <b>24 horas y un solo uso</b>, manda el email y solo entonces anota la fecha de envío. Si el email falla, borra el enlace y no anota nada.</li>
+    <li><span class="tag cli">Cliente</span> abre el enlace, entra con una sesión de <b>30 minutos</b> y ve las etapas (<i>Preparado → Presentado → Resolución</i>), el mensaje, el «Próximo paso» y «Tus documentos» con la barra «N de M recibidos».</li>
+  </ol>
+  <div class="call"><b>Límite:</b> el envío va al email de la ficha del propio cliente (un menor sin email propio no recibe nada). El enlace de subida de documentos y este acceso son distintos y no se reutilizan.</div>
+  </div>
+</section>
+
+<!-- 15 HOY -->
+<section class="flujo" id="f15">
+  <h3><span class="n">15</span>Hoy: la lista única del día</h3>
+  <p class="dispara">Dispara: abrir la app (es la pantalla de entrada).</p>
+  <div class="p1"><b class="et">En una frase</b>Todo lo que vence, caduca o espera respuesta cae en <b>una sola lista</b>, ordenada, con una etiqueta de color que dice qué es.</div>
+  <div class="p2">
+  <div class="tw"><table>
+    <tr><th>Grupo</th><th>Qué entra</th></tr>
+    <tr><td><b>Atrasado</b></td><td>Lo que tenía fecha límite y ya pasó: presentación prevista, requerimiento, pago vencido, documento caducado, tarea atrasada.</td></tr>
+    <tr><td><b>Con hora</b></td><td>Citas del día.</td></tr>
+    <tr><td><b>Durante el día</b></td><td>Se presenta hoy, requerimiento que vence hoy, pago que vence hoy, documento que caduca hoy, factura creada hoy por revisar, presupuesto que cumple 7 días, expediente que cumple 30 días y las tareas del día.</td></tr>
+  </table></div>
+  <ul>
+    <li><b>Pestañas Hoy | Mañana</b> (misma lista, con lo que tiene fecha mañana).</li>
+    <li><b>Banda «Pendiente de cobro»</b> con tres colores: vencidos, con la concesión y en plazo, y la suma exacta.</li>
+    <li><b>Tarjetas</b> de arriba: cada una abre su lista completa con buscador, fechas y Excel.</li>
+    <li><b>Círculo «hecho»</b>: compartido por todo el despacho; un aviso que se resuelve de verdad desaparece solo.</li>
+    <li><b>Tareas</b> por cliente (sustituyen a Trello): título, fecha, responsable, etiquetas y documentos. Pinchar el título abre la edición.</li>
+  </ul>
+  <div class="call"><b>Plazos de aviso en Hoy:</b> requerimientos <b>10 días</b>, documentos por caducar <b>10 días</b>, presupuestos sin respuesta <b>7 días</b>, expedientes presentados <b>30 días</b>, TIE y siguiente trámite <b>3 meses</b>.</div>
+  </div>
+</section>
+
+<!-- 16 DINERO -->
+<section class="flujo" id="f16">
+  <h3><span class="n">16</span>El dinero del despacho: impuestos, gastos y gráficos</h3>
+  <p class="dispara">Dispara: las facturas emitidas y los gastos que se anotan.</p>
+  <div class="p1"><b class="et">En una frase</b>Las facturas emitidas alimentan solas el resumen trimestral; los gastos periódicos se generan solos.</div>
+  <div class="p2">
+  <ul>
+    <li><b>Impuestos</b> (ADMIN): calendario fiscal (303, 130, 111, 115, 349, 390, 190, 347, renta), con plazos que pasan al siguiente día hábil, resumen trimestral <i>orientativo</i>, PDF del 303/130 y ZIP trimestral con facturas y gastos.</li>
+    <li><b>Gastos:</b> puntuales y periódicos (mensual, trimestral, semestral, anual) que se materializan al abrir «Impuestos». Pueden llevar el PDF o la foto del ticket; «Leer con IA» propone los importes.</li>
+    <li><b>Gráficos:</b> ingresos y gastos por mes, comparación con el año anterior, ingresos por trámite y abogada, estado del cobro y un calendario de carga de expedientes.</li>
+    <li><b>Liquidaciones</b> (sociedad con varias abogadas): reparto interno con cierre cronológico y arrastre negativo.</li>
+    <li><b>Resumen mensual</b> por email interno el <b>día 1 a las 07:00</b>: facturación del mes, presupuestos sin respuesta, pagos pendientes y documentos por caducar.</li>
+  </ul>
+  </div>
+</section>
+
+<!-- ===================== TODO LO AUTOMATICO ===================== -->
+<h2 class="parte" id="auto">Todo lo que la app hace sola
+  <small>Una tabla para tenerlo todo a la vista: qué, a quién, cuándo y cuántas veces.</small></h2>
+
+<div class="tw"><table>
+  <tr><th>Qué</th><th>Para quién</th><th>Cuándo</th><th>Cuántas veces</th></tr>
+  <tr><td><b>Recordatorio de presupuesto</b></td><td><span class="tag cli">Cliente</span></td><td>3 y 7 días después de enviarlo</td><td>2</td></tr>
+  <tr><td><b>Recordatorio de enlace de pago</b> (hojas, guías, revisiones, facturas)</td><td><span class="tag cli">Cliente</span></td><td>3 y 7 días después de crear el enlace. Renueva el enlace si le quedan menos de 3 días</td><td>2</td></tr>
+  <tr><td><b>Recordatorio de PDF por firmar</b></td><td><span class="tag cli">Cliente</span></td><td>3 y 7 días después del envío</td><td>2</td></tr>
+  <tr><td><b>Enlace del pago «con la concesión»</b></td><td><span class="tag cli">Cliente</span></td><td>Al pasar el expediente a «Resuelto favorable»</td><td>1 por hoja (se puede reenviar a mano)</td></tr>
+  <tr><td><b>Aviso de renovación de TIE</b></td><td><span class="tag cli">Cliente</span></td><td>3 meses antes de caducar</td><td>1 por fecha de caducidad</td></tr>
+  <tr><td><b>Presupuesto del siguiente trámite</b></td><td><span class="tag cli">Cliente</span></td><td>3 meses antes de la fecha anotada</td><td>1 por expediente</td></tr>
+  <tr><td><b>Email con la hoja de encargo y el enlace de pago 1</b></td><td><span class="tag cli">Cliente</span></td><td>Al aceptar el presupuesto</td><td>1 (si falla, se deshace la aceptación)</td></tr>
+  <tr><td><b>Guía o confirmación de revisión</b></td><td><span class="tag cli">Cliente</span></td><td>Al confirmarse el pago de la compra</td><td>1</td></tr>
+  <tr><td><b>Factura emitida</b> por pago de un enlace de factura</td><td><span class="tag cli">Cliente</span></td><td>Al cobrarse el enlace</td><td>1</td></tr>
+  <tr><td><b>Aviso de «Nueva factura por revisar»</b></td><td><span class="tag abo">Equipo</span></td><td>Al cobrarse un pago de hoja o reservarse una cita pagada</td><td>1 por factura</td></tr>
+  <tr><td><b>Aviso de documento aportado</b></td><td><span class="tag abo">Equipo</span></td><td>Cada vez que el cliente sube un fichero</td><td>1 por subida</td></tr>
+  <tr><td><b>Aviso de documento por caducar</b></td><td><span class="tag abo">Equipo</span></td><td>90, 60 y 30 días antes (revisa cada hora)</td><td>1 por umbral. No avisa en fechas ya cruzadas puestas con «Buscar caducidades»</td></tr>
+  <tr><td><b>Resumen mensual</b></td><td><span class="tag abo">Equipo</span></td><td>Día 1 de cada mes, 07:00</td><td>1 al mes</td></tr>
+  <tr><td><b>Sondeo de Google Calendar</b></td><td><span class="tag auto">Sistema</span></td><td>A intervalos configurables</td><td>Continuo</td></tr>
+  <tr><td><b>Sincronizar Google Doc → PDF del trámite</b></td><td><span class="tag auto">Sistema</span></td><td>A intervalos configurables</td><td>Continuo</td></tr>
+  <tr><td><b>Familiares como clientes</b>, expediente, copia en Drive</td><td><span class="tag auto">Sistema</span></td><td>Al aceptar el presupuesto</td><td>1</td></tr>
+</table></div>
+
+<h3 style="margin:26px 0 6px">Lo que NO se manda solo (decide una persona)</h3>
+<div class="tw"><table>
+  <tr><th>Acción</th><th>Dónde se pulsa</th></tr>
+  <tr><td>Emitir y enviar una factura (la app solo la deja en borrador)</td><td>Factura → «Emitir y enviar»</td></tr>
+  <tr><td>Enviar la checklist de documentos</td><td>Expediente → «Checklist» → «Enviar al cliente»</td></tr>
+  <tr><td>Informar del estado («en trámite») al cliente</td><td>Expediente → «Informar del estado»</td></tr>
+  <tr><td>Publicar el seguimiento</td><td>Expediente → «Seguimiento»</td></tr>
+  <tr><td>Enviar el mandato</td><td>Expediente → «Revisar y enviar mandato»</td></tr>
+  <tr><td>Enviar los pagos 2, 3 y 4 (salvo el de la concesión)</td><td>Ficha → hojas → «Enviar enlace»</td></tr>
+  <tr><td>Avisar de un requerimiento a punto de vencer (solo lo muestra Hoy)</td><td>—</td></tr>
+</table></div>
+
+<h3 style="margin:26px 0 6px">Los emails que recibe un cliente</h3>
+<p>Todos salen en el idioma de su ficha (ES/EN), con la firma y el botón de WhatsApp del despacho, y casi todos son <b>plantillas editables</b> en «Plantillas»:</p>
+<p><code>Presupuesto</code> · <code>Recordatorio de presupuesto</code> · <code>HOJA_ENCARGO</code> · <code>ENLACE_PAGO</code> · <code>ENLACE_PAGO_FACTURA</code> · <code>RECORDATORIO_PAGO</code> · <code>FACTURA_CLIENTE</code> · <code>CHECKLIST</code> · <code>CHECKLIST_TUTOR</code> · <code>EXPEDIENTE_TRAMITE</code> · <code>NACIONALIDAD_TRAMITE</code> · <code>ACCESO_SEGUIMIENTO</code> · <code>MANDATO</code> · <code>FIRMA_DOCUMENTO</code> · <code>TIE_RENOVACION</code> · <code>SIGUIENTE_TRAMITE</code> · guía y revisión.</p>
+<p style="font-size:.9rem;color:var(--soft)">Las plantillas ya guardadas en la base de datos conservan su texto aunque el texto por defecto cambie.</p>
+
+<!-- ===================== LIMITES ===================== -->
+<h2 class="parte" id="limites">Límites conocidos y lo que no se ha probado
+  <small>Para no prometer de más en una demo.</small></h2>
+<ul>
+  <li><b>VeriFactu (AEAT) está deshabilitado de momento.</b> El registro y la huella se generan, pero la factura no se envía a la AEAT ni lleva QR.</li>
+  <li><b>Redsys:</b> la vigencia de 14 días del enlace y el parámetro que la fija están «por confirmar» con Redsys. Los avisos de pago nunca se han probado contra el entorno real en este repositorio.</li>
+  <li><b>Pago de la concesión:</b> se envía sin comprobar que los pagos anteriores estén cobrados.</li>
+  <li><b>Un requerimiento no genera email</b> (solo aparece en Hoy).</li>
+  <li><b>La IA</b> (lectura de caducidades, extracción de datos, traducción) puede equivocarse: siempre hay revisión humana o regla de «no pisar lo que ya hay».</li>
+  <li><b>Extensiones de Chrome:</b> la de tasas está probada contra la web guardada; la de Nacionalidad no se ha probado contra la web real.</li>
+  <li><b>Multidespacho:</b> un despacho nuevo solo hereda del entorno lo de la IA; Gmail, Drive, Calendar, Redsys y VeriFactu hay que configurarlos en cada despacho.</li>
+  <li><b>Email del cliente:</b> si falta (menores), los correos van al primer titular con email. Si tampoco lo tiene, no se envía nada.</li>
+</ul>
+
+</main>
+<footer>Documento generado a partir del código de ArborQ. Si cambia un plazo (por ejemplo los recordatorios de 3 y 7 días) conviene actualizar esta página.</footer>
+<script src="../assets/volver.js" defer></script>
+</body>
+</html>
