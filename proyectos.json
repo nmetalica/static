@@ -1,17 +1,134 @@
 {
   "categorias": [
-    { "id": "aprender", "nombre": "Aprender" },
-    { "id": "dia", "nombre": "Día a día" },
-    { "id": "docs", "nombre": "Documentación de apps" }
+    {
+      "id": "apps",
+      "nombre": "Aplicaciones"
+    },
+    {
+      "id": "aprender",
+      "nombre": "Aprender"
+    },
+    {
+      "id": "dia",
+      "nombre": "Día a día"
+    },
+    {
+      "id": "docs",
+      "nombre": "Documentación de apps"
+    }
   ],
   "proyectos": [
-    { "id": "acuarela", "titulo": "Acuarela", "descripcion": "Curso intermedio: caras, cuerpos y sombras", "ruta": "acuarela/", "icono": "palette", "color": "#c8694a", "categoria": "aprender" },
-    { "id": "ue-oposicion", "titulo": "Oposición UE", "descripcion": "Simulacros, fichas y redacción EUFTE (AD5)", "ruta": "ue-oposicion/", "icono": "ue", "color": "#1d3f9a", "categoria": "aprender" },
-    { "id": "biblioteca", "titulo": "Biblioteca", "descripcion": "Mi reto de lectura", "ruta": "biblioteca/", "icono": "book", "color": "#2f6b57", "categoria": "dia" },
-    { "id": "entreno", "titulo": "Entreno", "descripcion": "Rutina, comidas y medidas", "ruta": "entreno/", "icono": "dumbbell", "color": "#3550ff", "categoria": "dia" },
-    { "id": "flujos-arborq", "titulo": "ArborQ · flujos", "descripcion": "De la entrada del cliente al expediente resuelto", "ruta": "flujos-arborq/", "icono": "flow", "color": "#8c0404", "categoria": "docs" },
-    { "id": "instalacion-arborq", "titulo": "ArborQ · instalación", "descripcion": "Guía del instalador paso a paso", "ruta": "instalacion-arborq/", "icono": "server", "color": "#a3481f", "categoria": "docs" },
-    { "id": "flujos-instaladores", "titulo": "Instaladores · flujos", "descripcion": "De la llamada al trabajo terminado", "ruta": "flujos-instaladores/", "icono": "blinds", "color": "#0a66d6", "categoria": "docs" },
-    { "id": "flujos-clinics", "titulo": "Clinics · flujos", "descripcion": "De la cita a la factura y la revisión", "ruta": "flujos-clinics/", "icono": "cross", "color": "#8a5a35", "categoria": "docs" }
+    {
+      "id": "app-bcorcino",
+      "titulo": "BCorcino",
+      "descripcion": "Gestión de BCorcino",
+      "ruta": "https://app.bcorcino.com/",
+      "externo": true,
+      "icono": "server",
+      "color": "#8c0404",
+      "categoria": "apps"
+    },
+    {
+      "id": "app-arborq",
+      "titulo": "ArborQ",
+      "descripcion": "Inicio de sesión",
+      "ruta": "https://profound-balance-production-c06f.up.railway.app/login",
+      "externo": true,
+      "icono": "flow",
+      "color": "#8c0404",
+      "categoria": "apps"
+    },
+    {
+      "id": "app-instaladores",
+      "titulo": "Instaladores",
+      "descripcion": "Gestión de instaladores",
+      "ruta": "https://instaladores-production.up.railway.app/",
+      "externo": true,
+      "icono": "blinds",
+      "color": "#0a66d6",
+      "categoria": "apps"
+    },
+    {
+      "id": "app-villas",
+      "titulo": "Villas",
+      "descripcion": "Gestión de villas",
+      "ruta": "https://villas-production.up.railway.app/",
+      "externo": true,
+      "icono": "globe",
+      "color": "#2f6b57",
+      "categoria": "apps"
+    },
+    {
+      "id": "acuarela",
+      "titulo": "Acuarela",
+      "descripcion": "Curso intermedio: caras, cuerpos y sombras",
+      "ruta": "acuarela/",
+      "icono": "palette",
+      "color": "#c8694a",
+      "categoria": "aprender"
+    },
+    {
+      "id": "ue-oposicion",
+      "titulo": "Oposición UE",
+      "descripcion": "Simulacros, fichas y redacción EUFTE (AD5)",
+      "ruta": "ue-oposicion/",
+      "icono": "ue",
+      "color": "#1d3f9a",
+      "categoria": "aprender"
+    },
+    {
+      "id": "biblioteca",
+      "titulo": "Biblioteca",
+      "descripcion": "Mi reto de lectura",
+      "ruta": "biblioteca/",
+      "icono": "book",
+      "color": "#2f6b57",
+      "categoria": "dia"
+    },
+    {
+      "id": "entreno",
+      "titulo": "Entreno",
+      "descripcion": "Rutina, comidas y medidas",
+      "ruta": "entreno/",
+      "icono": "dumbbell",
+      "color": "#3550ff",
+      "categoria": "dia"
+    },
+    {
+      "id": "flujos-arborq",
+      "titulo": "ArborQ · flujos",
+      "descripcion": "De la entrada del cliente al expediente resuelto",
+      "ruta": "flujos-arborq/",
+      "icono": "flow",
+      "color": "#8c0404",
+      "categoria": "docs"
+    },
+    {
+      "id": "instalacion-arborq",
+      "titulo": "ArborQ · instalación",
+      "descripcion": "Guía del instalador paso a paso",
+      "ruta": "instalacion-arborq/",
+      "icono": "server",
+      "color": "#a3481f",
+      "categoria": "docs"
+    },
+    {
+      "id": "flujos-instaladores",
+      "titulo": "Instaladores · flujos",
+      "descripcion": "De la llamada al trabajo terminado",
+      "ruta": "flujos-instaladores/",
+      "icono": "blinds",
+      "color": "#0a66d6",
+      "categoria": "docs"
+    },
+    {
+      "id": "flujos-clinics",
+      "titulo": "Clinics · flujos",
+      "descripcion": "De la cita a la factura y la revisión",
+      "ruta": "flujos-clinics/",
+      "icono": "cross",
+      "color": "#8a5a35",
+      "categoria": "docs"
+    }
   ]
 }

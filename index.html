@@ -31,6 +31,7 @@ a.tile:hover{transform:translateY(-2px)}
 a.tile:active{transform:scale(.98)}
 .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none}
 .ico svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ico img{width:30px;height:30px;border-radius:6px;object-fit:contain;background:#fff;padding:2px}
 .t{font-weight:700;line-height:1.2}
 .d{font-size:.82rem;color:var(--muted);line-height:1.3}
 .vacio{color:var(--muted);text-align:center;padding:40px 0}
@@ -65,7 +66,9 @@ a.tile:active{transform:scale(.98)}
       var ps=data.proyectos.filter(function(p){return p.categoria===c.id&&(!f||norm(p.titulo+' '+p.descripcion).indexOf(f)>=0)});
       if(!ps.length)return;total+=ps.length;
       h+='<section><h2>'+esc(c.nombre)+'</h2><div class="grid">'+ps.map(function(p){
-        return '<a class="tile" href="'+esc(p.ruta)+'"><span class="ico" style="background:'+esc(p.color||'#555')+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+(iconos[p.icono]||iconos.doc||'')+'</svg></span><span class="t">'+esc(p.titulo)+'</span><span class="d">'+esc(p.descripcion)+'</span></a>';
+        var ext=/^https?:/.test(p.ruta),svg='<svg viewBox="0 0 24 24" aria-hidden="true">'+(iconos[p.icono]||iconos.doc||'')+'</svg>',
+            fav=p.favicon||(ext?new URL(p.ruta).origin+'/favicon.ico':'');
+        return '<a class="tile" href="'+esc(p.ruta)+'"'+(ext?' target="_blank" rel="noopener"':'')+'><span class="ico" style="background:'+esc(p.color||'#555')+'">'+(fav?'<img src="'+esc(fav)+'" alt="" width="30" height="30" referrerpolicy="no-referrer" onerror="this.outerHTML=this.dataset.f" data-f=\''+svg.replace(/"/g,'&quot;')+'\'>':svg)+'</span><span class="t">'+esc(p.titulo)+'</span><span class="d">'+esc(p.descripcion)+'</span></a>';
       }).join('')+'</div></section>';
     });
     app.innerHTML=total?h:'<p class="vacio">No hay nada que coincida.</p>';
