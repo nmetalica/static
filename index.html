@@ -73,7 +73,7 @@ a.tile:active{transform:scale(.98)}
     });
     app.innerHTML=total?h:'<p class="vacio">No hay nada que coincida.</p>';
   }
-  Promise.all([fetch('proyectos.json').then(function(r){return r.json()}),fetch('assets/iconos.json').then(function(r){return r.json()})])
+  Promise.all([fetch('proyectos.json',{cache:'no-cache'}).then(function(r){return r.json()}),fetch('assets/iconos.json',{cache:'no-cache'}).then(function(r){return r.json()})])
    .then(function(r){data=r[0];iconos=r[1];draw();q.addEventListener('input',draw)})
    .catch(function(){app.innerHTML='<p class="vacio">No se pudo cargar proyectos.json. Si abres el archivo directamente desde el disco, sírvelo con un servidor o ábrelo desde GitHub Pages.</p>'});
 })();
