@@ -1,0 +1,127 @@
+/* Estilo «Marcador»: cifras enormes en condensada, un color por día, bordes rectos y el descanso
+   inundando la figura. Se carga después de app.css y solo actúa en <body class="marcador">
+   (el gimnasio de golf conserva sus verdes). */
+.marcador{
+  --bg:#fbfaf6; --card:#fff; --ink:#101018; --muted:#55545f; --line:#d9d6cc; --edge:#101018; --soft:#efece3;
+  --a:#101018; --on-a:#fbfaf6; --b:#c73612; --bsoft:#fbfaf6; --c:#c73612; --csoft:#fbe6df; --work:#e8431c; --ok:#101018;
+  --day:#c73612; --rest:#2438d8; --empty:#e4e1d8;
+  --f-cond:'Avenir Next Condensed','HelveticaNeue-CondensedBold','Roboto Condensed',sans-serif-condensed,'Arial Narrow',system-ui,sans-serif;
+  --f-num:var(--f-cond);
+  --f-body:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){.marcador{
+  --bg:#101018; --card:#1a1a26; --ink:#fbfaf6; --muted:#b4b2c2; --line:#34344a; --edge:#fbfaf6; --soft:#222233;
+  --a:#fbfaf6; --on-a:#101018; --bsoft:#101018; --c:#ff6a3d; --csoft:#3a1f1a; --work:#ff6a3d; --ok:#fbfaf6; --empty:#2a2a3a;
+  --eq:#6a6980;
+}}
+
+/* ---------- cabecera y pestañas ---------- */
+.marcador .top h1,.marcador main>div:first-child h1{font:900 clamp(2.6rem,13vw,3.4rem) var(--f-cond);text-transform:uppercase;letter-spacing:-.01em;line-height:.95}
+.marcador .top{border-bottom:6px solid var(--edge);padding-bottom:8px}
+.mtab{display:none}
+.marcador .mtab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.mtab>*{display:flex;align-items:center;justify-content:center;min-height:46px;border:2px solid var(--edge);background:transparent;color:var(--ink);font:800 .95rem var(--f-body);text-decoration:none;cursor:pointer;touch-action:manipulation;padding:0 4px}
+.mtab [aria-current]{background:var(--ink);color:var(--bg)}
+.mtab>*:focus-visible{outline:3px solid var(--work);outline-offset:2px}
+
+/* ---------- pantalla «Hoy» ---------- */
+.poster,.ledger{display:none}
+.marcador .card.hoy{border:0;background:none;padding:0;border-radius:0;gap:14px}
+.marcador .card.hoy>h2,.marcador #sumline{display:none}
+.marcador .poster{display:grid;background:var(--day);color:#fff;margin:0 -16px;padding:16px}
+.poster span{font-weight:800;font-size:.95rem}
+.poster strong{display:block;font:900 clamp(2.6rem,14vw,4.4rem) var(--f-cond);line-height:.92;text-transform:uppercase;padding:6px 0;text-wrap:balance}
+.poster em{font-style:normal;font-weight:700;font-size:.95rem}
+.marcador .opts{gap:0}
+.marcador .opts label{border-radius:0;border:2px solid var(--edge);background:transparent;margin-right:-2px;min-height:62px}
+.marcador .opts label b{font:900 1.5rem var(--f-cond)}
+.marcador .opts label{padding:6px 2px}
+.marcador .opts label small{font-size:.68rem;letter-spacing:-.01em;overflow-wrap:anywhere}
+.marcador #o-d input:checked+label{background:var(--day);border-color:var(--day);color:#fff}
+.marcador .seg{border-radius:0;background:transparent;padding:0;gap:6px}
+.marcador .seg label{border-radius:0;border:2px solid var(--edge);color:var(--ink);min-height:46px}
+.marcador .seg input:checked+label{background:var(--ink);color:var(--bg);box-shadow:none}
+.marcador .ledger{display:block;list-style:none;margin:0;padding:0;border-top:3px solid var(--edge)}
+.ledger li{display:flex;align-items:center;gap:12px;min-height:58px;border-bottom:1px solid var(--edge);padding:4px 0}
+.ledger i{font:900 2.1rem var(--f-cond);font-style:normal;width:1.1em;flex:none}
+.ledger li>span{flex:1;min-width:0;display:grid;line-height:1.25}
+.ledger b{font-size:.95rem}
+.ledger small{color:var(--muted);font-size:.82rem}
+.ledger em{font-style:normal;font-weight:800;white-space:nowrap}
+.marcador #start,.marcador .resume .btn{border-radius:0}
+.marcador #start{background:var(--day);border-color:var(--day);color:#fff;min-height:68px!important;font:900 1.7rem var(--f-cond)!important;text-transform:uppercase;letter-spacing:.04em}
+.marcador .resume{border-radius:0;background:var(--ink);color:var(--bg)}
+.marcador .resume .btn{background:var(--bg);color:var(--ink)}
+.marcador .eyeb{color:var(--muted)}
+
+/* ---------- pantalla «Ejercicio» ---------- */
+.marcador .ib{border-radius:0;border-color:var(--edge)}
+.marcador .prog i{border-radius:0;height:10px;background:var(--empty)}
+.marcador .prog i.d{background:var(--ink)} .marcador .prog i.c,.marcador .prog i.cv{background:var(--work)}
+.arena{position:relative;display:grid;grid-template-columns:4.4rem minmax(0,1fr) 4.4rem;align-items:center;border:3px solid var(--edge);min-height:230px;overflow:hidden}
+.arena .figbox{max-width:260px;margin:0 auto}
+.count,.reps{display:grid;justify-items:center;line-height:1;text-align:center}
+.count>span,.reps>span{font-weight:800;font-size:.78rem;text-transform:uppercase}
+.count b{font:900 4.2rem var(--f-cond);color:var(--work)}
+.reps b{font:900 3.2rem var(--f-cond);white-space:nowrap}
+.reps b.largo{font-size:1.9rem}
+.marcador .wh h2{font:900 1.9rem var(--f-cond);text-transform:uppercase;line-height:1}
+.marcador .btn{border-radius:0;border-color:var(--edge)}
+.marcador #sw-go{flex:1 1 100%;min-height:48px;border-style:dashed}
+.marcador .dose{display:none}
+.marcador .kgrow{justify-content:space-between;border-top:3px solid var(--edge);border-bottom:3px solid var(--edge);padding:8px 0}
+.marcador .kgrow>span.l,.marcador .kgrow>.prev{display:none}
+.marcador .kgrow .ib{width:60px;height:60px;font-size:28px}
+.marcador .kgrow input{flex:1;width:0;min-height:80px;border:0;background:transparent;font:900 4.6rem var(--f-cond);letter-spacing:-.02em;padding:0}
+.marcador .kgrow .u{font:900 1.3rem var(--f-cond);text-transform:uppercase;align-self:flex-end;padding-bottom:16px;margin-right:6px}
+.marcador .kgrow .last{order:9;background:transparent;border-radius:0;padding:0;font-size:.9rem;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.marcador .bubs{gap:4px;flex-wrap:nowrap}
+.marcador .bub{flex:1;width:auto;min-width:0;height:48px;border-radius:0;border:0;background:var(--empty);color:var(--ink);font:900 1.3rem var(--f-cond)}
+.marcador .bub.d{background:var(--work);color:#101018}
+.marcador .bub.cur{box-shadow:inset 0 0 0 3px var(--edge)}
+.marcador .imp,.marcador .wnote{border-radius:0}
+.marcador details.how2{border-radius:0;border:2px solid var(--line)}
+.marcador.gym .fcard,.marcador .fcard{background:transparent;border-radius:0;padding:6px 0}
+
+/* base inferior */
+.marcador .go,.marcador.gym .go{border-radius:0;min-height:80px;background:#c73612;color:#fff;font:900 1.9rem var(--f-cond);text-transform:uppercase;letter-spacing:.03em}
+.marcador .go.ghost{background:transparent;color:var(--ink);border:2px solid var(--edge);min-height:48px}
+.marcador .rest,.marcador.gym .rest{border-radius:0;background:var(--rest);color:#fff}
+.marcador .rest.go2{background:#101018}
+.marcador .rest .bt button{border-radius:0;min-height:44px}
+
+/* el descanso inunda la figura */
+.flood{position:absolute;inset:0;z-index:2}
+.flood:empty{display:none}
+.flood .rest,.marcador.gym .flood .rest{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px;background:#101018;color:#fff;text-align:center;overflow:hidden}
+.flood .fill{position:absolute;inset:0;background:var(--rest);transform-origin:bottom;transition:transform 1s linear}
+.flood .rest>:not(.fill){position:relative}
+.flood .rest .tx b{font:900 1.2rem var(--f-cond);text-transform:uppercase;letter-spacing:.12em}
+.flood .rest .tx small{display:block;font-size:.85rem}
+.flood .rest .big{font:900 clamp(4.5rem,24vw,6.5rem) var(--f-cond);line-height:.9;font-variant-numeric:tabular-nums}
+.flood .rest .bt{display:flex;justify-content:center;gap:8px}
+.flood .rest .bt button{min-height:44px;min-width:92px;padding:0 16px;border:2px solid #fff;background:rgba(16,16,24,.35);color:#fff;font:900 1rem var(--f-cond);text-transform:uppercase;cursor:pointer}
+.flood .rest .bt button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.marcador .flood .rest.last{animation:blink .5s steps(1,end) infinite}
+.marcador .flood .rest.last .fill{background:transparent}
+.marcador .flood .rest.go2,.marcador.gym .flood .rest.go2{background:var(--rest)}
+
+/* fin de sesión */
+.marcador .fin .ok{border-radius:0;background:var(--day)}
+.marcador .fin h1{font:900 2.6rem var(--f-cond);text-transform:uppercase}
+.marcador .fstats div,.marcador .note{border-radius:0}
+.marcador .fstats b{font:900 2.4rem var(--f-cond)}
+
+/* ---------- portada de Entreno ---------- */
+.marcador h1+p{color:var(--muted)}
+.marcador main{grid-template-columns:minmax(0,1fr)}
+.marcador a.big{grid-template-columns:56px minmax(0,1fr);border-radius:0;border:2px solid var(--edge);--a:#c73612;--b:#2438d8;--c:#7b1fa2}
+.marcador a.big b{font:900 1.55rem var(--f-cond);text-transform:uppercase;line-height:1.05}
+.marcador a.big .ic{border-radius:0}
+.marcador a.big.golfc{border-color:transparent}
+.marcador a.big.golfc .ic{border-radius:0}
+.marcador .warnb{border-radius:0;background:#c73612}
+.marcador main>div:first-child{border-bottom:6px solid var(--edge);padding-bottom:8px}
+
+@media (max-width:350px){.marcador .opts label small{font-size:.6rem}}
+@media (prefers-reduced-motion:reduce){.flood .fill{transition:none}}
