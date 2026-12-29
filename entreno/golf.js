@@ -61,6 +61,11 @@
   }
   var draft = EN.get('golfsesion', {}) || {};          // sesión a medias (no entra en las copias)
   draft.bolas = draft.bolas || 0;
+  // notas: la sensación de cada bola, en orden (null si se contó sin valorar)
+  if (!Array.isArray(draft.notas)) draft.notas = [];
+  while (draft.notas.length < draft.bolas) draft.notas.push(null);
+  function media(a) { return a.length ? fmt(a.reduce(function (s, n) { return s + n; }, 0) / a.length, 1) : ''; }
+  function valoradas(a) { return (a || []).filter(function (n) { return typeof n === 'number'; }); }
   function keepDraft() { EN.set('golfsesion', draft); }
   $('#foco').innerHTML = FOCOS.map(function (f) { return '<option value="' + f.k + '">' + esc(f.n) + '</option>'; }).join('');
   function paintDrills() {
@@ -69,7 +74,9 @@
   }
   function paintBolas() {
     $('#bolas').innerHTML = draft.bolas + ' <small>bolas</small>';
-    $('#cesta').innerHTML = new Array(Math.min(draft.bolas, 60) + 1).join('<i></i>');
+    $('#cesta').innerHTML = draft.notas.slice(-60).map(function (n) { return '<i>' + (typeof n === 'number' ? n : '') + '</i>'; }).join('');
+    var v = valoradas(draft.notas), u = draft.notas[draft.notas.length - 1];
+    $('#media').textContent = v.length ? 'Media ' + media(v) + ' ★ en ' + v.length + (v.length === 1 ? ' bola' : ' bolas') + (typeof u === 'number' ? ' · última: ' + u + ' ★' : '') : '';
     var f = FOCOS.filter(function (x) { return x.k === $('#foco').value; })[0];
     $('#rotulo').textContent = (draft.lugar === 'campo' ? 'Campo' : 'Driving Range') + (f ? ' · ' + f.n : '');
   }
@@ -84,13 +91,20 @@
   $('#ses-nota').addEventListener('input', function () { draft.nota = this.value; keepDraft(); });
   $$('[data-add]').forEach(function (b) { b.addEventListener('click', function () {
     if (!draft.ini) draft.ini = Date.now();
-    draft.bolas = Math.max(0, draft.bolas + +b.dataset.add); keepDraft(); paintBolas(); EN.buzz(15);
+    draft.bolas = Math.max(0, draft.bolas + +b.dataset.add);
+    draft.notas.length = Math.min(draft.notas.length, draft.bolas);
+    while (draft.notas.length < draft.bolas) draft.notas.push(null);
+    keepDraft(); paintBolas(); EN.buzz(15);
+  }); });
+  $$('[data-est]').forEach(function (b) { b.addEventListener('click', function () {
+    if (!draft.ini) draft.ini = Date.now();
+    draft.notas.push(+b.dataset.est); draft.bolas = draft.notas.length; keepDraft(); paintBolas(); EN.buzz(15);
   }); });
   $('#ses-save').addEventListener('click', function () {
     if (!draft.bolas && !(draft.nota || '').trim() && !draft.val) { toast('Apunta bolas, una nota o una valoración'); return; }
     var min = draft.ini ? Math.min(600, Math.max(1, Math.round((Date.now() - draft.ini) / 60000))) : null;
-    add('sesiones', { lugar: draft.lugar || 'range', foco: $('#foco').value, bolas: draft.bolas, nota: (draft.nota || '').trim(), val: draft.val || null, min: min });
-    draft = { bolas: 0, lugar: draft.lugar, foco: draft.foco }; keepDraft();
+    add('sesiones', { lugar: draft.lugar || 'range', foco: $('#foco').value, bolas: draft.bolas, nota: (draft.nota || '').trim(), val: draft.val || null, min: min, estrellas: valoradas(draft.notas) });
+    draft = { bolas: 0, notas: [], lugar: draft.lugar, foco: draft.foco }; keepDraft();
     $('#ses-nota').value = ''; paintBolas(); paintVal(); paintSesiones(); toast('Sesión guardada');
   });
   function delBtn(n, id, label) { return '<button type="button" class="x" data-del="' + n + '" data-id="' + esc(id) + '" aria-label="Borrar ' + label + '">✕</button>'; }
@@ -104,7 +118,7 @@
     var v = list('sesiones').slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 8), box = $('#ses-list');
     box.innerHTML = v.length ? v.map(function (s) {
       var f = FOCOS.filter(function (x) { return x.k === s.foco; })[0];
-      return '<li><span><b>' + (s.lugar === 'campo' ? 'Campo' : 'Range') + ' · ' + esc(f ? f.n : '') + '</b><small>' + when(s.ts) + ' · ' + (+s.bolas || 0) + ' bolas' + (s.min ? ' · ' + (+s.min || 0) + ' min' : '') + (s.val ? ' · ' + (+s.val || 0) + '/5' : '') + (s.nota ? ' — ' + esc(s.nota) : '') + '</small></span>' + delBtn('sesiones', s.id, 'sesión') + '</li>';
+      return '<li><span><b>' + (s.lugar === 'campo' ? 'Campo' : 'Range') + ' · ' + esc(f ? f.n : '') + '</b><small>' + when(s.ts) + ' · ' + (+s.bolas || 0) + ' bolas' + (s.min ? ' · ' + (+s.min || 0) + ' min' : '') + (valoradas(s.estrellas).length ? ' · ' + media(valoradas(s.estrellas)) + ' ★ (' + valoradas(s.estrellas).length + ' valoradas)' : '') + (s.val ? ' · sesión ' + (+s.val || 0) + '/5' : '') + (s.nota ? ' — ' + esc(s.nota) : '') + '</small></span>' + delBtn('sesiones', s.id, 'sesión') + '</li>';
     }).join('') : '<li><span class="sub">Aún no hay sesiones guardadas.</span></li>';
     bindDel(box, paintSesiones);
   }

@@ -85,13 +85,17 @@ ol.steps{margin:0;padding-left:20px;display:grid;gap:6px}
       <label class="fld"><span>¿Qué quieres mejorar hoy?</span><select id="foco"></select></label>
       <div id="drills" class="pane"></div>
       <div class="cancha"><span class="rotulo" id="rotulo"></span><div class="big-n" id="bolas">0 <small>bolas</small></div><div class="cesta" id="cesta" aria-hidden="true"></div><span class="rotulo">Cada bola que pegas cae en la cesta</span></div>
+      <div class="pane"><span class="eyeb">¿Cómo ha salido esta bola? Toca y se cuenta</span>
+        <div class="estrellas" role="group" aria-label="Sensación de la bola, de 0 a 5"><button type="button" class="est" data-est="0" aria-label="Contar bola con 0 estrellas"><b>0</b><i aria-hidden="true">☆</i></button><button type="button" class="est" data-est="1" aria-label="Contar bola con 1 estrella"><b>1</b><i aria-hidden="true">★</i></button><button type="button" class="est" data-est="2" aria-label="Contar bola con 2 estrellas"><b>2</b><i aria-hidden="true">★</i></button><button type="button" class="est" data-est="3" aria-label="Contar bola con 3 estrellas"><b>3</b><i aria-hidden="true">★</i></button><button type="button" class="est" data-est="4" aria-label="Contar bola con 4 estrellas"><b>4</b><i aria-hidden="true">★</i></button><button type="button" class="est" data-est="5" aria-label="Contar bola con 5 estrellas"><b>5</b><i aria-hidden="true">★</i></button></div>
+        <p class="sub" id="media" aria-live="polite"></p></div>
+      <span class="eyeb">Sin valorar</span>
       <div class="tri">
         <button type="button" class="btn" data-add="-1" aria-label="Quitar una bola">−1</button>
         <button type="button" class="btn pri" data-add="1">+1</button>
         <button type="button" class="btn pri" data-add="10">+10</button>
       </div>
       <label class="fld"><span>Sensaciones y apuntes</span><textarea id="ses-nota" placeholder="Qué te ha funcionado, qué se te va…"></textarea></label>
-      <div class="pane"><span class="eyeb">¿Cómo ha ido?</span><div class="chips" id="val" role="group" aria-label="Valoración del 1 al 5"></div></div>
+      <div class="pane"><span class="eyeb">¿Cómo ha ido la sesión?</span><div class="chips" id="val" role="group" aria-label="Valoración del 1 al 5"></div></div>
       <button type="button" class="btn ok" id="ses-save">Guardar sesión</button>
     </section>
 
