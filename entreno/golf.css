@@ -59,9 +59,14 @@
 .cancha{border-radius:24px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px;color:#fff;background:repeating-linear-gradient(90deg,var(--fw1) 0 34px,var(--fw2) 34px 68px)}
 .cancha .rotulo{background:rgba(0,0,0,.55);border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:800;text-align:center}
 .cancha .big-n{text-shadow:0 2px 8px rgba(0,0,0,.55)}
-.cancha .big-n small{color:#fff}
+.cancha .big-n small{color:#fff;letter-spacing:normal}
 .cesta{box-sizing:border-box;width:100%;max-width:294px;min-height:120px;border-radius:12px 12px 44px 44px;background:rgba(0,0,0,.34);display:flex;flex-wrap:wrap-reverse;justify-content:center;align-content:flex-start;gap:4px;padding:12px}
-.cesta i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 45%,#c5d6c9)}
+.cesta i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 45%,#c5d6c9);display:grid;place-items:center;color:#14301c;font:800 11px/1 var(--f-body);font-style:normal}
+.estrellas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.est{min-height:60px;padding:4px 0;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 1.15rem var(--f-num);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+.est i{font-style:normal;font-size:1.05rem;line-height:1;color:var(--a)}
+.est:active{transform:scale(.94)}
+.est:focus-visible{outline:3px solid var(--a);outline-offset:2px}
 
 /* ---------- gimnasio de golf (guiado.html?p=golf) ---------- */
 .golf .fcard{background:repeating-linear-gradient(90deg,var(--bsoft) 0 34px,var(--soft) 34px 68px)}
