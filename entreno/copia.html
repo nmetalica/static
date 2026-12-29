@@ -216,6 +216,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 <script>
 (function(){
   var N=window.ENTRENO_NUBE, $=EN.$, chip=$('#nube-estado');
+  if(/[?&]de=golf/.test(location.search)) $('.back').href='golf-inicio.html';   // se llegó desde Golf
   function pinta(e){
     var c=N.cfg(), t=N.hecho(), hora=t? new Date(t).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
     $('#nube-no').hidden=!!c; $('#nube-si').hidden=!c;
