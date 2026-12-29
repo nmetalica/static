@@ -442,6 +442,7 @@
     $('#g-intro').textContent = '8 semanas, 3 sesiones: rotación, cadera, espalda y muñecas. Marcas la serie y corre el descanso.';
     $('#g-foot').innerHTML = 'La práctica en campo y el vídeo del swing están en <a href="golf.html">Campo y Driving Range</a>.';
     $('#f-track').hidden = true; $('#f-golf').hidden = false;
+    $$('a[href="./"]').forEach(function (a) { a.href = 'golf-inicio.html'; });   // «Inicio» es el de golf
   }
   load(); paintSetup();
   if (MARC && location.hash === '#ejercicio') $('#m-ej').click();       // desde la pestaña de Progreso
