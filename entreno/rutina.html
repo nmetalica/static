@@ -1181,6 +1181,8 @@ body.marcador{
   var K='rutina-emilio-mes', S;
   try{ S=JSON.parse(localStorage.getItem(K)||'{}')||{}; }catch(e){ S={}; }
   function save(){ try{ localStorage.setItem(K, JSON.stringify(S)); }catch(e){} }
+  // Antes de cambiar algo se relee: el guardado online puede haber traído datos de otro móvil.
+  function load(){ try{ S=JSON.parse(localStorage.getItem(K)||'{}')||{}; }catch(e){} }
   var $$=function(s,el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 
   /* --- estado guardado: radios, casillas y números --- */
@@ -1193,6 +1195,7 @@ body.marcador{
   restoring=false;
   document.addEventListener('change',function(ev){
     var i=ev.target; if(!i||i.tagName!=='INPUT') return;
+    load();
     if(i.type==='radio'){ S['r:'+i.name]=i.id; if(i.name==='dia'||i.name==='semana'||i.name==='vista') window.scrollTo(0,0); }
     else if(i.type==='checkbox'){ if(i.checked) S['c:'+i.id]=1; else delete S['c:'+i.id];
       if(i.checked && i.closest('.ser') && !i.dataset.last) startRest(); }
@@ -1200,12 +1203,12 @@ body.marcador{
   });
   document.addEventListener('input',function(ev){
     var i=ev.target; if(!i||!i.classList||!i.classList.contains('numin')) return;
-    var v=i.value.trim().replace(/[^0-9.,]/g,''); if(v==='') delete S['v:'+i.id]; else S['v:'+i.id]=v; save(); paintTrack();
+    var v=i.value.trim().replace(/[^0-9.,]/g,''); load(); if(v==='') delete S['v:'+i.id]; else S['v:'+i.id]=v; save(); paintTrack();
   });
 
   /* --- desmarcar series de una sesión --- */
   $$('.resetday').forEach(function(b){ b.addEventListener('click',function(){
-    $$('.ser input[id^="'+b.dataset.sid+'-"]').forEach(function(i){ i.checked=false; delete S['c:'+i.id]; }); save(); paintTrack(); }); });
+    load(); $$('.ser input[id^="'+b.dataset.sid+'-"]').forEach(function(i){ i.checked=false; delete S['c:'+i.id]; }); save(); paintTrack(); }); });
 
   /* --- seguimiento --- */
   var fmt=function(n){ return (Math.round(n*10)/10).toString().replace('.',','); };
@@ -1227,7 +1230,7 @@ body.marcador{
     if(o) o.textContent= bw.length>1 ? 'Cambio desde la primera semana apuntada: '+((bw[bw.length-1]-bw[0])>0?'+':'')+fmt(bw[bw.length-1]-bw[0])+' kg' : '';
   }
   $$('[data-go]').forEach(function(c){ c.addEventListener('click',function(){
-    var m=c.dataset.go.match(/w(\d)d(\d)/); ['wk'+m[1],'dy'+m[2],'vw-train'].forEach(function(id){ var i=document.getElementById(id); i.checked=true; S['r:'+i.name]=id; });
+    var m=c.dataset.go.match(/w(\d)d(\d)/); load(); ['wk'+m[1],'dy'+m[2],'vw-train'].forEach(function(id){ var i=document.getElementById(id); i.checked=true; S['r:'+i.name]=id; });
     save(); window.scrollTo(0,0); }); });
   paintTrack();
 
@@ -1281,6 +1284,8 @@ body.marcador{
 <script src="plan.js"></script>
 <script src="golf-plan.js"></script>
 <script src="ultimo.js"></script>
+<script src="../biblioteca/nube.js"></script>
+<script src="nube-entreno.js"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
 </body>
 </html>

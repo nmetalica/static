@@ -224,7 +224,7 @@
   });
   $('ahora').addEventListener('click', function () { sincroniza(true); });
   $('salir').addEventListener('click', function () {
-    if (!confirm('¿Desconectar este dispositivo? Tus fichas siguen aquí y en el repositorio.')) return;
+    if (!confirm('¿Desconectar este dispositivo? El entreno usa la misma clave y también dejará de guardar online. Tus datos siguen aquí y en el repositorio.')) return;
     clearTimeout(reloj); cfg = null; ultima = '';
     try { localStorage.removeItem(CLAVE_NUBE); } catch (e) {}
     $('nube-error').textContent = ''; pintaNube();

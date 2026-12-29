@@ -1,5 +1,5 @@
 /* Campo y Driving Range: sesiones de práctica, distancias por palo y golpes.
-   El vídeo y el análisis del swing están en golf-swing.js. Todo se guarda en este móvil. */
+   El vídeo y el análisis del swing están en golf-swing.js. Se guarda en este móvil (y online: nube-entreno.js). */
 (function () {
   'use strict';
   var $ = EN.$, $$ = EN.$$, esc = EN.esc, fmt = EN.fmt;
@@ -15,7 +15,7 @@
   var cfg = EN.get('entreno:golf:cfg', {}) || {};
   if (cfg.unidad !== 'yd') cfg.unidad = 'm';
   if (cfg.mano !== 'left') cfg.mano = 'right';
-  function saveCfg() { EN.set('entreno:golf:cfg', cfg); }
+  function saveCfg(campo) { var c = EN.get('entreno:golf:cfg', {}) || {}; c[campo] = cfg[campo]; EN.set('entreno:golf:cfg', c); }
   var Y = 1.0936133;
   function show(m) { return Math.round(cfg.unidad === 'yd' ? m * Y : m); }          // se guarda siempre en metros
   function toM(v) { return cfg.unidad === 'yd' ? v / Y : v; }
@@ -217,11 +217,11 @@
   });
   ['m', 'yd'].forEach(function (u) { $('#uni-' + u).checked = cfg.unidad === u; $('#uni-' + u).addEventListener('change', function () {
     var v = EN.num($('#dist').value), o = EN.num($('#obj').value), vm = v == null ? null : toM(v), om = o == null ? null : toM(o);
-    cfg.unidad = u; saveCfg();
+    cfg.unidad = u; saveCfg('unidad');
     if (vm != null) $('#dist').value = show(vm); if (om != null) $('#obj').value = show(om);
     paintPalos();
   }); });
-  ['right', 'left'].forEach(function (m) { $('#mano-' + m).checked = cfg.mano === m; $('#mano-' + m).addEventListener('change', function () { cfg.mano = m; saveCfg(); paintDrills(); }); });
+  ['right', 'left'].forEach(function (m) { $('#mano-' + m).checked = cfg.mano === m; $('#mano-' + m).addEventListener('change', function () { cfg.mano = m; saveCfg('mano'); paintDrills(); }); });
 
   /* ---------- GPS ---------- */
   function gpsFix() {                       // unos segundos escuchando y se queda con la lectura más precisa

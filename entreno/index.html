@@ -29,6 +29,8 @@ a.big:focus-visible{outline:3px solid var(--a);outline-offset:2px}
 b{font-size:1.2rem}
 small{color:var(--muted);font-size:.9rem}
 .st{font-size:.85rem;text-align:center}
+#nube-est{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 14px;border:2px solid;border-radius:6px;color:inherit;text-decoration:none;font-weight:700;font-size:.92rem;text-align:center}
+#nube-est svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
 .sec{font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 0 -4px}
 .warnb{background:var(--c);color:#fff;border-radius:20px;padding:14px 18px;text-decoration:none;display:grid;gap:2px}
@@ -39,6 +41,7 @@ a.big.golfc{background:repeating-linear-gradient(90deg,#2f6b36 0 34px,#35753c 34
 </style>
 <link rel="stylesheet" href="marcador.css"></head><body class="marcador"><main>
 <div><h1>Entreno</h1><p>Emilio y Breisy · funciona sin conexión</p></div>
+<a id="nube-est" href="copia.html#online"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg><span role="status">Guardado online</span></a>
 <a class="warnb" id="bk" href="copia.html" hidden><b>Guarda una copia de seguridad</b><small id="bkt"></small></a>
 <a class="big" href="guiado.html"><span class="ic" style="background:var(--a)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></span><b>Entreno guiado</b><small>Un ejercicio por pantalla, con descanso automático</small></a>
 <a class="big" href="rutina.html"><span class="ic" style="background:var(--a)"><svg viewBox="0 0 24 24"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/><path d="m2.5 21.5 1.4-1.4"/><path d="m20.1 3.9 1.4-1.4"/><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"/><path d="m9.6 14.4 4.8-4.8"/></svg></span><b>Rutina de Emilio</b><small>1 mes · casa o gimnasio · seguimiento</small></a>
@@ -69,4 +72,18 @@ var st=document.getElementById('st');
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready;}).then(function(){st.textContent='Lista para usar sin conexión.';}).catch(function(){st.textContent='Abre esta página con conexión una vez para guardarla en el móvil.';});}
 else st.textContent='Este navegador no puede guardarla para usar sin conexión.';
 </script><script src="../assets/volver.js" defer></script>
+<script src="../biblioteca/nube.js"></script>
+<script src="nube-entreno.js"></script>
+<script>
+(function(){
+  var N=window.ENTRENO_NUBE, a=document.querySelector('#nube-est span');
+  if(!N) return;
+  N.alCambiar(function(e){
+    if(!N.cfg()){ a.textContent='Activa el guardado online'; return; }
+    a.textContent= e.e==='ok'? 'Guardado online' : e.e==='guardando'? 'Guardando…' : e.e==='red'? 'Sin conexión: se guardará después' : 'No se guarda online: toca para ver por qué';
+    // con todo ya online, el aviso de la copia solo importa si hay fotos (no se suben)
+    if(e.e==='ok') EN.fotos.count().then(function(n){ if(!n) document.getElementById('bk').hidden=true; });
+  });
+})();
+</script>
 </body></html>

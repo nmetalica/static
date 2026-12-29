@@ -5,6 +5,7 @@
   var S = EN.get(EN.K.rut, {}) || {}, MED = EN.get(EN.K.med, {}) || {}, LOG = (EN.get(EN.K.log, []) || []).filter(function (l) { return l.p !== 'golf'; });
   var PER = EN.get(EN.K.perfil, {}) || {}, NOT = EN.get(EN.K.notas, {}) || {};
   if (!NOT.pts) NOT.pts = {};
+  function releeNotas() { NOT = EN.get(EN.K.notas, {}) || {}; if (!NOT.pts) NOT.pts = {}; }
   function toast(t) { var e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('on'); }, 2400); }
   var num = EN.num;
   function name() { return (PER.nombre || '').trim() || 'Emilio'; }
@@ -124,12 +125,12 @@
       var on = !!NOT.pts[p[0]];
       return '<li class="' + (on ? '' : 'off') + '"><input type="checkbox" id="pt-' + p[0] + '"' + (on ? ' checked' : '') + '><label for="pt-' + p[0] + '">' + esc(p[1]) + '</label></li>';
     }).join('');
-    $$('#pts input').forEach(function (i) { i.addEventListener('change', function () { var id = i.id.slice(3); if (i.checked) NOT.pts[id] = 1; else delete NOT.pts[id]; i.closest('li').classList.toggle('off', !i.checked); EN.set(EN.K.notas, NOT); }); });
+    $$('#pts input').forEach(function (i) { i.addEventListener('change', function () { var id = i.id.slice(3); releeNotas(); if (i.checked) NOT.pts[id] = 1; else delete NOT.pts[id]; i.closest('li').classList.toggle('off', !i.checked); EN.set(EN.K.notas, NOT); }); });
   }
   $('#notas').value = NOT.texto || '';
-  $('#notas').addEventListener('input', function () { NOT.texto = this.value; EN.set(EN.K.notas, NOT); });
+  $('#notas').addEventListener('input', function () { releeNotas(); NOT.texto = this.value; EN.set(EN.K.notas, NOT); });
   $('#nombre').value = PER.nombre || '';
-  $('#nombre').addEventListener('input', function () { PER.nombre = this.value; EN.set(EN.K.perfil, PER); $('#psub').textContent = name() + ' · ' + new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); });
+  $('#nombre').addEventListener('input', function () { PER = EN.get(EN.K.perfil, {}) || {}; PER.nombre = this.value; EN.set(EN.K.perfil, PER); $('#psub').textContent = name() + ' · ' + new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); });
 
   /* ---------- texto para enviar ---------- */
   function buildText() {
