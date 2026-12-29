@@ -62,14 +62,14 @@
     var any = FIELDS.some(function (k) { return e[k] != null; });
     if (!any) { toast('Escribe al menos un dato'); return; }
     if (e.grasa != null && (e.grasa < 3 || e.grasa > 70)) { toast('Revisa la grasa: ¿es un %?'); return; }
-    MED[f] = e; EN.set(EN.K.med, MED); EN.persist();
+    MED = EN.get(EN.K.med, {}) || {}; MED[f] = e; EN.set(EN.K.med, MED); EN.persist();
     toast('Medición guardada'); fillForm(EN.today()); renderMed();
   });
   $('#m-del').addEventListener('click', function () {
     var b = this;
     if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '¿Seguro? Toca otra vez'; setTimeout(function () { delete b.dataset.sure; b.innerHTML = ic('trash-2') + 'Borrar'; }, 3000); return; }
     delete b.dataset.sure; b.innerHTML = ic('trash-2') + 'Borrar';
-    delete MED[$('#m-fecha').value]; EN.set(EN.K.med, MED); toast('Medición borrada'); fillForm(EN.today()); renderMed();
+    MED = EN.get(EN.K.med, {}) || {}; delete MED[$('#m-fecha').value]; EN.set(EN.K.med, MED); toast('Medición borrada'); fillForm(EN.today()); renderMed();
   });
 
   /* ---- gráficas pequeñas ---- */

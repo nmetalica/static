@@ -29,10 +29,36 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
   <header class="top">
     <a class="back" href="./"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>Inicio</a>
     <h1>Copia de seguridad</h1>
-    <p>Todo lo que apuntas se guarda solo en este móvil. Aquí lo guardas en un archivo para no perderlo o pasarlo a otro móvil.</p>
+    <p>Lo que apuntas se guarda en este móvil. Para no perderlo, actívalo online o guárdalo en un archivo.</p>
   </header>
 
   <noscript><p class="nojs">Esta página necesita JavaScript. Ábrela desde la app instalada o con Chrome o Safari.</p></noscript>
+
+  <section class="card" aria-labelledby="h-nube" id="online">
+    <h2 id="h-nube"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>Guardado online</h2>
+    <p class="note" id="nube-estado" role="status"><span>Comprobando…</span></p>
+    <div id="nube-no" class="res" hidden>
+      <p class="sub">Tus series, pesos, medidas, notas y golf se guardan solos en un repositorio privado tuyo de GitHub, el mismo de la biblioteca.</p>
+      <ol class="steps">
+        <li><a href="https://github.com/new?name=mis-datos&amp;visibility=private" target="_blank" rel="noopener">Crea el repositorio privado</a> (si ya lo tienes para la biblioteca, sáltalo).</li>
+        <li><a href="https://github.com/settings/personal-access-tokens/new?name=Entreno&amp;description=Guardar+mi+entreno&amp;expires_in=none&amp;contents=write" target="_blank" rel="noopener">Crea una clave</a>: en «Repository access» elige «Only select repositories» y marca ese repositorio, con «Contents: Read and write».</li>
+        <li>Pégala aquí. Vale también la que creaste para la biblioteca.</li>
+      </ol>
+      <form id="nube-form" class="res" autocomplete="off">
+        <label class="fld"><span>Repositorio</span><input id="nube-repo" type="text" value="nmetalica/mis-datos" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label class="fld"><span>Clave</span><input id="nube-token" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…"></label>
+        <button type="submit" class="btn pri">Conectar y guardar</button>
+      </form>
+    </div>
+    <div id="nube-si" class="res" hidden>
+      <p class="sub">Conectado a <b id="nube-cual"></b>, archivo <b>entreno.json</b>. Se guarda solo mientras usas la app.</p>
+      <div class="row">
+        <button type="button" class="btn pri grow" id="nube-ahora">Guardar ahora</button>
+        <button type="button" class="btn grow" id="nube-quitar">Quitar la clave</button>
+      </div>
+    </div>
+    <p class="sub">No se suben las fotos, los vídeos, los análisis de GolfKit ni su PIN. Usa un repositorio por persona: si dos móviles conectan el mismo, los datos se mezclan.</p>
+  </section>
 
   <section class="card" aria-labelledby="h-now">
     <h2 id="h-now"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3" /> <path d="M3 5V19A9 3 0 0 0 21 19V5" /> <path d="M3 12A9 3 0 0 0 21 12" /></svg>Ahora en este móvil</h2>
@@ -67,7 +93,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
       <li>Siempre antes de cambiar de móvil, borrar datos del navegador o desinstalar la app.</li>
       <li>En el móvil nuevo: abre la web, instala el icono y aquí pulsa «Elegir archivo de copia».</li>
     </ol>
-    <p class="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></svg><span>Cada móvil guarda lo suyo: si entráis los dos desde el mismo teléfono se mezclan los datos, y si cada uno usa el suyo, cada copia es de su móvil.</span></p>
+    <p class="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></svg><span>Cada copia es de su móvil. Si entráis los dos desde el mismo teléfono, los datos se mezclan.</span></p>
   </section>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -183,6 +209,38 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
     try{ localStorage.removeItem('entreno-deshacer'); }catch(e){}
     paint(); $('#impres').innerHTML='<span class="note">'+EN.ic('info')+'<span>Deshecho. Las fotos añadidas se conservan.</span></span>';
   }
+})();
+</script>
+<script src="../biblioteca/nube.js"></script>
+<script src="nube-entreno.js"></script>
+<script>
+(function(){
+  var N=window.ENTRENO_NUBE, $=EN.$, chip=$('#nube-estado');
+  function pinta(e){
+    var c=N.cfg(), t=N.hecho(), hora=t? new Date(t).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+    $('#nube-no').hidden=!!c; $('#nube-si').hidden=!c;
+    if(c) $('#nube-cual').textContent=c.repo;
+    chip.className='note'+(e.e==='ok'?' ok':e.e==='error'?' warn':'');
+    chip.firstChild.textContent= !c? (e.msg||'Sin activar: tus datos solo están en este móvil.')
+      : e.e==='ok'? 'Guardado online · '+hora
+      : e.e==='guardando'? 'Guardando…'
+      : e.e==='red'? 'Sin conexión: se guardará después.'
+      : e.e==='error'? 'No se ha guardado: '+e.msg
+      : 'Conectado.';
+  }
+  N.alCambiar(pinta);
+  $('#nube-form').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var repo=$('#nube-repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''), token=$('#nube-token').value.trim(), b=this.querySelector('button');
+    if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){ pinta({e:'sin',msg:'Escribe el repositorio como usuario/nombre.'}); return; }
+    if(!/^[\x21-\x7e]+$/.test(token)){ pinta({e:'sin',msg:'Pega la clave tal como la da GitHub.'}); return; }
+    b.disabled=true; chip.firstChild.textContent='Conectando…';
+    N.conectar(repo,token).then(function(){ $('#nube-token').value=''; },function(e){ pinta({e:'sin',msg:e.message}); chip.className='note warn'; }).then(function(){ b.disabled=false; });
+  });
+  $('#nube-ahora').addEventListener('click',function(){ N.ahora(); });
+  $('#nube-quitar').addEventListener('click',function(){
+    if(confirm('¿Quitar la clave de este móvil? La biblioteca también dejará de guardar online. Tus datos siguen aquí y en GitHub.')) N.desconectar();
+  });
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>

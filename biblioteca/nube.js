@@ -1,4 +1,5 @@
-/* Guardado en un repositorio PRIVADO de GitHub: un solo archivo, biblioteca.json.
+/* Guardado en un repositorio PRIVADO de GitHub: biblioteca.json (el entreno usa el mismo cliente
+   para entreno.json).
    La clave se queda en este navegador y solo se envía a api.github.com. No toca la página. */
 (function (root) {
   'use strict';
@@ -8,7 +9,8 @@
   function aBase64(s) { var b = new TextEncoder().encode(s), r = '', i; for (i = 0; i < b.length; i += 8192) r += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(r); }
   function deBase64(s) { var r = atob(s.replace(/\s/g, '')), b = new Uint8Array(r.length), i; for (i = 0; i < r.length; i++) b[i] = r.charCodeAt(i); return new TextDecoder().decode(b); }
 
-  function cliente(cfg, traer) {
+  function cliente(cfg, traer, opc) {
+    var archivo = (opc && opc.archivo) || ARCHIVO, mensaje = (opc && opc.mensaje) || 'Biblioteca: guardar avance';
     traer = traer || function (u, o) { return fetch(u, o); };
     function pide(ruta, opciones) {
       var o = opciones || {};
@@ -32,28 +34,28 @@
           if (!r.ok) throw otro(r);
           return r.json();
         }).then(function (d) {
-          if (d.private !== true) throw fallo('publico', 'Ese repositorio es público y cualquiera vería tus opiniones. Elige uno privado.');
+          if (d.private !== true) throw fallo('publico', 'Ese repositorio es público y cualquiera vería tus datos. Elige uno privado.');
           return true;
         });
       },
       // { datos, sha }. Sin archivo todavía: los dos a null.
       leer: function () {
-        return pide('/contents/' + ARCHIVO).then(function (r) {
+        return pide('/contents/' + archivo).then(function (r) {
           if (r.status === 404) return { datos: null, sha: null };
           if (!r.ok) throw otro(r);
           return r.json().then(function (d) {
             var datos;
             try { if (d.encoding !== 'base64') throw 0; datos = JSON.parse(deBase64(d.content)); } catch (e) { datos = null; }
             // Nunca escribir encima de algo que no se entiende.
-            if (!datos || typeof datos !== 'object' || datos.v !== 1) throw fallo('archivo', 'No entiendo el archivo biblioteca.json del repositorio. No lo he tocado.');
+            if (!datos || typeof datos !== 'object' || datos.v !== 1) throw fallo('archivo', 'No entiendo el archivo ' + archivo + ' del repositorio. No lo he tocado.');
             return { datos: datos, sha: d.sha };
           });
         });
       },
       escribir: function (datos, sha) {
-        var cuerpo = { message: 'Biblioteca: guardar avance', content: aBase64(JSON.stringify(datos, null, 1)) };
+        var cuerpo = { message: mensaje, content: aBase64(JSON.stringify(datos, null, 1)) };
         if (sha) cuerpo.sha = sha;
-        return pide('/contents/' + ARCHIVO, { method: 'PUT', body: JSON.stringify(cuerpo) }).then(function (r) {
+        return pide('/contents/' + archivo, { method: 'PUT', body: JSON.stringify(cuerpo) }).then(function (r) {
           if (r.status === 409 || r.status === 422) throw fallo('conflicto', 'El archivo cambió mientras guardaba.');
           if (r.status === 404) throw fallo('permiso', 'La clave no puede escribir: necesita «Contents: Read and write» en ese repositorio.');
           if (!r.ok) throw otro(r);
