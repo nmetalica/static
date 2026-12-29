@@ -379,7 +379,9 @@
   /* =============== arranque =============== */
   if (GOLF) {
     document.title = 'Entreno de golf';
-    $('#g-h1').textContent = 'Gimnasio para golf';
+    document.body.classList.add('golf');
+    $$('meta[name=theme-color]').forEach(function (m) { m.content = /dark/.test(m.media) ? '#07140c' : '#eaf3e0'; });
+    $('#g-h1').innerHTML = window.GI('bandera', 34) + 'Gimnasio para golf';
     $('#g-intro').textContent = '8 semanas, 3 sesiones: rotación, cadera, espalda y muñecas. Marcas la serie y corre el descanso.';
     $('#g-foot').innerHTML = 'La práctica en campo y el vídeo del swing están en <a href="golf.html">Campo y Driving Range</a>.';
     $('#f-track').hidden = true; $('#f-golf').hidden = false;

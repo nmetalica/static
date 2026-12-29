@@ -54,7 +54,11 @@
     { k: 'corto', n: 'Juego corto', d: [['Toalla a 20 m', 'Chips a una toalla: cuenta cuántos de 10 caen encima. Cambia la distancia a 10 y 30 m.'], ['Reloj', 'Con el wedge, subidas hasta las 7, 9 y 10 del reloj: anota la distancia de cada una.']] },
     { k: 'putt', n: 'Putt', d: [['Puerta', 'Dos tees algo más anchos que la cabeza del putter. 20 bolas sin tocarlos.'], ['Escalera', 'Putts a 3, 6 y 9 m intentando dejar la bola en un radio de 60 cm.']] }
   ];
-  function hand(s) { return cfg.mano === 'left' ? s.replace(/\{I\}/g, 'a la derecha').replace(/\{D\}/g, 'a la izquierda') : s.replace(/\{I\}/g, 'a la izquierda').replace(/\{D\}/g, 'a la derecha'); }
+  function hand(s) {
+    var zurdo = cfg.mano === 'left';
+    return s.replace(/\{I\}/g, zurdo ? 'a la derecha' : 'a la izquierda').replace(/\{D\}/g, zurdo ? 'a la izquierda' : 'a la derecha')
+      .replace(/(^|\s)(a|hacia) a la /g, '$1$2 la ');      // «hacia {I}» no debe dar «hacia a la izquierda»
+  }
   var draft = EN.get('golfsesion', {}) || {};          // sesión a medias (no entra en las copias)
   draft.bolas = draft.bolas || 0;
   function keepDraft() { EN.set('golfsesion', draft); }
@@ -63,15 +67,20 @@
     var f = FOCOS.filter(function (x) { return x.k === $('#foco').value; })[0] || FOCOS[0];
     $('#drills').innerHTML = f.d.map(function (d) { return '<div class="drill"><b>' + esc(d[0]) + '</b><span class="sub">' + esc(hand(d[1])) + '</span></div>'; }).join('');
   }
-  function paintBolas() { $('#bolas').innerHTML = draft.bolas + ' <small>bolas</small>'; }
+  function paintBolas() {
+    $('#bolas').innerHTML = draft.bolas + ' <small>bolas</small>';
+    $('#cesta').innerHTML = new Array(Math.min(draft.bolas, 60) + 1).join('<i></i>');
+    var f = FOCOS.filter(function (x) { return x.k === $('#foco').value; })[0];
+    $('#rotulo').textContent = (draft.lugar === 'campo' ? 'Campo' : 'Driving Range') + (f ? ' · ' + f.n : '');
+  }
   function paintVal() {
     chips($('#val'), [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5']], function (v) { return +v === draft.val; }, function (v) { draft.val = +v; keepDraft(); paintVal(); });
   }
   $('#foco').value = draft.foco || 'base';
   $('#lug-' + (draft.lugar === 'campo' ? 'campo' : 'range')).checked = true;
   $('#ses-nota').value = draft.nota || '';
-  $('#foco').addEventListener('change', function () { draft.foco = this.value; keepDraft(); paintDrills(); });
-  ['range', 'campo'].forEach(function (k) { $('#lug-' + k).addEventListener('change', function () { draft.lugar = k; keepDraft(); }); });
+  $('#foco').addEventListener('change', function () { draft.foco = this.value; keepDraft(); paintDrills(); paintBolas(); });
+  ['range', 'campo'].forEach(function (k) { $('#lug-' + k).addEventListener('change', function () { draft.lugar = k; keepDraft(); paintBolas(); }); });
   $('#ses-nota').addEventListener('input', function () { draft.nota = this.value; keepDraft(); });
   $$('[data-add]').forEach(function (b) { b.addEventListener('click', function () {
     if (!draft.ini) draft.ini = Date.now();
@@ -132,7 +141,8 @@
         izq: all.filter(function (t) { return t.dir === 'izq'; }).length, der: all.filter(function (t) { return t.dir === 'der'; }).length };
     });
   }
-  G.stats = stats; G.show = show;
+  G.stats = stats; G.show = show; G.toM = toM;
+  G.addTiro = function (rec) { add('tiros', rec); };
 
   function paintPalos() {
     var b = bag();
@@ -143,15 +153,34 @@
     $$('.u').forEach(function (u) { u.textContent = '(' + (cfg.unidad === 'yd' ? 'yardas' : 'metros') + ')'; });
     paintStats(); paintQue(); paintTiros(); paintBolsa();
   }
+  /* ---------- el campo visto desde arriba ---------- */
   function paintStats() {
-    var S = stats(), withData = S.filter(function (s) { return s.med != null; }), max = Math.max.apply(null, withData.map(function (s) { return s.med; }).concat([1]));
-    $('#bars').innerHTML = withData.length ? withData.map(function (s) {
-      var up = S[S.indexOf(s) - 1], gap = up && up.med != null ? up.med - s.med : null, bad = gap != null && (gap < 5 || gap > 18);   // solo entre palos seguidos de la bolsa
-      return '<div class="bar' + (bad ? ' warn' : '') + '"' + (bad ? ' title="Hueco de ' + show(gap) + ' con el anterior"' : '') + '><span>' + esc(s.n) + '</span><span><i style="width:' + Math.max(4, s.med / max * 100).toFixed(0) + '%"></i></span><span>' + show(s.med) + ' ' + cfg.unidad + '</span></div>';
-    }).join('') : '<p class="sub">Anota unos cuantos golpes y aquí verás cuánto haces con cada palo.</p>';
-    $('#tabla').innerHTML = withData.length ? '<thead><tr><th>Palo</th><th>Golpes</th><th>Mín.</th><th>Mediana</th><th>Máx.</th><th title="Izquierda / derecha">I/D</th></tr></thead><tbody>' + withData.map(function (s) {
+    var S = stats(), con = S.filter(function (s) { return s.med != null; }), u = cfg.unidad;
+    var M = window.GOLF_MAPA.mapa(con.map(function (s) { return { k: s.k, d: show(s.med), izq: s.izq, der: s.der, total: s.total }; }));
+    var box = $('#mapa');
+    box.innerHTML = '<i class="calle"></i><i class="elgreen"></i><i class="arena"></i><i class="agua"></i><i class="eltee"></i>' +
+      M.arcos.map(function (a) { return '<i class="arco" style="top:' + a.y + 'px"><span>' + a.d + ' ' + u + '</span></i>'; }).join('') +
+      M.items.map(function (b) {
+        var d = con.filter(function (s) { return s.k === b.k; })[0];
+        return '<button type="button" class="bola" data-k="' + b.k + '" style="left:' + b.x + '%;top:' + b.y + 'px" aria-pressed="' + (b.k === pick.palo) + '" aria-label="' + esc(d.n) + ', ' + show(d.med) + ' ' + u + '"><span class="p"></span><span class="n">' + esc(d.n) + '</span></button>';
+      }).join('') +
+      (con.length ? '' : '<p class="vacio">Anota golpes y aquí caerán tus bolas.</p>');
+    $$('.bola', box).forEach(function (b) { b.addEventListener('click', function () { pick.palo = b.dataset.k; paintPalos(); }); });
+    paintFicha(S);
+    $('#tabla').innerHTML = con.length ? '<thead><tr><th>Palo</th><th>Golpes</th><th>Mín.</th><th>Mediana</th><th>Máx.</th><th title="Izquierda / derecha">I/D</th></tr></thead><tbody>' + con.map(function (s) {
       return '<tr><td><b>' + esc(s.n) + '</b></td><td>' + s.good + (s.total > s.good ? ' <span class="dn">+' + (s.total - s.good) + '</span>' : '') + '</td><td>' + show(s.min) + '</td><td><b>' + show(s.med) + '</b></td><td>' + show(s.max) + '</td><td>' + s.izq + '/' + s.der + '</td></tr>';
     }).join('') + '</tbody>' : '';
+  }
+  function paintFicha(S) {
+    var i = -1; S.forEach(function (s, n) { if (s.k === pick.palo) i = n; });
+    var s = S[i], o = $('#ficha'), u = cfg.unidad;
+    if (!s) { o.innerHTML = ''; return; }
+    if (s.med == null) { o.innerHTML = '<div class="fila"><b>' + esc(s.n) + '</b><span class="sub">sin golpes anotados</span></div>'; return; }
+    var rec = s.total - s.izq - s.der, up = S[i - 1], gap = up && up.med != null ? up.med - s.med : null;
+    o.innerHTML = '<div class="fila"><b>' + esc(s.n) + '</b><span class="sub">' + show(s.min) + '–' + show(s.max) + ' ' + u + '</span><span class="dist">' + show(s.med) + ' ' + u + '</span></div>' +
+      '<div class="lados" aria-hidden="true"><i style="flex:' + s.izq + ';background:var(--sand)"></i><i style="flex:' + rec + ';background:var(--a)"></i><i style="flex:' + s.der + ';background:var(--water)"></i></div>' +
+      '<div class="fila sub"><span>Izquierda ' + s.izq + '</span><span>Recta ' + rec + '</span><span>Derecha ' + s.der + '</span></div>' +
+      (gap != null && (gap < 5 || gap > 18) ? '<p class="note warn">Hueco de ' + show(gap) + ' ' + u + ' con ' + esc(up.n) + (gap < 5 ? ': casi hacen lo mismo.' : ': te falta un golpe intermedio.') + '</p>' : '');
   }
   function paintQue() {
     var v = EN.num($('#obj').value), o = $('#que');
@@ -167,7 +196,7 @@
     var v = list('tiros').slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 10), box = $('#tiros-list');
     var D = { izq: 'izquierda', rec: 'recta', der: 'derecha' }, C = { bien: 'bueno', reg: 'regular', mal: 'malo' };
     box.innerHTML = v.length ? v.map(function (t) {
-      return '<li><span><b>' + esc(G.clubName(t.palo)) + ' · ' + show(t.m) + ' ' + cfg.unidad + '</b><small>' + when(t.ts) + ' · ' + D[t.dir] + ' · ' + C[t.cal] + (t.src === 'gps' ? ' · GPS' : '') + '</small></span>' + delBtn('tiros', t.id, 'golpe') + '</li>';
+      return '<li><span><b>' + esc(G.clubName(t.palo)) + ' · ' + show(t.m) + ' ' + cfg.unidad + '</b><small>' + when(t.ts) + ' · ' + D[t.dir] + ' · ' + C[t.cal] + (t.src === 'gps' ? ' · GPS' : t.src === 'bandera' ? ' · bandera' : '') + '</small></span>' + delBtn('tiros', t.id, 'golpe') + '</li>';
     }).join('') : '<li><span class="sub">Aún no hay golpes.</span></li>';
     bindDel(box, paintPalos);
   }
@@ -253,13 +282,31 @@
     var ok = v.filter(function (g) { return g.ok; }).length;
     return v.length ? ok + ' de ' + v.length + ' (' + Math.round(ok / v.length * 100) + ' %)' : 'sin intentos';
   }
+  // Trayectorias en un cuadro de 44 × 70: draw y fade vistas desde arriba; el resto, de lado.
+  var PATHS = {
+    draw: ['M20 66 C 34 48, 40 24, 18 8', 18, 8, 1], fade: ['M20 66 C 6 48, 0 24, 22 8', 22, 8, 1],
+    punch: ['M4 62 C 16 46, 28 44, 40 56', 40, 56], alto: ['M4 62 C 10 2, 30 2, 38 56', 38, 56], trescuartos: ['M4 62 C 14 14, 30 12, 38 56', 38, 56],
+    pitch: ['M4 62 C 14 22, 30 20, 34 58', 34, 58], chip: ['M4 62 C 8 48, 16 48, 20 60 L 40 62', 40, 62], bunker: ['M8 62 C 14 30, 26 24, 36 46', 36, 46],
+    lob: ['M8 62 C 8 -8, 30 -8, 30 54', 30, 54], rough: ['M4 62 C 14 34, 28 32, 40 58', 40, 58], cuesta: ['M4 66 C 14 20, 28 14, 40 42', 40, 42], putt: ['M8 66 C 8 44, 14 28, 30 12', 30, 12, 1]
+  };
+  function miniSvg(k) {
+    var p = PATHS[k], flip = cfg.mano === 'left' && (k === 'draw' || k === 'fade');
+    return '<span class="mini"><em>' + (p[3] ? 'desde arriba' : 'de lado') + '</em><svg viewBox="0 0 44 70" aria-hidden="true"' + (flip ? ' style="transform:scaleX(-1)"' : '') + '><path d="' + p[0] + '" fill="none" stroke="var(--trazo)" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round"/><circle cx="' + p[1] + '" cy="' + p[2] + '" r="3" fill="#fff"/></svg></span>';
+  }
+  var abierto = null;
   function paintLibro() {
-    var box = $('#libro');
-    var open = $$('details[open]', box).map(function (d) { return d.dataset.k; });
-    box.innerHTML = SHOTS.map(function (s) {
-      return '<details class="fold" data-k="' + s.k + '"' + (open.indexOf(s.k) > -1 ? ' open' : '') + '><summary>' + esc(s.n) + '<span class="shot-meta">' + okRate(s.k) + '</span></summary><div><p>' + esc(hand(s.d)) + '</p><p class="sub"><b>Error típico:</b> ' + esc(hand(s.e)) + '</p><div class="row"><button type="button" class="btn ok sm grow" data-shot="' + s.k + '" data-ok="1">Me salió</button><button type="button" class="btn sm grow" data-shot="' + s.k + '" data-ok="0">No salió</button></div></div></details>';
-    }).join('');
-    $$('[data-shot]', box).forEach(function (b) { b.addEventListener('click', function () { add('golpes', { golpe: b.dataset.shot, ok: b.dataset.ok === '1' }); EN.buzz(20); paintGolpes(); }); });
+    var box = $('#libro'), sel = SHOTS.map(function (s) { return s.k; }).indexOf(abierto);
+    var det = '';
+    if (sel > -1) {
+      var x = SHOTS[sel];
+      det = '<div class="shot-det" id="det"><b>' + esc(x.n) + '</b><p>' + esc(hand(x.d)) + '</p><p class="sub"><b>Error típico:</b> ' + esc(hand(x.e)) + '</p><div class="row"><button type="button" class="btn ok sm grow" data-ok="1">Me salió</button><button type="button" class="btn sm grow" data-ok="0">No salió</button></div></div>';
+    }
+    var after = sel < 0 ? -1 : Math.min(SHOTS.length - 1, sel | 1);      // el detalle va al final de su fila
+    box.innerHTML = '<div class="shots">' + SHOTS.map(function (s, i) {
+      return '<button type="button" class="shot" data-k="' + s.k + '" aria-expanded="' + (s.k === abierto) + '">' + miniSvg(s.k) + '<span class="txt"><b>' + esc(s.n) + '</b><small>' + okRate(s.k) + '</small></span></button>' + (i === after ? det : '');
+    }).join('') + '</div>';
+    $$('.shot', box).forEach(function (b) { b.addEventListener('click', function () { abierto = abierto === b.dataset.k ? null : b.dataset.k; paintLibro(); }); });
+    $$('#det [data-ok]', box).forEach(function (b) { b.addEventListener('click', function () { add('golpes', { golpe: abierto, ok: b.dataset.ok === '1' }); EN.buzz(20); paintGolpes(); }); });
   }
   var reto = null;
   function newReto() {
