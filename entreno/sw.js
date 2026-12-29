@@ -1,6 +1,6 @@
 // Guarda la app en el móvil para usarla sin conexión. Cambia VERSION al actualizar los archivos.
-const VERSION = 'v5-2026-12-29';
-const FILES = ['./', 'index.html', 'rutina.html', 'comidas.html', 'guiado.html', 'golf.html', 'golf.js', 'golf-swing.js', 'golf-plan.js', 'ultimo.js', 'golf-puente-worker.js', 'medidas.html', 'resumen.html', 'copia.html', 'app.css', 'store.js', 'icons.js', 'plan.js', 'figs.js', 'guiado.js', 'medidas.js', 'resumen.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png'];
+const VERSION = 'v6-2026-12-29';
+const FILES = ['./', 'index.html', 'rutina.html', 'comidas.html', 'guiado.html', 'golf.html', 'golf.js', 'golf-swing.js', 'golf-trazador.js', 'golf-plan.js', 'ultimo.js', 'golf-puente-worker.js', 'medidas.html', 'resumen.html', 'copia.html', 'app.css', 'store.js', 'icons.js', 'plan.js', 'figs.js', 'guiado.js', 'medidas.js', 'resumen.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

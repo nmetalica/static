@@ -132,7 +132,8 @@
         izq: all.filter(function (t) { return t.dir === 'izq'; }).length, der: all.filter(function (t) { return t.dir === 'der'; }).length };
     });
   }
-  G.stats = stats; G.show = show;
+  G.stats = stats; G.show = show; G.toM = toM;
+  G.addTiro = function (rec) { add('tiros', rec); };
 
   function paintPalos() {
     var b = bag();
@@ -167,7 +168,7 @@
     var v = list('tiros').slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 10), box = $('#tiros-list');
     var D = { izq: 'izquierda', rec: 'recta', der: 'derecha' }, C = { bien: 'bueno', reg: 'regular', mal: 'malo' };
     box.innerHTML = v.length ? v.map(function (t) {
-      return '<li><span><b>' + esc(G.clubName(t.palo)) + ' · ' + show(t.m) + ' ' + cfg.unidad + '</b><small>' + when(t.ts) + ' · ' + D[t.dir] + ' · ' + C[t.cal] + (t.src === 'gps' ? ' · GPS' : '') + '</small></span>' + delBtn('tiros', t.id, 'golpe') + '</li>';
+      return '<li><span><b>' + esc(G.clubName(t.palo)) + ' · ' + show(t.m) + ' ' + cfg.unidad + '</b><small>' + when(t.ts) + ' · ' + D[t.dir] + ' · ' + C[t.cal] + (t.src === 'gps' ? ' · GPS' : t.src === 'bandera' ? ' · bandera' : '') + '</small></span>' + delBtn('tiros', t.id, 'golpe') + '</li>';
     }).join('') : '<li><span class="sub">Aún no hay golpes.</span></li>';
     bindDel(box, paintPalos);
   }

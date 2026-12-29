@@ -1,4 +1,5 @@
-/* Mi swing: grabar, revisar a cámara lenta y analizar con GolfKit a través del puente (golf-puente-worker.js).
+/* Mi swing: grabar, revisar a cámara lenta, medir la distancia (trazador de bola de GolfKit, dibujado con
+   golf-trazador.js) y analizar el swing con GolfKit a través del puente (golf-puente-worker.js).
    Los vídeos se quedan en IndexedDB de este móvil. El puente, el PIN y los resultados NO entran en las
    copias de seguridad; los resultados se borran solos a los 6 meses (condiciones de GolfKit, 5.7). */
 (function () {
@@ -20,14 +21,17 @@
     '<p class="sub">Un solo swing por vídeo, cuerpo entero y palo a la vista, móvil quieto (trípode o apoyado). Se guarda solo en este móvil.</p></section>' +
 
     '<section class="card" id="viewer" hidden aria-labelledby="h-vi"><h2 id="h-vi">Revisar</h2><p class="sub" id="vi-meta"></p>' +
-    '<div class="stage"><video id="vi" playsinline muted preload="auto"></video><canvas id="ink"></canvas></div>' +
+    '<div class="stage"><div class="fit"><video id="vi" playsinline muted preload="auto"></video><canvas id="trace"></canvas><canvas id="ink"></canvas></div></div>' +
     '<input type="range" class="vrange" id="vi-seek" min="0" max="1000" value="0" aria-label="Momento del vídeo">' +
     '<div class="tri"><button type="button" class="btn" id="vi-back">◀ fotograma</button><button type="button" class="btn pri" id="vi-play">Reproducir</button><button type="button" class="btn" id="vi-fwd">fotograma ▶</button></div>' +
     '<div class="chips" id="vi-speed" role="group" aria-label="Velocidad"></div>' +
     '<div class="row"><button type="button" class="btn sm grow" id="vi-draw" aria-pressed="false">Dibujar líneas</button><button type="button" class="btn sm grow" id="vi-clear">Borrar líneas</button></div>' +
     '<details class="fold"><summary>Revísalo tú (gratis)</summary><div id="self"></div></details>' +
     '<div class="row"><button type="button" class="btn grow" id="vi-share">Guardar o compartir</button><button type="button" class="btn danger" id="vi-del">Borrar vídeo</button></div>' +
-    '<button type="button" class="btn ok" id="vi-analyze">Analizar con GolfKit</button></section>' +
+    '<button type="button" class="btn pri" id="vi-trace"></button>' +
+    '<p class="sub">Para medir la distancia: al aire libre y grabado desde atrás, viendo salir la bola.</p>' +
+    '<div id="trace-box" class="pane" aria-live="polite"></div>' +
+    '<button type="button" class="btn ok" id="vi-analyze">Analizar el swing con GolfKit</button></section>' +
 
     '<section class="card" id="job" hidden aria-labelledby="h-jo"><h2 id="h-jo">Análisis</h2><div id="job-body" class="pane" aria-live="polite"></div></section>' +
 
@@ -35,7 +39,7 @@
     '<section class="card" aria-labelledby="h-an"><h2 id="h-an">Mis análisis</h2><ul class="list" id="anas"></ul></section>' +
 
     '<section class="card" aria-labelledby="h-gk"><h2 id="h-gk">Conectar con GolfKit</h2>' +
-    '<p class="sub">Tu clave de GolfKit no se escribe aquí: se guarda en un puente privado tuyo en Cloudflare (gratis). Solo hay que montarlo una vez. Cada análisis gasta de tu saldo GolfKit unos $0,06 hasta el 10 de enero de 2027 y unos $0,51 desde el 11.</p>' +
+    '<p class="sub">Tu clave de GolfKit no se escribe aquí: se guarda en un puente privado tuyo en Cloudflare (gratis). Solo hay que montarlo una vez. De tu saldo GolfKit, medir un golpe gasta unos $0,01 y analizar el swing unos $0,06 hasta el 10 de enero de 2027; desde el 11, unos $0,10 y $0,51.</p>' +
     '<label class="fld"><span>Dirección del puente</span><input id="gk-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://….workers.dev"></label>' +
     '<label class="fld"><span>PIN del puente (APP_PIN)</span><input id="gk-pin" type="password" autocomplete="current-password"></label>' +
     '<div class="row"><button type="button" class="btn pri grow" id="gk-test">Guardar y probar</button></div><p id="gk-st" class="sub" role="status"></p>' +
@@ -160,6 +164,7 @@
   /* =============== lista =============== */
   function paintVids() {
     vids.all().then(function (all) {
+      all.forEach(expire);
       all.sort(function (a, b) { return b.ts - a.ts; });
       $('#vids').innerHTML = all.length ? all.map(function (v) {
         return '<li><span><b>' + esc(G.clubName(v.club)) + ' · ' + (VIEW[v.view] || '') + '</b><small>' + when(v.ts) + ' · ' + fmt(v.blob.size / 1048576) + ' MB</small></span><button type="button" class="btn sm" data-open="' + esc(v.id) + '">Ver</button></li>';
@@ -177,12 +182,12 @@
   };
   function openViewer(v) {
     if (!v) return;
-    cur = v; if (url) URL.revokeObjectURL(url);
+    stopTrace(); cur = v; if (url) URL.revokeObjectURL(url);
     url = URL.createObjectURL(v.blob); vi.src = url; vi.load(); vi.playbackRate = speed;
     $('#viewer').hidden = false; $('#vi-play').textContent = 'Reproducir'; $('#vi-seek').value = 0;
     $('#vi-meta').textContent = G.clubName(v.club) + ' · ' + (VIEW[v.view] || '') + ' · ' + when(v.ts);
     $('#self').innerHTML = (SELF[v.view] || []).map(function (t, i) { return '<label class="chk"><input type="checkbox" id="s' + i + '"><span>' + esc(t) + '</span></label>'; }).join('');
-    paintSpeed(); setDraw(false); $('#viewer').scrollIntoView({ block: 'start' });
+    paintSpeed(); setDraw(false); showTrace(v); $('#viewer').scrollIntoView({ block: 'start' });
   }
   function paintSpeed() {
     $('#vi-speed').innerHTML = [[1, 'Normal'], [.5, '½'], [.25, '¼'], [.125, '⅛']].map(function (s) { return '<button type="button" class="chip" data-s="' + s[0] + '" aria-pressed="' + (speed === s[0]) + '">' + s[1] + '</button>'; }).join('');
@@ -239,7 +244,7 @@
     var b = this; if (!cur) return;
     if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '¿Seguro?'; setTimeout(function () { delete b.dataset.sure; b.textContent = 'Borrar vídeo'; }, 3000); return; }
     delete b.dataset.sure; b.textContent = 'Borrar vídeo';
-    vids.del(cur.id).then(function () { vi.removeAttribute('src'); vi.load(); $('#viewer').hidden = true; cur = null; paintVids(); });
+    stopTrace(); vids.del(cur.id).then(function () { vi.removeAttribute('src'); vi.load(); $('#viewer').hidden = true; cur = null; paintVids(); });
   });
 
   /* =============== puente con GolfKit =============== */
@@ -269,6 +274,111 @@
     fetch('golf-puente-worker.js').then(function (r) { return r.text(); }).then(function (t) { return navigator.clipboard.writeText(t); }).then(function () { toast('Código copiado'); }, function () { toast('No se pudo copiar: ábrelo con «Verlo»'); });
   });
 
+  /* =============== distancia: trazador de bola =============== */
+  // El trazado de GolfKit solo se puede guardar 24 horas (condiciones, 5.1); lo que apuntas tú, sin límite.
+  var DAY = 86400000, tracer = null;
+  function tracePrice() { return Date.now() >= Date.UTC(2027, 0, 11) ? 100000 : 10000; }
+  function stopTrace() { if (tracer) { tracer.destroy(); tracer = null; } }
+  function expire(v) { if (v.trace && Date.now() - v.trace.ts >= DAY) { delete v.trace; vids.put(v).catch(function () {}); } }
+  function estimate(t) { var d = t.drawing.labels && t.drawing.labels.distance; return d && typeof d.yards === 'number' ? d.yards * 0.9144 : null; }   // en metros
+  function dist(m) { return G.show(m) + ' ' + G.cfg.unidad; }
+  function traceBox(html) { $('#trace-box').innerHTML = html; }
+  function showTrace(v) {
+    stopTrace(); expire(v);
+    $('#vi-trace').textContent = (v.trace ? 'Volver a medir' : 'Medir distancia') + ' con GolfKit (' + dollars(tracePrice()) + ')';
+    if (!v.trace) {
+      traceBox(v.jobT ? '<button type="button" class="btn" id="t-again">Consultar la medición pendiente (ya pagada)</button>' : '');
+      if (v.jobT) $('#t-again').addEventListener('click', function () { if (!busy) fetchTrace(v); });
+      return;
+    }
+    var m = estimate(v.trace), flag = v.trace.flag;
+    if (window.GolfKitShotTracer) tracer = window.GolfKitShotTracer.attach(vi, $('#trace'), v.trace.drawing, { color: 'yellow', loop: false, units: G.cfg.unidad === 'yd' ? 'imperial' : 'metric', carryYards: flag ? flag * 1.0936133 : undefined });
+    traceBox((m == null ? '<p class="note warn">GolfKit ha trazado la bola, pero no da distancia para este vídeo.</p>'
+      : '<div class="score"><b>~' + esc(dist(m)) + '</b><span class="sub">Estimación de GolfKit · Data by Grassy. Dale a Reproducir para ver la trayectoria.</span></div>') +
+      (flag ? '<p class="note ok">Apuntado: ' + esc(dist(flag)) + ' según las banderas.</p>'
+        : '<label class="fld"><span>¿Dónde cayó según las banderas? (' + (G.cfg.unidad === 'yd' ? 'yardas' : 'metros') + ')</span><input id="flag" type="text" inputmode="numeric" autocomplete="off"></label>' +
+          '<div class="fgrid"><label class="fld"><span>Dirección</span><select id="flag-dir"><option value="rec">Recta</option><option value="izq">Izquierda</option><option value="der">Derecha</option></select></label>' +
+          '<label class="fld"><span>Contacto</span><select id="flag-cal"><option value="bien">Bueno</option><option value="reg">Regular</option><option value="mal">Malo</option></select></label></div>' +
+          '<button type="button" class="btn" id="flag-save">Guardar en Mis distancias</button>') +
+      '<div id="compare"></div>');
+    if (!flag) $('#flag-save').addEventListener('click', function () {
+      var n = EN.num($('#flag').value);
+      if (n == null || n <= 0 || n > 450) { toast('Escribe la distancia que has visto'); return; }
+      var real = Math.round(G.toM(n) * 10) / 10;
+      G.addTiro({ palo: v.club, m: real, dir: $('#flag-dir').value, cal: $('#flag-cal').value, src: 'bandera' });
+      v.trace.flag = real; vids.put(v).catch(function () {}); showTrace(v); toast('Golpe guardado');
+    });
+    paintCompare();
+  }
+  function paintCompare() {
+    vids.all().then(function (all) {
+      var rows = all.filter(function (v) { return v.trace && Date.now() - v.trace.ts < DAY && v.trace.flag && estimate(v.trace) != null; })
+        .sort(function (a, b) { return b.trace.ts - a.trace.ts; });
+      var box = $('#compare'); if (!box || !rows.length) return;
+      box.innerHTML = '<p class="eyeb">Estimado frente a bandera (últimas 24 h)</p><div class="scroll"><table class="tb"><thead><tr><th>Palo</th><th>GolfKit</th><th>Bandera</th><th>Diferencia</th></tr></thead><tbody>' + rows.map(function (v) {
+        var e = estimate(v.trace), d = G.show(e) - G.show(v.trace.flag);
+        return '<tr><td>' + esc(G.clubName(v.club)) + '</td><td>' + G.show(e) + '</td><td>' + G.show(v.trace.flag) + '</td><td>' + (d > 0 ? '+' : '') + d + ' ' + G.cfg.unidad + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    });
+  }
+  $('#vi-trace').addEventListener('click', function () {
+    var v = cur;
+    if (!v) return;
+    if (!ready(v)) return;
+    function go() {
+      if (gk.consentT) { trace(v); return; }
+      traceBox('<p class="sub">El vídeo se envía a Grassy (GolfKit) para seguir la bola. Según sus condiciones no lo usa para entrenar sus modelos, y la app le pide borrarlo en cuanto llega el resultado. Envía solo golpes tuyos, sin otras personas en la imagen. <a href="https://api.golfkit.dev/terms" target="_blank" rel="noopener">Condiciones</a>.</p>' +
+        '<button type="button" class="btn ok" id="t-ok">De acuerdo, medir</button>');
+      $('#t-ok').addEventListener('click', function () { gk.consentT = new Date().toISOString(); saveGk(); trace(v); });
+    }
+    if (v.view === 'down_the_line') { go(); return; }
+    traceBox('<p class="note warn">Este vídeo está marcado «De frente». El trazador solo funciona grabando desde atrás.</p><button type="button" class="btn" id="t-behind">Sí está grabado desde atrás</button>');
+    $('#t-behind').addEventListener('click', function () { v.view = 'down_the_line'; vids.put(v).catch(function () {}); go(); });
+  });
+  function trace(v) {
+    if (busy) return; busy = true; EN.lock(); stopTrace(); traceBox(note('Subiendo el vídeo… no cierres la app.'));
+    api('tracer', v.blob, v.type).then(function (d) {
+      busy = false; v.jobT = d.jobId;
+      return vids.put(v).catch(function () {}).then(function () { fetchTrace(v); });
+    }, function (e) {
+      busy = false; EN.unlock();
+      if (cur === v) traceBox(note(e.status === 404 ? 'Tu puente es anterior al trazador: copia otra vez su código (abajo) y pégalo en Cloudflare.' : e.message, 'warn'));
+    });
+  }
+  function drop(jobId) { api('delete_swing_analysis', { jobId: jobId }).catch(function () {}); }
+  function fetchTrace(v) {
+    busy = true; EN.lock(); if (cur === v) traceBox(note('Buscando la bola…'));
+    var job = v.jobT, tries = 0;
+    function lost(msg) {                       // sin trayectoria: GolfKit devuelve el coste
+      delete v.jobT; vids.put(v).catch(function () {}); drop(job);
+      if (cur === v) traceBox(note(msg || 'No se ha visto la bola. Cuando no encuentra la trayectoria, GolfKit devuelve el coste.', 'warn'));
+    }
+    function again(secs) {
+      if (++tries >= 15) throw new Error('Está tardando más de lo normal.');
+      return sleep((secs || 4) * 1000).then(once);
+    }
+    function once() {
+      return api('get_shot_tracer', { jobId: job }).then(function (d) {
+        if (d.drawing && d.drawing.points) {
+          v.trace = { ts: Date.now(), drawing: d.drawing }; delete v.jobT; vids.put(v).catch(function () {}); drop(job); EN.buzz([100, 60, 100]);
+          if (cur === v) { showTrace(v); vi.currentTime = 0; var p = vi.play(); if (p && p.catch) p.catch(function () {}); }
+          return;
+        }
+        if (d.tracked === false || /untrack|no.?path|fail|reject|error|expired|deleted|refund/i.test(String(d.status || ''))) return lost(d.message);
+        return again(d.retryAfterSeconds);
+      }, function (e) {
+        if (e.status === 409) return again(e.retry);
+        if (e.status === 404 || e.status === 422) return lost(e.message);
+        throw e;
+      });
+    }
+    once().catch(function (e) {
+      if (cur !== v) return;
+      traceBox(note(e.message, 'warn') + '<button type="button" class="btn" id="t-again">Volver a consultar (sin pagar otra vez)</button>');
+      $('#t-again').addEventListener('click', function () { if (!busy) fetchTrace(v); });
+    }).then(function () { busy = false; EN.unlock(); });
+  }
+
   /* =============== análisis =============== */
   function anas() {
     var v = EN.get('golfanalisis', []); v = Array.isArray(v) ? v : [];
@@ -282,14 +392,17 @@
   function jobBox(html) { $('#job').hidden = false; $('#job-body').innerHTML = html; }
   function note(msg, cls) { return '<p class="note ' + (cls || '') + '">' + esc(msg) + '</p>'; }
 
+  function ready(v) {                         // ¿se puede enviar este vídeo?
+    if (busy) { toast('Espera a que termine el envío en curso'); return false; }
+    if (!gk.url || !gk.pin) { toast('Primero conecta con GolfKit (abajo)'); $('#gk-url').scrollIntoView({ block: 'center' }); return false; }
+    if (v.blob.size > MAXB) { toast('El vídeo pasa de 60 MB: graba solo un golpe'); return false; }
+    if (duration() > 60) { toast('Máximo 60 segundos'); return false; }
+    if (['video/mp4', 'video/quicktime', 'video/webm'].indexOf(v.type) < 0) { toast('Formato no admitido: MP4, MOV o WebM'); return false; }
+    return true;
+  }
   $('#vi-analyze').addEventListener('click', function () {
-    if (!cur) return;
-    if (busy) { toast('Espera a que termine el análisis en curso'); return; }
-    if (!gk.url || !gk.pin) { toast('Primero conecta con GolfKit (abajo)'); $('#gk-url').scrollIntoView({ block: 'center' }); return; }
-    if (cur.blob.size > MAXB) { toast('El vídeo pasa de 60 MB: graba solo un swing'); return; }
-    if (duration() > 60) { toast('Máximo 60 segundos'); return; }
-    if (['video/mp4', 'video/quicktime', 'video/webm'].indexOf(cur.type) < 0) { toast('Formato no admitido: MP4, MOV o WebM'); return; }
     var v = cur;
+    if (!v || !ready(v)) return;
     if (!gk.consent) {
       jobBox('<p><b>Antes de enviar tu primer vídeo</b></p><p class="sub">El vídeo se envía a Grassy (GolfKit), que lo procesa con seguimiento corporal (puede considerarse un dato biométrico), lo conserva junto con los resultados y puede usarlo para mejorar y entrenar sus modelos hasta que pidas borrarlo. <a href="https://api.golfkit.dev/terms" target="_blank" rel="noopener">Condiciones</a>.</p>' +
         '<p class="sub">Envía solo vídeos en los que salgas tú y nadie más. No envíes vídeos de menores.</p>' +
