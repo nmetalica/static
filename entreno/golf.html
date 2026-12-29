@@ -9,9 +9,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno">
-<meta name="theme-color" content="#f2f4fb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0e20" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eaf3e0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07140c" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="golf.css">
 <style>
 .tabs{position:sticky;top:0;z-index:20;background:var(--bg);padding:6px 0}
 .tabs .seg label{font-size:.9rem;padding:0 4px}
@@ -30,11 +31,6 @@
 .list li:last-child{border:0}
 .list .x{border:0;background:none;color:var(--muted);min-width:44px;min-height:44px;font-size:1.2rem;cursor:pointer;border-radius:12px}
 .list small{display:block;color:var(--muted);font-size:.82rem}
-.bars{display:grid;gap:8px}
-.bar{display:grid;grid-template-columns:4.6em 1fr 4.2em;gap:8px;align-items:center;font-weight:800;font-size:.92rem}
-.bar i{display:block;height:14px;border-radius:7px;background:var(--b)}
-.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.bar.warn i{background:var(--c)}
 .chk{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
 .chk input{width:24px;height:24px;accent-color:var(--a);flex:none}
 .shot-meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-weight:700;font-size:.85rem}
@@ -60,35 +56,35 @@
 .frames figcaption{font-size:.78rem;color:var(--muted);text-align:center}
 code.k{background:var(--soft);border-radius:6px;padding:0 6px;font-size:.88em;overflow-wrap:anywhere}
 ol.steps{margin:0;padding-left:20px;display:grid;gap:6px}
-</style></head><body>
+</style></head><body class="golf">
 <div class="wrap">
   <header class="top">
     <a class="back" href="./"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>Inicio</a>
-    <h1>Campo y Driving Range</h1>
+    <h1><span data-gi="bandera" data-size="34"></span>Campo y Driving Range</h1>
     <p>Practica con un objetivo, mide tus palos, prueba golpes y revisa tu swing en vídeo.</p>
   </header>
   <noscript><p class="nojs">Esta página necesita JavaScript. Ábrela desde la app instalada o con Chrome o Safari.</p></noscript>
 
   <div class="tabs">
     <div class="seg" role="radiogroup" aria-label="Sección">
-      <input type="radio" name="tab" id="tb-practica" checked><label for="tb-practica">Practicar</label>
-      <input type="radio" name="tab" id="tb-palos"><label for="tb-palos">Palos</label>
-      <input type="radio" name="tab" id="tb-golpes"><label for="tb-golpes">Golpes</label>
-      <input type="radio" name="tab" id="tb-swing"><label for="tb-swing">Mi swing</label>
+      <input type="radio" name="tab" id="tb-practica" checked><label for="tb-practica"><span data-gi="cesta" data-size="22"></span>Practicar</label>
+      <input type="radio" name="tab" id="tb-palos"><label for="tb-palos"><span data-gi="driver" data-size="22"></span>Palos</label>
+      <input type="radio" name="tab" id="tb-golpes"><label for="tb-golpes"><span data-gi="bola" data-size="22"></span>Golpes</label>
+      <input type="radio" name="tab" id="tb-swing"><label for="tb-swing"><span data-gi="video" data-size="22"></span>Mi swing</label>
     </div>
   </div>
 
   <!-- PRACTICAR -->
   <div class="pane" id="pn-practica">
     <section class="card" aria-labelledby="h-ses">
-      <h2 id="h-ses">Sesión de práctica</h2>
+      <h2 id="h-ses"><span data-gi="cesta"></span>Sesión de práctica</h2>
       <div class="seg" role="radiogroup" aria-label="Dónde">
         <input type="radio" name="lug" id="lug-range" checked><label for="lug-range">Driving Range</label>
         <input type="radio" name="lug" id="lug-campo"><label for="lug-campo">Campo</label>
       </div>
       <label class="fld"><span>¿Qué quieres mejorar hoy?</span><select id="foco"></select></label>
       <div id="drills" class="pane"></div>
-      <div class="big-n" id="bolas">0 <small>bolas</small></div>
+      <div class="cancha"><span class="rotulo" id="rotulo"></span><div class="big-n" id="bolas">0 <small>bolas</small></div><div class="cesta" id="cesta" aria-hidden="true"></div><span class="rotulo">Cada bola que pegas cae en la cesta</span></div>
       <div class="tri">
         <button type="button" class="btn" data-add="-1" aria-label="Quitar una bola">−1</button>
         <button type="button" class="btn pri" data-add="1">+1</button>
@@ -100,25 +96,33 @@ ol.steps{margin:0;padding-left:20px;display:grid;gap:6px}
     </section>
 
     <section class="card" aria-labelledby="h-warm">
-      <h2 id="h-warm">Calentamiento antes de jugar (8 min)</h2>
+      <h2 id="h-warm"><span data-gi="tee"></span>Calentamiento antes de jugar (8 min)</h2>
       <div id="warm"></div>
     </section>
 
     <section class="card" aria-labelledby="h-juegos">
-      <h2 id="h-juegos">Retos en el campo</h2>
+      <h2 id="h-juegos"><span data-gi="bandera"></span>Retos en el campo</h2>
       <div id="juegos" class="pane"></div>
     </section>
 
     <section class="card" aria-labelledby="h-hist">
-      <h2 id="h-hist">Últimas sesiones</h2>
+      <h2 id="h-hist"><span data-gi="green"></span>Últimas sesiones</h2>
       <ul class="list" id="ses-list"></ul>
     </section>
   </div>
 
   <!-- PALOS -->
   <div class="pane" id="pn-palos" hidden>
+    <section class="card" aria-labelledby="h-dist">
+      <h2 id="h-dist"><span data-gi="green"></span>Mis distancias</h2>
+      <div class="mapa" id="mapa" role="group" aria-label="Mapa de distancias por palo"></div>
+      <div class="ficha" id="ficha" role="status"></div>
+      <p class="sub">La altura es la mediana de cada palo, sin contar los de mal contacto. El lado es orientativo: la bola se inclina hacia donde más se te va.</p>
+      <details class="fold"><summary>Ver en tabla</summary><div><div class="scroll"><table class="tb" id="tabla"></table></div></div></details>
+    </section>
+
     <section class="card" aria-labelledby="h-anot">
-      <h2 id="h-anot">Anotar un golpe</h2>
+      <h2 id="h-anot"><span data-gi="driver"></span>Anotar un golpe</h2>
       <div class="chips" id="palos-chips" role="group" aria-label="Palo"></div>
       <label class="fld"><span>Distancia hasta donde cae <b class="u"></b></span><input id="dist" type="text" inputmode="numeric" autocomplete="off" placeholder="—"></label>
       <details class="fold"><summary>Medir con GPS (en el campo)</summary><div>
@@ -134,26 +138,19 @@ ol.steps{margin:0;padding-left:20px;display:grid;gap:6px}
       <button type="button" class="btn pri" id="tiro-save">Guardar golpe</button>
     </section>
 
-    <section class="card" aria-labelledby="h-dist">
-      <h2 id="h-dist">Mis distancias</h2>
-      <p class="sub">Mediana de tus golpes (sin contar los de mal contacto). En rosa, huecos entre palos demasiado grandes o pequeños.</p>
-      <div class="bars" id="bars"></div>
-      <div class="scroll"><table class="tb" id="tabla"></table></div>
-    </section>
-
     <section class="card" aria-labelledby="h-que">
-      <h2 id="h-que">¿Qué palo uso?</h2>
+      <h2 id="h-que"><span data-gi="hierro"></span>¿Qué palo uso?</h2>
       <label class="fld"><span>Distancia al objetivo <b class="u"></b></span><input id="obj" type="text" inputmode="numeric" autocomplete="off" placeholder="—"></label>
       <p id="que" role="status"></p>
     </section>
 
     <section class="card" aria-labelledby="h-ult">
-      <h2 id="h-ult">Últimos golpes</h2>
+      <h2 id="h-ult"><span data-gi="bola"></span>Últimos golpes</h2>
       <ul class="list" id="tiros-list"></ul>
     </section>
 
     <section class="card" aria-labelledby="h-aj">
-      <h2 id="h-aj">Mi bolsa y ajustes</h2>
+      <h2 id="h-aj"><span data-gi="cesta"></span>Mi bolsa y ajustes</h2>
       <p class="sub">Toca los palos que llevas.</p>
       <div class="chips" id="bolsa" role="group" aria-label="Palos de la bolsa"></div>
       <div class="pane"><span class="eyeb">Unidades</span><div class="seg" role="radiogroup" aria-label="Unidades"><input type="radio" name="uni" id="uni-m"><label for="uni-m">Metros</label><input type="radio" name="uni" id="uni-yd"><label for="uni-yd">Yardas</label></div></div>
@@ -164,7 +161,7 @@ ol.steps{margin:0;padding-left:20px;display:grid;gap:6px}
   <!-- GOLPES -->
   <div class="pane" id="pn-golpes" hidden>
     <section class="card" aria-labelledby="h-reto">
-      <h2 id="h-reto">Reto aleatorio</h2>
+      <h2 id="h-reto"><span data-gi="bandera"></span>Reto aleatorio</h2>
       <p class="sub">Práctica variada, como en el campo: cada bola, un palo y un golpe distinto.</p>
       <div id="reto" role="status"></div>
       <button type="button" class="btn pri" id="reto-new">Dame un reto</button>
@@ -172,7 +169,7 @@ ol.steps{margin:0;padding-left:20px;display:grid;gap:6px}
       <p class="sub" id="reto-marcador"></p>
     </section>
     <section class="card" aria-labelledby="h-lib">
-      <h2 id="h-lib">Golpes para probar</h2>
+      <h2 id="h-lib"><span data-gi="bunker"></span>Golpes para probar</h2>
       <div id="libro" class="pane"></div>
     </section>
   </div>
@@ -183,6 +180,8 @@ ol.steps{margin:0;padding-left:20px;display:grid;gap:6px}
 <div class="toast" id="toast" role="status"></div>
 <script src="icons.js"></script>
 <script src="store.js"></script>
+<script src="golf-iconos.js"></script>
+<script src="golf-mapa.js"></script>
 <script src="golf.js"></script>
 <script src="golf-trazador.js"></script>
 <script src="golf-swing.js"></script>
