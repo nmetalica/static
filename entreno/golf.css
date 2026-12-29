@@ -56,11 +56,11 @@
 .shot-det{grid-column:1/-1;display:grid;gap:8px;background:var(--bsoft);border-radius:18px;padding:14px}
 
 /* ---------- practicar: la cesta de bolas ---------- */
-.cancha{border-radius:24px;padding:16px;display:grid;justify-items:center;gap:8px;color:#fff;background:repeating-linear-gradient(90deg,var(--fw1) 0 34px,var(--fw2) 34px 68px)}
+.cancha{border-radius:24px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px;color:#fff;background:repeating-linear-gradient(90deg,var(--fw1) 0 34px,var(--fw2) 34px 68px)}
 .cancha .rotulo{background:rgba(0,0,0,.55);border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:800;text-align:center}
 .cancha .big-n{text-shadow:0 2px 8px rgba(0,0,0,.55)}
 .cancha .big-n small{color:#fff}
-.cesta{box-sizing:border-box;width:294px;max-width:100%;min-height:120px;border-radius:12px 12px 44px 44px;background:rgba(0,0,0,.34);display:flex;flex-wrap:wrap-reverse;justify-content:center;align-content:flex-start;gap:4px;padding:12px}
+.cesta{box-sizing:border-box;width:100%;max-width:294px;min-height:120px;border-radius:12px 12px 44px 44px;background:rgba(0,0,0,.34);display:flex;flex-wrap:wrap-reverse;justify-content:center;align-content:flex-start;gap:4px;padding:12px}
 .cesta i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 45%,#c5d6c9)}
 
 /* ---------- gimnasio de golf (guiado.html?p=golf) ---------- */
