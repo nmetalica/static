@@ -35,9 +35,6 @@ small{color:var(--muted);font-size:.9rem}
 .sec{font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 0 -4px}
 .warnb{background:var(--c);color:#fff;border-radius:20px;padding:14px 18px;text-decoration:none;display:grid;gap:2px}
 .warnb small{color:#fff;opacity:.9}
-/* golf: franjas de césped, como en sus páginas */
-a.big.golfc{background:repeating-linear-gradient(90deg,#2f6b36 0 34px,#35753c 34px 68px);border-color:transparent;color:#fff}
-.golfc small{color:#fff}.golfc .ic{background:#fff;border-radius:18px}
 </style>
 <link rel="stylesheet" href="marcador.css"></head><body class="marcador"><main>
 <div><h1>Entreno</h1><p>Emilio y Breisy · funciona sin conexión</p></div>
@@ -47,9 +44,6 @@ a.big.golfc{background:repeating-linear-gradient(90deg,#2f6b36 0 34px,#35753c 34
 <a class="big" href="rutina.html"><span class="ic" style="background:var(--a)"><svg viewBox="0 0 24 24"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/><path d="m2.5 21.5 1.4-1.4"/><path d="m20.1 3.9 1.4-1.4"/><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"/><path d="m9.6 14.4 4.8-4.8"/></svg></span><b>Rutina de Emilio</b><small>1 mes · casa o gimnasio · seguimiento</small></a>
 <a class="big" href="progreso.html"><span class="ic" style="background:#2438d8"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg></span><b>Progreso</b><small>Qué músculos llevas trabajados cada semana</small></a>
 <a class="big" href="comidas.html"><span class="ic" style="background:var(--b)"><svg viewBox="0 0 24 24"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg></span><b>Plan de comidas</b><small>4 semanas · lista de Mercadona · recetas</small></a>
-<p class="sec">Golf</p>
-<a class="big golfc" href="golf.html"><span class="ic" data-gi="bandera" data-size="40"></span><b>Campo y Driving Range</b><small>Practicar, distancias por palo, golpes y vídeo del swing</small></a>
-<a class="big golfc" href="guiado.html?p=golf"><span class="ic" data-gi="driver" data-size="40"></span><b>Gimnasio para golf</b><small>8 semanas: rotación, cadera, espalda y muñecas</small></a>
 <p class="sec">Seguimiento</p>
 <a class="big" href="medidas.html"><span class="ic" style="background:var(--b)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18" /> <path d="m19 8 3 8a5 5 0 0 1-6 0zV7" /> <path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1" /> <path d="m5 8 3 8a5 5 0 0 1-6 0zV7" /> <path d="M7 21h10" /></svg></span><b>Medidas y fotos</b><small>Báscula, cinta métrica y fotos de progreso con guía</small></a>
 <a class="big" href="resumen.html"><span class="ic" style="background:var(--c)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></svg></span><b>Resumen para la entrenadora</b><small>Para enseñárselo, imprimirlo o enviarlo</small></a>
@@ -57,7 +51,6 @@ a.big.golfc{background:repeating-linear-gradient(90deg,#2f6b36 0 34px,#35753c 34
 <p class="st" id="st">Comprobando el modo sin conexión…</p>
 </main>
 <script src="store.js"></script>
-<script src="golf-iconos.js"></script>
 <script>
 (function(){try{
   var b=document.getElementById('bk'),t=document.getElementById('bkt');
