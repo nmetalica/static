@@ -7,6 +7,7 @@
   var GOLF = /[?&]p=golf(&|$)/.test(location.search), PRE = GOLF ? 'g' : '';
   var PLAN = GOLF ? window.GOLF_PLAN : window.PLAN, FIGS = window.FIGS, CARDIO = window.CARDIO;
   var NW = PLAN.length, ND = PLAN[0].days.length, U = window.ULTIMO;
+  var MARC = !GOLF, DAYCOL = ['#c73612', '#2438d8', '#7b1fa2'];   // estilo «Marcador»; el golf conserva el suyo
 
   /* ---------- guardado (se relee antes de escribir por si la otra página lo cambió) ---------- */
   var S = {};
@@ -127,6 +128,7 @@
     $$('#o-d input').forEach(function (r) { r.addEventListener('change', function () { sel.d = +r.id.slice(2); sel.fixed = true; paintSetup(); }); });
     var D = dayOf(sel.w, sel.d), mins = Math.round(D.ex.reduce(function (a, x) { return a + x.secs; }, 0) / 60);
     $('#sumline').textContent = D.title + ' · ' + D.ex.length + ' ejercicios · unos ' + mins + ' min' + (sel.place === 'gym' && !GOLF ? ' + 20 min de cardio' : '');
+    if (MARC) paintHoy(D, mins);
     var p = partial(), rz = $('#resume');
     rz.hidden = !p;
     if (p) {
@@ -134,6 +136,17 @@
       $('#rs-s').textContent = p.n + ' de ' + p.tot + ' series hechas';
       $('#rs-go').onclick = function () { sel.w = p.w; sel.d = p.d; sel.fixed = true; begin(); };
     }
+  }
+  function lastKg(x) { var e = x.kg && U.last(x, sel.place); return e && num(e.kg) != null ? EN.fmt(num(e.kg)) + ' kg' : '—'; }
+  // Cartel del día y lista de ejercicios (con los cambios ya hechos y el último peso).
+  function paintHoy(D, mins) {
+    document.body.style.setProperty('--day', DAYCOL[sel.d - 1]);
+    $('#g-intro').textContent = 'Semana ' + sel.w + ' · ' + PLAN[sel.w - 1].name;
+    $('#poster').innerHTML = '<span>Día ' + sel.d + ' de ' + ND + (isDone(sel.w, sel.d) ? ' · hecho' : '') + '</span><strong>' + esc(D.sub) + '</strong><em>' + D.ex.length + ' ejercicios · unos ' + mins + ' min' + (sel.place === 'gym' ? ' + 20 de cardio' : '') + '</em>';
+    $('#ledger').innerHTML = D.ex.map(function (o, i) {
+      var x = chosen(o, i), name = sel.place === 'gym' && x.gym ? x.gym.name : x.name;
+      return '<li><i>' + (i + 1) + '</i><span><b>' + esc(name) + '</b><small>' + x.sets + ' × ' + esc(x.reps) + (x.uni ? ' ' + esc(x.uni) : '') + '</small></span><em>' + lastKg(x) + '</em></li>';
+    }).join('');
   }
   ['casa', 'gym'].forEach(function (k) { $('#lg-' + k).addEventListener('change', function () { sel.place = k; mut(function (s) { s['r:lugar'] = 'lg-' + k; }); paintSetup(); }); });
   [45, 60].forEach(function (k) { $('#rs' + k).addEventListener('change', function () { restSecs = k; mut(function (s) { s['r:descanso'] = 'rs' + k; }); }); });
@@ -184,16 +197,38 @@
       kg = '<div class="kgrow"><span class="l">Peso usado</span><button type="button" class="ib" id="kg-m" aria-label="Quitar medio kilo">' + ic('minus') + '</button><input id="kg" type="text" inputmode="decimal" autocomplete="off" placeholder="' + (pv != null ? EN.fmt(pv) : '—') + '" value="' + esc(v == null ? '' : v) + '" aria-label="Peso usado en kilos"><button type="button" class="ib" id="kg-p" aria-label="Añadir medio kilo">' + ic('plus') + '</button><span class="u">kg</span>' + (pv != null ? '<div class="last"><span>Último peso: <b>' + EN.fmt(pv) + ' kg</b>' + (U.when(last) ? ' · ' + esc(U.when(last)) : '') + '</span><button type="button" class="btn sm" id="kg-u" data-kg="' + esc(last.kg) + '">Usar</button></div><span class="prev">Si te fue fácil, sube un poco.</span>' : '<span class="prev">Aún no has apuntado peso en este ejercicio.</span>') + '</div>';
     }
     var alt = x.alt ? '<details class="how2"><summary>' + ic('repeat') + esc(x.alt.t) + '</summary><div class="altx">' + fig(x.alt.k) + '<p>' + esc(x.alt.txt) + '</p></div></details>' : '';
-    return '<div class="fcard">' + fig(k) + '<span class="no">' + (it.i + 1) + '</span></div>' +
+    var top = '<div class="fcard">' + fig(k) + '<span class="no">' + (it.i + 1) + '</span></div>';
+    if (MARC) {
+      var reps = String(x.reps).match(/^(\d+(?:\s*\+\s*\d+)?)\s*(.*)$/) || ['', String(x.reps), ''];
+      top = '<div class="arena"><div class="count"><span>Serie</span><b>' + (j || x.sets) + '</b><span>de ' + x.sets + '</span></div>' + fig(k) +
+        '<div class="reps"><b' + (reps[1].length > 2 ? ' class="largo"' : '') + '>' + esc(reps[1]) + '</b><span>' + esc(reps[2] || 'reps') + '</span>' + (x.uni ? '<span>' + esc(x.uni) + '</span>' : '') + '</div><div class="flood" id="w-flood"></div></div>';
+    }
+    return top +
       '<div class="wh"><h2>' + esc(nameOf(ei)) + '</h2>' + (gym ? '<p class="was">En casa: ' + esc(x.name) + '</p>' : '') +
         (x !== it.o ? '<p class="was">En lugar de: ' + esc(sel.place === 'gym' && it.o.gym ? it.o.gym.name : it.o.name) + '</p>' : '') + '</div>' +
       (j ? '<div class="row"><button type="button" class="btn sm" id="sw-go">' + ic('repeat') + (sel.place === 'gym' ? '¿Ocupado? Cambiar ejercicio' : 'Cambiar ejercicio') + '</button>' +
         (x !== it.o ? '<button type="button" class="btn sm" id="sw-back">Volver al original</button>' : '') + '</div>' : '') +
       '<div class="dose"><span class="big">' + x.sets + ' × ' + esc(x.reps) + '</span>' + (x.uni ? '<span class="uni">' + esc(x.uni) + '</span>' : '') + '</div>' +
-      (x.note ? '<p class="wnote">' + ic('zap') + '<span>' + esc(x.note) + '</span></p>' : '') +
-      '<p class="imp">' + ic('triangle-alert') + '<span>' + esc(cue[2]) + '</span></p>' +
-      '<div class="bubs" role="group" aria-label="Series">' + bub + '</div>' + kg +
+      (MARC ? '' : avisos(x, cue)) +
+      (MARC ? lugarHtml() + kg + '<div class="bubs" role="group" aria-label="Series">' + bub + '</div>' : '<div class="bubs" role="group" aria-label="Series">' + bub + '</div>' + kg) +
+      (MARC ? avisos(x, cue) : '') +
       '<details class="how2"><summary>' + ic('person-standing') + 'Cómo se hace</summary><div>' + cueHtml(cue) + '</div></details>' + alt;
+  }
+  function avisos(x, cue) {
+    return (x.note ? '<p class="wnote">' + ic('zap') + '<span>' + esc(x.note) + '</span></p>' : '') +
+      '<p class="imp">' + ic('triangle-alert') + '<span>' + esc(cue[2]) + '</span></p>';
+  }
+  // Cambiar entre casa y gimnasio sin salir del ejercicio.
+  function lugarHtml() {
+    return '<div class="seg" role="group" aria-label="Dónde entrenas">' + [['casa', 'En casa'], ['gym', 'Gimnasio']].map(function (p) {
+      return '<input type="radio" name="wl" id="wl-' + p[0] + '"' + (sel.place === p[0] ? ' checked' : '') + '><label for="wl-' + p[0] + '">' + p[1] + '</label>';
+    }).join('') + '</div>';
+  }
+  function setPlace(k) {
+    sel.place = k; mut(function (s) { s['r:lugar'] = 'lg-' + k; });
+    stopTimers(); buildItems(); ei = Math.min(ei, items.length - 1);
+    document.body.classList.toggle('gym', k === 'gym');
+    render();
   }
   function bindEx(it) {
     $$('#w-mid .bub').forEach(function (b) {
@@ -203,6 +238,7 @@
         load(); render();
       });
     });
+    $$('#w-mid input[name=wl]').forEach(function (r) { r.addEventListener('change', function () { setPlace(r.id.slice(3)); }); });
     var go = $('#sw-go'), back = $('#sw-back');
     if (go) go.addEventListener('click', swap);
     if (back) back.addEventListener('click', function () { setSwap(null); });
@@ -224,19 +260,29 @@
 
   /* ---------- base inferior: acción principal, descanso o cuenta atrás ---------- */
   function ringDock(cls, big, label, sub, btns) {
+    if (MARC && $('#w-flood')) return '<div class="rest ' + cls + '"><i class="fill" id="fl"></i><div class="tx"><b id="rl">' + label + '</b><small id="rsub">' + sub + '</small></div><b class="big" id="rt">' + big + '</b><div class="bt">' + btns + '</div></div>';
     return '<div class="rest ' + cls + '"><div class="ring"><svg viewBox="0 0 72 72" aria-hidden="true"><circle class="r0" cx="36" cy="36" r="32"/><circle class="r1" id="rr" cx="36" cy="36" r="32"/></svg><b id="rt">' + big + '</b></div>' +
       '<div class="tx"><b id="rl">' + label + '</b><small id="rsub">' + sub + '</small></div><div class="bt">' + btns + '</div></div>';
   }
+  // Con el estilo Marcador, la cuenta atrás tapa la figura y abajo queda qué viene después.
+  function clockBox(dock) {
+    var f = MARC && $('#w-flood');
+    if (!f) return dock;
+    var it = items[ei], j = nextOpen(ei);
+    dock.innerHTML = '<p class="sumline" style="text-align:center">' + (hold ? 'Serie ' + j + ' de ' + it.x.sets : j ? 'Viene la serie ' + j + ' de ' + it.x.sets : 'Ejercicio completado') + '</p>';
+    return f;
+  }
   function renderDock() {
     var dock = $('#w-dock'), it = items[ei];
-    if (hold) { holdDock(dock); return; }
+    if (hold) { holdDock(clockBox(dock)); return; }
     if (rest) {
-      dock.innerHTML = ringDock(rest.done ? 'go2' : '', rest.done ? '¡Ya!' : EN.mmss(rest.left), rest.done ? 'A por la siguiente' : 'Descanso', esc(rest.next || ''),
+      clockBox(dock).innerHTML = ringDock(rest.done ? 'go2' : '', rest.done ? '¡Ya!' : EN.mmss(rest.left), rest.done ? 'A por la siguiente' : 'Descanso', esc(rest.next || ''),
         rest.done ? '' : '<button type="button" id="r-more">+15 s</button><button type="button" id="r-skip">Saltar</button>');
       paintRing();
       if (!rest.done) { $('#r-skip').addEventListener('click', function () { stopRest(); }); $('#r-more').addEventListener('click', function () { rest.end += 15000; rest.total += 15; tickRest(); }); }
       return;
     }
+    if ($('#w-flood')) $('#w-flood').innerHTML = '';
     if (it.t === 'cv') { cvDock(dock); return; }
     var x = it.x, j = nextOpen(ei);
     if (!j) { dock.innerHTML = '<button type="button" class="go" id="g-main">' + (ei < items.length - 1 ? 'Siguiente ejercicio' + ic('chevron-right') : 'Terminar sesión' + ic('check')) + '</button>'; $('#g-main').addEventListener('click', function () { if (ei < items.length - 1) { ei++; render(); } else finish(); }); return; }
@@ -244,7 +290,9 @@
     else dock.innerHTML = '<button type="button" class="go" id="g-main">' + ic('check') + 'Serie ' + j + ' hecha</button>';
     $('#g-main').addEventListener('click', function () { if (x.hold) startHold(x.hold); else markSeries(ei, nextOpen(ei)); });
   }
+  function paintFill(left, total) { var f = $('#fl'); if (f) f.style.transform = 'scaleY(' + (total ? left / total : 0).toFixed(3) + ')'; }
   function paintRing() {
+    if (rest) paintFill(rest.done ? 1 : rest.left, rest.done ? 1 : rest.total);
     var r = $('#rr'); if (!r || !rest) return;
     r.style.strokeDashoffset = rest.done ? 0 : (201 * rest.left / rest.total).toFixed(1);
   }
@@ -296,7 +344,7 @@
     $('#h-x').addEventListener('click', function () { clearInterval(hold.iv); hold = null; renderDock(); });
     $('.rest').classList.remove('last'); paintHold();
   }
-  function paintHold() { var r = $('#rr'); if (r && hold) r.style.strokeDashoffset = (201 * hold.left / hold.total).toFixed(1); }
+  function paintHold() { var r = $('#rr'); if (r && hold) r.style.strokeDashoffset = (201 * hold.left / hold.total).toFixed(1); if (hold) paintFill(hold.left, hold.total); }
   function tickHold() {
     if (!hold) return;
     var left = Math.max(0, Math.ceil((hold.end - Date.now()) / 1000));
@@ -377,6 +425,15 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && !$('#v-work').hidden) { EN.lock(); tickRest(); tickHold(); } });
 
   /* =============== arranque =============== */
+  if (MARC) {
+    document.body.classList.add('marcador');
+    $$('meta[name=theme-color]').forEach(function (m) { m.content = /dark/.test(m.media) ? '#101018' : '#fbfaf6'; });
+    $('#g-h1').textContent = 'Entreno';
+    var card = $('#v-setup .card'); card.classList.add('hoy');          // orden del cartel: día, semana, lugar, lista, descanso
+    ['poster', 'p-d', 'p-w', 'p-l', 'ledger', 'p-r', 'sumline', 'start'].forEach(function (id) { card.appendChild($('#' + id)); });
+    $('#start').textContent = 'Empezar';
+    $('#m-ej').addEventListener('click', function () { var p = partial(); if (p) { sel.w = p.w; sel.d = p.d; sel.fixed = true; } begin(); });
+  }
   if (GOLF) {
     document.title = 'Entreno de golf';
     document.body.classList.add('golf');
@@ -387,4 +444,5 @@
     $('#f-track').hidden = true; $('#f-golf').hidden = false;
   }
   load(); paintSetup();
+  if (MARC && location.hash === '#ejercicio') $('#m-ej').click();       // desde la pestaña de Progreso
 })();
