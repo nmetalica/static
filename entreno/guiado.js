@@ -6,7 +6,7 @@
   var $ = EN.$, $$ = EN.$$, esc = EN.esc, ic = EN.ic, K = EN.K.rut;
   var GOLF = /[?&]p=golf(&|$)/.test(location.search), PRE = GOLF ? 'g' : '';
   var PLAN = GOLF ? window.GOLF_PLAN : window.PLAN, FIGS = window.FIGS, CARDIO = window.CARDIO;
-  var NW = PLAN.length, ND = PLAN[0].days.length;
+  var NW = PLAN.length, ND = PLAN[0].days.length, U = window.ULTIMO;
 
   /* ---------- guardado (se relee antes de escribir por si la otra página lo cambió) ---------- */
   var S = {};
@@ -35,8 +35,64 @@
     for (var w = 1; w <= NW; w++) for (var d = 1; d <= ND; d++) { var t = seriesTotals(w, d); if (!isDone(w, d) && t.n > 0) r = { w: w, d: d, n: t.n, tot: t.tot }; }
     return r;
   }
+  /* ---------- cambiar un ejercicio (máquina ocupada) ---------- */
+  var seen = {};                                   // lo ya ofrecido en cada hueco, para no repetir
+  function eff(x) { return sel.place === 'gym' && x.gym ? x.gym.k : x.k; }
+  // Ejercicios del mismo tipo de sesión: ese día en todas las semanas. El golf suma los de la rutina.
+  function pool() {
+    var out = [], have = {};
+    function add(x) { if (!have[x.k]) { have[x.k] = 1; out.push(x); } }
+    var weeks = PLAN.map(function (W) { return W; }).sort(function (a, b) { return Math.abs(a.n - sel.w) - Math.abs(b.n - sel.w); });
+    weeks.forEach(function (W) { W.days[sel.d - 1].ex.forEach(add); });
+    if (GOLF) window.PLAN.forEach(function (W) {
+      if (sel.d === 1) W.days.forEach(function (D) { D.ex.forEach(function (x) { if (/^(plank|plankleg|sideplank|shouldertap|climber)$/.test(x.k)) add(x); }); });
+      else W.days[sel.d - 2].ex.forEach(add);      // cadera ↔ tren inferior; espalda ↔ tren superior
+    });
+    return out;
+  }
+  // Copia con las series del hueco; «free» es la versión sin máquina (la de casa: mancuernas o peso corporal).
+  function copy(x, sets, free) { var r = {}, k; for (k in x) r[k] = x[k]; r.sets = sets; if (free) r.gym = null; return r; }
+  function xKey(i) { return 'x:' + sidOf() + '-e' + (i + 1) + '-' + sel.place; }
+  function chosen(o, i) {
+    var v = S[xKey(i)]; if (!v) return o;
+    var free = v.slice(-1) === '!', k = free ? v.slice(0, -1) : v, r = pool().filter(function (x) { return x.k === k; })[0];
+    return r ? copy(r, o.sets, free) : o;
+  }
+  function candidates() {
+    var used = {}, out = [];
+    items.forEach(function (t, n) {
+      if (t.t !== 'ex') return;
+      used[eff(t.o)] = used[eff(t.x)] = 1;
+      if (n !== ei) used[t.o.k] = used[t.x.k] = 1;   // en el hueco actual sí vale su versión con mancuernas
+    });
+    pool().forEach(function (x) {
+      var both = [x];
+      if (sel.place === 'gym' && x.gym && x.gym.k !== x.k) both.push(copy(x, x.sets, true));
+      both.forEach(function (c) { if (!used[eff(c)]) { used[eff(c)] = 1; out.push(c); } });
+    });
+    return out;
+  }
+  function swap() {
+    var all = candidates();
+    if (!all.length) { toast('No quedan más ejercicios de este tipo'); return; }
+    var tried = seen[ei] = seen[ei] || {}, left = all.filter(function (x) { return !tried[eff(x)]; });
+    if (!left.length) { tried = seen[ei] = {}; left = all; }
+    var x = left[Math.floor(Math.random() * left.length)];
+    tried[eff(x)] = 1;
+    setSwap(x.k + (sel.place === 'gym' && !x.gym ? '!' : ''));
+    toast('Cambiado por: ' + nameOf(ei));
+  }
+  function setSwap(k) {
+    var i = items[ei].i, o = items[ei].o;
+    mut(function (S2) { if (k) S2[xKey(i)] = k; else delete S2[xKey(i)]; });
+    if (hold) { clearInterval(hold.iv); hold = null; }
+    items[ei] = { t: 'ex', x: chosen(o, i), o: o, i: i };
+    render();
+  }
+
   function buildItems() {
-    items = dayOf(sel.w, sel.d).ex.map(function (x, i) { return { t: 'ex', x: x, i: i }; });
+    seen = {};
+    items = dayOf(sel.w, sel.d).ex.map(function (x, i) { return { t: 'ex', x: chosen(x, i), o: x, i: i }; });
     if (sel.place === 'gym' && !GOLF) items.push({ t: 'cv' });
   }
   function cid(i) { return sidOf() + '-e' + (items[i].i + 1); }
@@ -116,24 +172,23 @@
     renderDock();
   }
 
-  function weightKey(i) { return cid(i) + '-kg-' + sel.place; }
-  function prevWeight(i) {
-    if (sel.w < 2) return null; var it = items[i], pd = dayOf(sel.w - 1, sel.d), px = pd.ex[it.i];
-    if (!px || px.k !== it.x.k) return null;
-    return num(S['v:' + sidOf(sel.w - 1, sel.d) + '-e' + (it.i + 1) + '-kg-' + sel.place]);
-  }
+  // El peso de un sustituto lleva su nombre, para que no cuente como peso del ejercicio original.
+  function weightKey(i) { var it = items[i]; return cid(i) + '-kg-' + sel.place + (it.x !== it.o ? '~' + eff(it.x) : ''); }
   function exHtml(it) {
     var x = it.x, gym = sel.place === 'gym' && x.gym, k = gym ? x.gym.k : x.k, cue = gym && x.gym.cue ? x.gym.cue : x.cue;
     var j = nextOpen(ei), bub = '';
     for (var s = 1; s <= x.sets; s++) bub += '<button type="button" class="bub' + (sDone(ei, s) ? ' d' : s === j ? ' cur' : '') + '" data-s="' + s + '" aria-label="Serie ' + s + (sDone(ei, s) ? ', hecha' : '') + '" aria-pressed="' + (sDone(ei, s) ? 'true' : 'false') + '">' + (sDone(ei, s) ? ic('check') : s) + '</button>';
     var kg = '';
     if (x.kg) {
-      var v = S['v:' + weightKey(ei)], pv = prevWeight(ei);
-      kg = '<div class="kgrow"><span class="l">Peso usado</span><button type="button" class="ib" id="kg-m" aria-label="Quitar medio kilo">' + ic('minus') + '</button><input id="kg" type="text" inputmode="decimal" autocomplete="off" placeholder="' + (pv != null ? EN.fmt(pv) : '—') + '" value="' + esc(v == null ? '' : v) + '" aria-label="Peso usado en kilos"><button type="button" class="ib" id="kg-p" aria-label="Añadir medio kilo">' + ic('plus') + '</button><span class="u">kg</span>' + (pv != null ? '<span class="prev">Semana anterior: ' + EN.fmt(pv) + ' kg. Si te fue fácil, sube un poco.</span>' : '') + '</div>';
+      var v = S['v:' + weightKey(ei)], last = U.last(x, sel.place, 'v:' + weightKey(ei)), pv = last ? num(last.kg) : null;
+      kg = '<div class="kgrow"><span class="l">Peso usado</span><button type="button" class="ib" id="kg-m" aria-label="Quitar medio kilo">' + ic('minus') + '</button><input id="kg" type="text" inputmode="decimal" autocomplete="off" placeholder="' + (pv != null ? EN.fmt(pv) : '—') + '" value="' + esc(v == null ? '' : v) + '" aria-label="Peso usado en kilos"><button type="button" class="ib" id="kg-p" aria-label="Añadir medio kilo">' + ic('plus') + '</button><span class="u">kg</span>' + (pv != null ? '<div class="last"><span>Último peso: <b>' + EN.fmt(pv) + ' kg</b>' + (U.when(last) ? ' · ' + esc(U.when(last)) : '') + '</span><button type="button" class="btn sm" id="kg-u" data-kg="' + esc(last.kg) + '">Usar</button></div><span class="prev">Si te fue fácil, sube un poco.</span>' : '<span class="prev">Aún no has apuntado peso en este ejercicio.</span>') + '</div>';
     }
     var alt = x.alt ? '<details class="how2"><summary>' + ic('repeat') + esc(x.alt.t) + '</summary><div class="altx">' + fig(x.alt.k) + '<p>' + esc(x.alt.txt) + '</p></div></details>' : '';
     return '<div class="fcard">' + fig(k) + '<span class="no">' + (it.i + 1) + '</span></div>' +
-      '<div class="wh"><h2>' + esc(nameOf(ei)) + '</h2>' + (gym ? '<p class="was">En casa: ' + esc(x.name) + '</p>' : '') + '</div>' +
+      '<div class="wh"><h2>' + esc(nameOf(ei)) + '</h2>' + (gym ? '<p class="was">En casa: ' + esc(x.name) + '</p>' : '') +
+        (x !== it.o ? '<p class="was">En lugar de: ' + esc(sel.place === 'gym' && it.o.gym ? it.o.gym.name : it.o.name) + '</p>' : '') + '</div>' +
+      (j ? '<div class="row"><button type="button" class="btn sm" id="sw-go">' + ic('repeat') + (sel.place === 'gym' ? '¿Ocupado? Cambiar ejercicio' : 'Cambiar ejercicio') + '</button>' +
+        (x !== it.o ? '<button type="button" class="btn sm" id="sw-back">Volver al original</button>' : '') + '</div>' : '') +
       '<div class="dose"><span class="big">' + x.sets + ' × ' + esc(x.reps) + '</span>' + (x.uni ? '<span class="uni">' + esc(x.uni) + '</span>' : '') + '</div>' +
       (x.note ? '<p class="wnote">' + ic('zap') + '<span>' + esc(x.note) + '</span></p>' : '') +
       '<p class="imp">' + ic('triangle-alert') + '<span>' + esc(cue[2]) + '</span></p>' +
@@ -148,13 +203,18 @@
         load(); render();
       });
     });
+    var go = $('#sw-go'), back = $('#sw-back');
+    if (go) go.addEventListener('click', swap);
+    if (back) back.addEventListener('click', function () { setSwap(null); });
     var inp = $('#kg');
     if (inp) {
-      var key = 'v:' + weightKey(ei);
-      var setV = function (v) { mut(function (S2) { if (v === '' || v == null) delete S2[key]; else S2[key] = v; }); };
+      var key = 'v:' + weightKey(ei), x = it.x;
+      var setV = function (v) { U.record(x, sel.place, key, v); mut(function (S2) { if (v === '' || v == null) delete S2[key]; else S2[key] = v; }); };
+      var use = $('#kg-u');
+      if (use) use.addEventListener('click', function () { inp.value = use.dataset.kg; setV(inp.value); });
       inp.addEventListener('input', function () { var c = inp.value.replace(/[^0-9.,]/g, ''); if (c !== inp.value) inp.value = c; setV(c.trim()); });
       var step = function (d) {
-        var cur = num(inp.value); if (cur == null) cur = prevWeight(ei); if (cur == null) cur = d > 0 ? 4.5 : 0;
+        var cur = num(inp.value); if (cur == null && use) cur = num(use.dataset.kg); if (cur == null) cur = d > 0 ? 4.5 : 0;
         cur = Math.max(0, Math.round((cur + d) * 2) / 2); inp.value = EN.fmt(cur); setV(inp.value);
       };
       $('#kg-m').addEventListener('click', function () { step(-.5); });
@@ -298,7 +358,7 @@
     var log = EN.get(EN.K.log, []) || []; if (!Array.isArray(log)) log = [];
     if (!log.some(function (l) { return l.sid === sid && l.ini === t0; })) { log.push({ sid: sid, p: GOLF ? 'golf' : undefined, lugar: sel.place, ini: t0, fin: fin, min: mins }); EN.set(EN.K.log, log); }
     var t = seriesTotals(sel.w, sel.d), nw = 0;
-    dayOf(sel.w, sel.d).ex.forEach(function (x, i) { if (num(S['v:' + sid + '-e' + (i + 1) + '-kg-' + sel.place]) != null) nw++; });
+    items.forEach(function (it, i) { if (it.t === 'ex' && num(S['v:' + weightKey(i)]) != null) nw++; });
     $('#v-work').hidden = true; $('#v-done').hidden = false; document.body.classList.remove('gym');
     $('#f-sub').textContent = 'Semana ' + sel.w + ' · Día ' + sel.d + ' · ' + dayOf(sel.w, sel.d).title;
     $('#f-stats').innerHTML = '<div><b>' + mins + '</b><span>minutos</span></div><div><b>' + t.n + '/' + t.tot + '</b><span>series</span></div><div><b>' + nw + '</b><span>pesos apuntados</span></div>';
