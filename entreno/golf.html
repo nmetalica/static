@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Campo y Driving Range · Entreno</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entreno">
+<meta name="theme-color" content="#f2f4fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0e20" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="app.css">
+<style>
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);padding:6px 0}
+.tabs .seg label{font-size:.9rem;padding:0 4px}
+.pane{display:grid;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;min-width:52px;padding:0 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 .95rem var(--f-body);cursor:pointer;touch-action:manipulation}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.big-n{font:800 3.6rem var(--f-num);letter-spacing:-.04em;text-align:center;line-height:1.05;font-variant-numeric:tabular-nums}
+.big-n small{font:800 1rem var(--f-body);color:var(--muted)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.drill{border-left:4px solid var(--b);padding:2px 0 2px 12px;display:grid;gap:2px}
+.drill b{font-size:1rem}
+.list{list-style:none;margin:0;padding:0;display:grid}
+.list li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border:0}
+.list .x{border:0;background:none;color:var(--muted);min-width:44px;min-height:44px;font-size:1.2rem;cursor:pointer;border-radius:12px}
+.list small{display:block;color:var(--muted);font-size:.82rem}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:4.6em 1fr 4.2em;gap:8px;align-items:center;font-weight:800;font-size:.92rem}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--b)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bar.warn i{background:var(--c)}
+.chk{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--a);flex:none}
+.shot-meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-weight:700;font-size:.85rem}
+
+/* cámara y vídeo */
+.stage{position:relative;background:#000;border-radius:18px;overflow:hidden;display:grid;place-items:center;min-height:220px}
+.stage video{display:block;width:100%;max-height:68vh;object-fit:contain}
+.stage svg.guide,.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stage canvas.draw{pointer-events:auto;touch-action:none;cursor:crosshair}
+.stage .count{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:800 6rem var(--f-num);text-shadow:0 2px 12px #000;pointer-events:none}
+.stage .rec{position:absolute;left:12px;top:12px;background:#d92d20;color:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.85rem}
+.vrange{width:100%;min-height:36px;accent-color:var(--a)}
+.score{display:grid;justify-items:center;gap:4px}
+.score b{font:800 4.2rem var(--f-num);letter-spacing:-.04em;line-height:1}
+.kv{display:grid;gap:6px;font-size:.95rem}
+.kv .it{background:var(--bg);border-radius:14px;padding:10px 12px;display:grid;gap:4px}
+.kv h4{margin:6px 0 0;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.kv ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.frames figure{margin:0;display:grid;gap:4px}
+.frames img{width:100%;border-radius:12px}
+.frames figcaption{font-size:.78rem;color:var(--muted);text-align:center}
+code.k{background:var(--soft);border-radius:6px;padding:0 6px;font-size:.88em;overflow-wrap:anywhere}
+ol.steps{margin:0;padding-left:20px;display:grid;gap:6px}
+</style></head><body>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="./"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>Inicio</a>
+    <h1>Campo y Driving Range</h1>
+    <p>Practica con un objetivo, mide tus palos, prueba golpes y revisa tu swing en vídeo.</p>
+  </header>
+  <noscript><p class="nojs">Esta página necesita JavaScript. Ábrela desde la app instalada o con Chrome o Safari.</p></noscript>
+
+  <div class="tabs">
+    <div class="seg" role="radiogroup" aria-label="Sección">
+      <input type="radio" name="tab" id="tb-practica" checked><label for="tb-practica">Practicar</label>
+      <input type="radio" name="tab" id="tb-palos"><label for="tb-palos">Palos</label>
+      <input type="radio" name="tab" id="tb-golpes"><label for="tb-golpes">Golpes</label>
+      <input type="radio" name="tab" id="tb-swing"><label for="tb-swing">Mi swing</label>
+    </div>
+  </div>
+
+  <!-- PRACTICAR -->
+  <div class="pane" id="pn-practica">
+    <section class="card" aria-labelledby="h-ses">
+      <h2 id="h-ses">Sesión de práctica</h2>
+      <div class="seg" role="radiogroup" aria-label="Dónde">
+        <input type="radio" name="lug" id="lug-range" checked><label for="lug-range">Driving Range</label>
+        <input type="radio" name="lug" id="lug-campo"><label for="lug-campo">Campo</label>
+      </div>
+      <label class="fld"><span>¿Qué quieres mejorar hoy?</span><select id="foco"></select></label>
+      <div id="drills" class="pane"></div>
+      <div class="big-n" id="bolas">0 <small>bolas</small></div>
+      <div class="tri">
+        <button type="button" class="btn" data-add="-1" aria-label="Quitar una bola">−1</button>
+        <button type="button" class="btn pri" data-add="1">+1</button>
+        <button type="button" class="btn pri" data-add="10">+10</button>
+      </div>
+      <label class="fld"><span>Sensaciones y apuntes</span><textarea id="ses-nota" placeholder="Qué te ha funcionado, qué se te va…"></textarea></label>
+      <div class="pane"><span class="eyeb">¿Cómo ha ido?</span><div class="chips" id="val" role="group" aria-label="Valoración del 1 al 5"></div></div>
+      <button type="button" class="btn ok" id="ses-save">Guardar sesión</button>
+    </section>
+
+    <section class="card" aria-labelledby="h-warm">
+      <h2 id="h-warm">Calentamiento antes de jugar (8 min)</h2>
+      <div id="warm"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-juegos">
+      <h2 id="h-juegos">Retos en el campo</h2>
+      <div id="juegos" class="pane"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-hist">
+      <h2 id="h-hist">Últimas sesiones</h2>
+      <ul class="list" id="ses-list"></ul>
+    </section>
+  </div>
+
+  <!-- PALOS -->
+  <div class="pane" id="pn-palos" hidden>
+    <section class="card" aria-labelledby="h-anot">
+      <h2 id="h-anot">Anotar un golpe</h2>
+      <div class="chips" id="palos-chips" role="group" aria-label="Palo"></div>
+      <label class="fld"><span>Distancia hasta donde cae <b class="u"></b></span><input id="dist" type="text" inputmode="numeric" autocomplete="off" placeholder="—"></label>
+      <details class="fold"><summary>Medir con GPS (en el campo)</summary><div>
+        <p class="sub">1) Marca desde donde golpeas. 2) Camina hasta la bola y marca. La distancia se rellena sola. El error típico del móvil es de unos metros.</p>
+        <div class="row">
+          <button type="button" class="btn grow" id="gps-a">Marcar el golpe</button>
+          <button type="button" class="btn pri grow" id="gps-b" disabled>Marcar la bola</button>
+        </div>
+        <p class="sub" id="gps-st" role="status"></p>
+      </div></details>
+      <div class="pane"><span class="eyeb">Dirección</span><div class="chips" id="dir" role="group" aria-label="Dirección"></div></div>
+      <div class="pane"><span class="eyeb">Contacto</span><div class="chips" id="cal" role="group" aria-label="Calidad del contacto"></div></div>
+      <button type="button" class="btn pri" id="tiro-save">Guardar golpe</button>
+    </section>
+
+    <section class="card" aria-labelledby="h-dist">
+      <h2 id="h-dist">Mis distancias</h2>
+      <p class="sub">Mediana de tus golpes (sin contar los de mal contacto). En rosa, huecos entre palos demasiado grandes o pequeños.</p>
+      <div class="bars" id="bars"></div>
+      <div class="scroll"><table class="tb" id="tabla"></table></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-que">
+      <h2 id="h-que">¿Qué palo uso?</h2>
+      <label class="fld"><span>Distancia al objetivo <b class="u"></b></span><input id="obj" type="text" inputmode="numeric" autocomplete="off" placeholder="—"></label>
+      <p id="que" role="status"></p>
+    </section>
+
+    <section class="card" aria-labelledby="h-ult">
+      <h2 id="h-ult">Últimos golpes</h2>
+      <ul class="list" id="tiros-list"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="h-aj">
+      <h2 id="h-aj">Mi bolsa y ajustes</h2>
+      <p class="sub">Toca los palos que llevas.</p>
+      <div class="chips" id="bolsa" role="group" aria-label="Palos de la bolsa"></div>
+      <div class="pane"><span class="eyeb">Unidades</span><div class="seg" role="radiogroup" aria-label="Unidades"><input type="radio" name="uni" id="uni-m"><label for="uni-m">Metros</label><input type="radio" name="uni" id="uni-yd"><label for="uni-yd">Yardas</label></div></div>
+      <div class="pane"><span class="eyeb">Juego</span><div class="seg" role="radiogroup" aria-label="Mano"><input type="radio" name="mano" id="mano-right"><label for="mano-right">Diestro</label><input type="radio" name="mano" id="mano-left"><label for="mano-left">Zurdo</label></div></div>
+    </section>
+  </div>
+
+  <!-- GOLPES -->
+  <div class="pane" id="pn-golpes" hidden>
+    <section class="card" aria-labelledby="h-reto">
+      <h2 id="h-reto">Reto aleatorio</h2>
+      <p class="sub">Práctica variada, como en el campo: cada bola, un palo y un golpe distinto.</p>
+      <div id="reto" role="status"></div>
+      <button type="button" class="btn pri" id="reto-new">Dame un reto</button>
+      <div class="row" id="reto-res" hidden><button type="button" class="btn ok grow" id="reto-si">Me salió</button><button type="button" class="btn grow" id="reto-no">No salió</button></div>
+      <p class="sub" id="reto-marcador"></p>
+    </section>
+    <section class="card" aria-labelledby="h-lib">
+      <h2 id="h-lib">Golpes para probar</h2>
+      <div id="libro" class="pane"></div>
+    </section>
+  </div>
+
+  <!-- MI SWING -->
+  <div class="pane" id="pn-swing" hidden></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="icons.js"></script>
+<script src="store.js"></script>
+<script src="golf.js"></script>
+<script src="golf-swing.js"></script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
+</body></html>

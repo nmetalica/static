@@ -1,9 +1,12 @@
 /* Entreno guiado: una pantalla por ejercicio, descanso automático y cardio.
-   Lee y escribe el mismo guardado que rutina.html, así que todo queda sincronizado. */
+   Lee y escribe el mismo guardado que rutina.html, así que todo queda sincronizado.
+   Con ?p=golf usa el plan de golf (golf-plan.js): sus series se guardan como «gw1d1…» y no hay cardio. */
 (function () {
   'use strict';
   var $ = EN.$, $$ = EN.$$, esc = EN.esc, ic = EN.ic, K = EN.K.rut;
-  var PLAN = window.PLAN, FIGS = window.FIGS, CARDIO = window.CARDIO;
+  var GOLF = /[?&]p=golf(&|$)/.test(location.search), PRE = GOLF ? 'g' : '';
+  var PLAN = GOLF ? window.GOLF_PLAN : window.PLAN, FIGS = window.FIGS, CARDIO = window.CARDIO;
+  var NW = PLAN.length, ND = PLAN[0].days.length;
 
   /* ---------- guardado (se relee antes de escribir por si la otra página lo cambió) ---------- */
   var S = {};
@@ -14,7 +17,7 @@
 
   /* ---------- sesión elegida ---------- */
   var sel = { w: 1, d: 1, place: 'casa' }, restSecs = 60, ei = 0, items = [], rest = null, hold = null, cv = null, t0 = 0;
-  function sidOf(w, d) { return 'w' + (w || sel.w) + 'd' + (d || sel.d); }
+  function sidOf(w, d) { return PRE + 'w' + (w || sel.w) + 'd' + (d || sel.d); }
   function dayOf(w, d) { return PLAN[w - 1].days[d - 1]; }
   function exCount(w, d) { return dayOf(w, d).ex.length; }
   function seriesTotals(w, d) {
@@ -24,17 +27,17 @@
   }
   function isDone(w, d) { return !!S['c:' + sidOf(w, d) + '-done']; }
   function firstPending() {
-    for (var w = 1; w <= 4; w++) for (var d = 1; d <= 3; d++) if (!isDone(w, d)) return { w: w, d: d };
-    return { w: 4, d: 3 };
+    for (var w = 1; w <= NW; w++) for (var d = 1; d <= ND; d++) if (!isDone(w, d)) return { w: w, d: d };
+    return { w: NW, d: ND };
   }
   function partial() { // sesión empezada y sin terminar (la última en orden)
     var r = null;
-    for (var w = 1; w <= 4; w++) for (var d = 1; d <= 3; d++) { var t = seriesTotals(w, d); if (!isDone(w, d) && t.n > 0) r = { w: w, d: d, n: t.n, tot: t.tot }; }
+    for (var w = 1; w <= NW; w++) for (var d = 1; d <= ND; d++) { var t = seriesTotals(w, d); if (!isDone(w, d) && t.n > 0) r = { w: w, d: d, n: t.n, tot: t.tot }; }
     return r;
   }
   function buildItems() {
     items = dayOf(sel.w, sel.d).ex.map(function (x, i) { return { t: 'ex', x: x, i: i }; });
-    if (sel.place === 'gym') items.push({ t: 'cv' });
+    if (sel.place === 'gym' && !GOLF) items.push({ t: 'cv' });
   }
   function cid(i) { return sidOf() + '-e' + (items[i].i + 1); }
   function sDone(i, j) { return !!S['c:' + cid(i) + '-s' + j]; }
@@ -58,7 +61,7 @@
     restSecs = S['r:descanso'] === 'rs45' ? 45 : 60;
     $('#lg-' + sel.place).checked = true; $('#rs' + restSecs).checked = true;
     $('#o-w').innerHTML = PLAN.map(function (W) {
-      var all = [1, 2, 3].every(function (d) { return isDone(W.n, d); });
+      var all = W.days.every(function (D) { return isDone(W.n, D.n); });
       return '<input type="radio" name="ow" id="ow' + W.n + '"' + (W.n === sel.w ? ' checked' : '') + '><label for="ow' + W.n + '"><b>S' + W.n + (all ? ' ✓' : '') + '</b><small>' + esc(W.name) + '</small></label>';
     }).join('');
     $('#o-d').innerHTML = PLAN[sel.w - 1].days.map(function (D) {
@@ -67,7 +70,7 @@
     $$('#o-w input').forEach(function (r) { r.addEventListener('change', function () { sel.w = +r.id.slice(2); sel.fixed = true; paintSetup(); }); });
     $$('#o-d input').forEach(function (r) { r.addEventListener('change', function () { sel.d = +r.id.slice(2); sel.fixed = true; paintSetup(); }); });
     var D = dayOf(sel.w, sel.d), mins = Math.round(D.ex.reduce(function (a, x) { return a + x.secs; }, 0) / 60);
-    $('#sumline').textContent = D.title + ' · ' + D.ex.length + ' ejercicios · unos ' + mins + ' min' + (sel.place === 'gym' ? ' + 20 min de cardio' : '');
+    $('#sumline').textContent = D.title + ' · ' + D.ex.length + ' ejercicios · unos ' + mins + ' min' + (sel.place === 'gym' && !GOLF ? ' + 20 min de cardio' : '');
     var p = partial(), rz = $('#resume');
     rz.hidden = !p;
     if (p) {
@@ -82,7 +85,7 @@
 
   function begin() {
     EN.audio(); EN.lock(); EN.persist();
-    mut(function (s) { s['r:semana'] = 'wk' + sel.w; s['r:dia'] = 'dy' + sel.d; s['r:lugar'] = 'lg-' + sel.place; s['r:vista'] = 'vw-train'; s['r:descanso'] = 'rs' + restSecs; });
+    mut(function (s) { if (!GOLF) { s['r:semana'] = 'wk' + sel.w; s['r:dia'] = 'dy' + sel.d; s['r:vista'] = 'vw-train'; } s['r:lugar'] = 'lg-' + sel.place; s['r:descanso'] = 'rs' + restSecs; });
     var cfg = EN.get(EN.K.cfg, {}) || {}, sid = sidOf();
     if (!(cfg.ses && cfg.ses.sid === sid && Date.now() - cfg.ses.ini < 6 * 3600 * 1000)) { cfg.ses = { sid: sid, ini: Date.now() }; EN.set(EN.K.cfg, cfg); }
     t0 = cfg.ses.ini;
@@ -117,7 +120,7 @@
   function prevWeight(i) {
     if (sel.w < 2) return null; var it = items[i], pd = dayOf(sel.w - 1, sel.d), px = pd.ex[it.i];
     if (!px || px.k !== it.x.k) return null;
-    return num(S['v:w' + (sel.w - 1) + 'd' + sel.d + '-e' + (it.i + 1) + '-kg-' + sel.place]);
+    return num(S['v:' + sidOf(sel.w - 1, sel.d) + '-e' + (it.i + 1) + '-kg-' + sel.place]);
   }
   function exHtml(it) {
     var x = it.x, gym = sel.place === 'gym' && x.gym, k = gym ? x.gym.k : x.k, cue = gym && x.gym.cue ? x.gym.cue : x.cue;
@@ -293,17 +296,17 @@
     mut(function (S2) { S2['c:' + sid + '-done'] = 1; });
     var mins = Math.max(1, Math.min(180, Math.round((fin - t0) / 60000)));
     var log = EN.get(EN.K.log, []) || []; if (!Array.isArray(log)) log = [];
-    if (!log.some(function (l) { return l.sid === sid && l.ini === t0; })) { log.push({ sid: sid, lugar: sel.place, ini: t0, fin: fin, min: mins }); EN.set(EN.K.log, log); }
+    if (!log.some(function (l) { return l.sid === sid && l.ini === t0; })) { log.push({ sid: sid, p: GOLF ? 'golf' : undefined, lugar: sel.place, ini: t0, fin: fin, min: mins }); EN.set(EN.K.log, log); }
     var t = seriesTotals(sel.w, sel.d), nw = 0;
     dayOf(sel.w, sel.d).ex.forEach(function (x, i) { if (num(S['v:' + sid + '-e' + (i + 1) + '-kg-' + sel.place]) != null) nw++; });
     $('#v-work').hidden = true; $('#v-done').hidden = false; document.body.classList.remove('gym');
     $('#f-sub').textContent = 'Semana ' + sel.w + ' · Día ' + sel.d + ' · ' + dayOf(sel.w, sel.d).title;
     $('#f-stats').innerHTML = '<div><b>' + mins + '</b><span>minutos</span></div><div><b>' + t.n + '/' + t.tot + '</b><span>series</span></div><div><b>' + nw + '</b><span>pesos apuntados</span></div>';
-    var nx = sel.d < 3 ? { w: sel.w, d: sel.d + 1 } : sel.w < 4 ? { w: sel.w + 1, d: 1 } : null;
-    var msg = nx ? 'Siguiente: Semana ' + nx.w + ' · Día ' + nx.d + ' · ' + dayOf(nx.w, nx.d).title + '.' : '¡Mes completado! Apunta tus medidas, haz las fotos y revisa el resumen para la entrenadora.';
+    var nx = sel.d < ND ? { w: sel.w, d: sel.d + 1 } : sel.w < NW ? { w: sel.w + 1, d: 1 } : null;
+    var msg = nx ? 'Siguiente: Semana ' + nx.w + ' · Día ' + nx.d + ' · ' + dayOf(nx.w, nx.d).title + '.' : GOLF ? '¡Plan de golf completado! Mide otra vez tus distancias por palo y compara.' : '¡Mes completado! Apunta tus medidas, haz las fotos y revisa el resumen para la entrenadora.';
     $('#f-next span').textContent = msg;
-    $('#f-again').onclick = function () { if (nx) { sel.w = nx.w; sel.d = nx.d; sel.fixed = true; } else { location.href = 'medidas.html'; return; } $('#v-done').hidden = true; $('#v-setup').hidden = false; paintSetup(); window.scrollTo(0, 0); };
-    $('#f-again').innerHTML = nx ? ic('calendar-days') + 'Preparar la siguiente' : ic('scale') + 'Anotar medidas';
+    $('#f-again').onclick = function () { if (nx) { sel.w = nx.w; sel.d = nx.d; sel.fixed = true; } else { location.href = GOLF ? 'golf.html#palos' : 'medidas.html'; return; } $('#v-done').hidden = true; $('#v-setup').hidden = false; paintSetup(); window.scrollTo(0, 0); };
+    $('#f-again').innerHTML = nx ? ic('calendar-days') + 'Preparar la siguiente' : ic('scale') + (GOLF ? 'Ir a mis distancias' : 'Anotar medidas');
     window.scrollTo(0, 0);
   }
 
@@ -314,5 +317,12 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && !$('#v-work').hidden) { EN.lock(); tickRest(); tickHold(); } });
 
   /* =============== arranque =============== */
+  if (GOLF) {
+    document.title = 'Entreno de golf';
+    $('#g-h1').textContent = 'Gimnasio para golf';
+    $('#g-intro').textContent = '8 semanas, 3 sesiones: rotación, cadera, espalda y muñecas. Marcas la serie y corre el descanso.';
+    $('#g-foot').innerHTML = 'La práctica en campo y el vídeo del swing están en <a href="golf.html">Campo y Driving Range</a>.';
+    $('#f-track').hidden = true; $('#f-golf').hidden = false;
+  }
   load(); paintSetup();
 })();
