@@ -98,7 +98,7 @@
     {
       "id": "entreno",
       "titulo": "Entreno",
-      "descripcion": "Rutina, comidas y medidas",
+      "descripcion": "Rutina, golf, comidas y medidas",
       "ruta": "entreno/",
       "icono": "dumbbell",
       "color": "#3550ff",

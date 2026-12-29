@@ -110,6 +110,7 @@
   EN.hasData = function () {
     var S = EN.get(EN.K.rut, {}), k;
     for (k in S) if (k.indexOf('c:') === 0 || k.indexOf('v:') === 0) return true;
-    return Object.keys(EN.get(EN.K.med, {})).length > 0;
+    return Object.keys(EN.get(EN.K.med, {})).length > 0 ||
+      ['tiros', 'sesiones', 'golpes'].some(function (n) { return (EN.get('entreno:golf:' + n, []) || []).length > 0; });
   };
 })();

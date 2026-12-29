@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var $ = EN.$, $$ = EN.$$, esc = EN.esc, fmt = EN.fmt, PLAN = window.PLAN;
-  var S = EN.get(EN.K.rut, {}) || {}, MED = EN.get(EN.K.med, {}) || {}, LOG = EN.get(EN.K.log, []) || [];
+  var S = EN.get(EN.K.rut, {}) || {}, MED = EN.get(EN.K.med, {}) || {}, LOG = (EN.get(EN.K.log, []) || []).filter(function (l) { return l.p !== 'golf'; });
   var PER = EN.get(EN.K.perfil, {}) || {}, NOT = EN.get(EN.K.notas, {}) || {};
   if (!NOT.pts) NOT.pts = {};
   function toast(t) { var e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('on'); }, 2400); }
